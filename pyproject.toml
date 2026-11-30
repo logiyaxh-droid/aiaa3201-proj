@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aiaa3201-vsr"
 version = "1.0.0"
-description = "When Do Generative Priors Help Video Super-Resolution? A Systematic Benchmark and Pixel-Space Real-World Fine-Tuning Study"
+description = "When Do Generative Priors Help Video Super-Resolution? Degradation-Spectrum Benchmarks, Pixel-Space Fine-Tuning, and Same-Domain Output Interpolation"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"

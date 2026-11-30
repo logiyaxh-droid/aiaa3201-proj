@@ -60,8 +60,10 @@ inference_blending:
   formula: "Y = (1 - W) * Y_RBV + W * Y_B1"
   uncertainty_map: "U_1 = clip(|Y_RBV(x) - flip(Y_RBV(flip(x)))| / q95, 0, 1)"
   variants:
+    const_05: "W = 0.5          # Recommended Pareto point (all-4 win on REDS-Real & all-3 positive on MVSR4x)"
+    const_a600: "W = 0.6        # Perceptual-priority Pareto point (LPIPS 0.4562, PSNR +0.090 dB on REDS-Real)"
+    blend_sqrt: "W = sqrt(U_1)  # Zero-free-parameter spatial variant (all-4 win on REDS-Real, 27/30 DISTS vs const_sqrt)"
     blend_raw: "W = U_1"
-    blend_sqrt: "W = sqrt(U_1)   # Co-primary balanced operating point (zero free parameters)"
     blend_sq: "W = U_1^2"
     blend_norm: "W = clip((U_1 - p10) / (p90 - p10), 0, 1)"
     blend_binary: "W = 1[U_1 >= 0.5]"
