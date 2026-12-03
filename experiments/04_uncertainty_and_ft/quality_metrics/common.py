@@ -196,7 +196,14 @@ class DistsMetric:
         from pyiqa.archs.dists_arch import DISTS
 
         self.device = device
-        self.net = DISTS(pretrained_model_path=WEIGHT_FILES[weights_key]).to(device).eval()
+        p = WEIGHT_FILES[weights_key]
+        alt = os.path.join(os.environ.get("TORCH_HOME", ""), "hub", "pyiqa", os.path.basename(p))
+        if os.path.exists(p):
+            self.net = DISTS(pretrained_model_path=p).to(device).eval()
+        elif os.path.exists(alt):
+            self.net = DISTS(pretrained_model_path=alt).to(device).eval()
+        else:
+            self.net = DISTS(pretrained=True).to(device).eval()
         for p in self.net.parameters():
             p.requires_grad_(False)
 
@@ -244,7 +251,14 @@ class MusiqMetric:
 
         self.variant = variant
         self.device = device
-        self.net = MUSIQ(pretrained_model_path=WEIGHT_FILES["musiq_" + variant])
+        p = WEIGHT_FILES["musiq_" + variant]
+        alt = os.path.join(os.environ.get("TORCH_HOME", ""), "hub", "pyiqa", os.path.basename(p))
+        if os.path.exists(p):
+            self.net = MUSIQ(pretrained_model_path=p)
+        elif os.path.exists(alt):
+            self.net = MUSIQ(pretrained_model_path=alt)
+        else:
+            self.net = MUSIQ(pretrained=True)
         self.net = self.net.to(device).eval()
         for p in self.net.parameters():
             p.requires_grad_(False)

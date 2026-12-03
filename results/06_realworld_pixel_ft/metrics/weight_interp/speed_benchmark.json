@@ -1,0 +1,45 @@
+{
+ "gpu": "NVIDIA GeForce RTX 5070",
+ "torch": "2.11.0+cu128",
+ "input_shape": [
+  9,
+  3,
+  180,
+  320
+ ],
+ "output_shape": [
+  9,
+  3,
+  720,
+  1280
+ ],
+ "wsi_1pass": {
+  "reps": 7,
+  "clip_sec_median": 0.4721027000050526,
+  "clip_sec_min": 0.47173130000010133,
+  "clip_sec_std": 0.0009318881256043593,
+  "ms_per_frame_median": 52.45585555611696,
+  "fps_median": 19.063648650820422,
+  "peak_vram_mb": 1291.49072265625
+ },
+ "output_blend_2pass": {
+  "reps": 7,
+  "clip_sec_median": 0.9441762999922503,
+  "clip_sec_min": 0.9434294999955455,
+  "clip_sec_std": 0.0004961441249052591,
+  "ms_per_frame_median": 104.9084777769167,
+  "fps_median": 9.532118101326915,
+  "peak_vram_mb": 1410.47265625
+ },
+ "spatial_u1_3pass": {
+  "reps": 7,
+  "clip_sec_median": 1.4190577999979723,
+  "clip_sec_min": 1.416504500011797,
+  "clip_sec_std": 0.0013310320874108808,
+  "ms_per_frame_median": 157.67308888866359,
+  "fps_median": 6.3422363768500905,
+  "peak_vram_mb": 1567.67578125
+ },
+ "speedup_wsi_vs_out": 1.9999383608315422,
+ "speedup_wsi_vs_spatial": 3.00582436826306
+}

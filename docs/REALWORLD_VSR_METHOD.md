@@ -208,3 +208,31 @@ Trained solely on 20 REDS `train_sample_sharp` clips with synthetic 2nd-order de
 | `B2b_perc_boost` | 60.830 | 33.723 | Highest MUSIQ (`+1.16` over raw input) but loses cross-domain PSNR on MVSR4x (`−0.256 dB`) |
 
 *(Note: Raw LR input $E_{\text{warp}}$ (`29.397`) is measured at `1×` resolution and is not directly comparable to `4×` HR $E_{\text{warp}}$; see [`EVALUATION_PROTOCOL.md`](EVALUATION_PROTOCOL.md) §1.5.)*
+
+---
+
+## 7. Weight-Space vs. Output-Space Interpolation (Zero-Overhead Single-Pass Study)
+
+To eliminate the $2\times$ inference cost of Stage-2 output blending (`104.9 ms/frame`) and $3\times$ cost of spatial $\sqrt{U_1}$ blending (`157.7 ms/frame`), we audited linear weight-space interpolation $\theta(\alpha_{\text{prop}}, \alpha_{\text{head}}) = \theta_{\text{RBV}} + \alpha_{\text{prop}}\Delta\theta_{\text{prop}} + \alpha_{\text{head}}\Delta\theta_{\text{head}}$ (`experiments/06_realworld_pixel_ft/eval_weight_interp.py`, `eval_wsi_cross.py`, `bench_wsi_speed.py`; results in `results/06_realworld_pixel_ft/metrics/weight_interp/`).
+
+### 7.1 Controlled Same-Build REDS-Real Comparison & Functional Decoupling
+
+Because RealBasicVSR has **no BatchNorm layers**, frozen modules (`image_cleaning`, `spynet`) exhibit exact `0.0` drift, and the `3.37M` trainable parameters shift by only **`2.33%` relative $\ell_2$ norm** (`conv_last` `5.96%`, `conv_hr` `4.38%`, `fusion` `2.80%`, `forward_resblocks` `2.45%`, `upsample2` `2.35%`, `backward_resblocks` `2.19%`, `upsample1` `2.03%`).
+
+| Variant ($\alpha_{\text{prop}}, \alpha_{\text{head}}$) | Latency (720p, RTX 5070) | PSNR ↑ | SSIM ↑ | LPIPS ↓ | DISTS ↓ | tLP ↓ | $E_{\text{warp}}$ ↓ | 4-Axis Win |
+|---|---:|---:|---:|---:|---:|---:|---:|:---:|
+| RealBasicVSR `(0, 0)` | 52.5 ms/f (19.1 FPS) | 21.305 | 0.5111 | 0.4674 | 0.2167 | **0.0338** | 6.056 | Baseline |
+| Stage-1 `B1_uniform` `(1, 1)` | 52.5 ms/f (19.1 FPS) | 21.109 | 0.4670 | 0.4359 | **0.1573** | 0.0461 | 6.074 | No |
+| Output blend ($\alpha=0.5$, 2-pass) | 104.9 ms/f (9.5 FPS) | **21.473** | 0.5066 | 0.4394 | 0.1801 | 0.0456 | **5.248** | Yes |
+| Spatial `blend_sqrt` (3-pass) | 157.7 ms/f (6.3 FPS) | 21.357 | 0.5057 | 0.4442 | 0.1720 | 0.0442 | 5.268 | Yes |
+| Uniform WSI `(0.5, 0.5)` (1-pass) | **52.5 ms/f (19.1 FPS)** | 21.252 | 0.4918 | 0.4252 | 0.1793 | 0.0394 | 6.002 | No |
+| Uniform WSI `(0.6, 0.6)` (1-pass) | **52.5 ms/f (19.1 FPS)** | 21.234 | 0.4873 | **0.4241** | 0.1727 | 0.0410 | 5.991 | No |
+| Prop only `(1.0, 0.0)` (1-pass) | 52.5 ms/f | 20.797 | 0.4573 | 0.4209 | 0.1695 | 0.0471 | 6.636 | No |
+| Head only `(0.0, 1.0)` (1-pass) | 52.5 ms/f | **21.505** | **0.5159** | 0.4794 | 0.2105 | 0.0351 | 5.612 | No |
+| **Decoupled WSI `(0.3, 1.0)` (1-pass)** | **52.5 ms/f (19.1 FPS)** | **21.431** | 0.5038 | 0.4477 | 0.1838 | 0.0355 | **5.723** (<GT) | **Yes (1-pass!)** |
+| **Decoupled WSI `(0.5, 1.0)` (1-pass)** | **52.5 ms/f (19.1 FPS)** | **21.359** | 0.4937 | **0.4354** | **0.1710** | 0.0387 | **5.812** | **Yes (1-pass!)** |
+
+### 7.2 Key Findings
+1. **Ensemble Variance vs. Phase Coherence:** 2-pass output blending drops textured Laplacian energy by `−17.3%` (`82.5 → 68.2` vs GT `99.0`), boosting PSNR (`30/30` clips) and suppressing $E_{\text{warp}}$ (`30/30` clips) via pixel-level variance reduction, whereas 1-pass uniform WSI retains sharp phase-coherent textures (`86.2`), winning `24/30` clips on LPIPS, `18/30` on DISTS, and `26/30` on formal tLP.
+2. **Functional Decoupling → Zero-Overhead 4-Axis Win:** Keeping 100% of the fine-tuned upsampling head (`0.34M`, fidelity & warp stability) while interpolating bidirectional propagation (`3.04M`, perceptual sharpness) to $\alpha_{\text{prop}} \in [0.3, 0.6]$ achieves a **1-pass 4-axis Pareto win at exact `2.00×` speedup (`19.06 FPS`, `1.29 GB` peak VRAM)**.
+3. **Cross-Domain Behavior:** On blind **VideoLQ** (50 clips), 1-pass decoupled `WSI(0.5, 1.0)` strictly dominates 2-pass output blending on **both** MUSIQ (`54.52` vs `52.47`) and HR $E_{\text{warp}}$ (`33.11` vs `33.23`). On mild-blur **MVSR4x** (15 clips), 1-pass decoupled `WSI(0.4, 1.0)` achieves the highest PSNR (`22.276 dB`, `+0.203 dB`) and improves DISTS/$\Ewarp$, while 2-pass output blending remains the only variant turning LPIPS positive (`0.3928`).

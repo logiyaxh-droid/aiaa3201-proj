@@ -126,7 +126,7 @@ def _video_compress(frame_dir, rng, ffmpeg):
     try:
         out = os.path.join(tmp, "c.mp4" if codec == "libx264" else "c.avi")
         cmd = [ffmpeg, "-y", "-loglevel", "error", "-framerate", "10",
-               "-pattern_type", "glob", "-i", os.path.join(frame_dir, "*.png"),
+               "-i", os.path.join(frame_dir, "%08d.png"),
                "-c:v", codec, "-b:v", str(bitrate), out]
         if subprocess.run(cmd, capture_output=True).returncode != 0:
             return None

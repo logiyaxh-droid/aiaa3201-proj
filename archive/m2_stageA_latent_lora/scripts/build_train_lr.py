@@ -127,7 +127,7 @@ def _video_compress(frame_dir, rrng, ffmpeg, bitrate_lo, bitrate_hi):
     try:
         out = os.path.join(tmp, "c.mp4" if codec == "libx264" else "c.avi")
         cmd = [ffmpeg, "-y", "-loglevel", "error", "-framerate", "10",
-               "-pattern_type", "glob", "-i", os.path.join(frame_dir, "*.png"),
+               "-i", os.path.join(frame_dir, "%08d.png"),
                "-c:v", codec, "-b:v", str(bitrate), out]
         if subprocess.run(cmd, capture_output=True).returncode != 0:
             return None
@@ -194,6 +194,9 @@ def build_clip(job):
     ids = sorted(os.path.splitext(f)[0]
                  for f in os.listdir(os.path.join(src, clip))
                  if f.lower().endswith(".png"))
+    dst = os.path.join(out, tier, clip)
+    if os.path.isdir(dst) and len([f for f in os.listdir(dst) if f.lower().endswith(".png")]) == len(ids):
+        return "%s/%s SKIP (already %d frames)" % (clip, tier, len(ids))
     frames = [cv2.cvtColor(cv2.imread(os.path.join(src, clip, i + ".png")),
                            cv2.COLOR_BGR2RGB) for i in ids]
     if not frames or frames[0] is None:
