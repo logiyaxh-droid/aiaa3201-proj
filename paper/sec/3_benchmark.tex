@@ -1,7 +1,7 @@
-\section{Baseline Audit: What Clean Benchmarks Tell Us}
+\section{Measurement Audit on Clean Benchmarks}
 \label{sec:benchmark}
 
-Before exploring real-world adaptation, we audit 12 classical and deep $\times 4$ VSR baselines under identical clean-domain conventions to establish reliable measurement and clarify what clean benchmarks capture.
+Before motivating and evaluating real-world pixel-space adaptation, we audit 12 classical and deep $\times 4$ VSR baselines under identical clean-domain conventions to establish reliable multi-axis measurement and rule out metric or implementation confounds.
 
 \subsection{Multi-Axis 12-Method Benchmark on REDS-val}
 \label{sec:reds_bench}
@@ -15,7 +15,7 @@ Optical-flow alignment recovers $+3.983$\,dB over unaligned 5-frame averaging on
 
 Third, \emph{formal \tlp{} and Flow-warp LPIPS rank methods in nearly opposite directions}.
 5-frame flow averaging achieves the lowest Flow-warp LPIPS ($0.0236$) precisely because temporal low-pass smoothing suppresses frame-to-frame detail ($\dsr = 0.1867 \ll \dgt = 0.2304$), incurring a steep formal \tlp{} penalty ($0.0437$; full decomposition in Supp.~\cref{tab:supp_tlp}).
-Evaluating smoothness without reference dynamics therefore risks mistaking temporal over-blurring for faithful coherence---an insight that recurs when interpreting our real-world results in \cref{sec:reds_real_eval}.
+Evaluating smoothness without reference dynamics therefore risks mistaking temporal over-blurring for faithful coherence---an insight that recurs when interpreting our real-world results in \cref{sec:wsi}.
 
 \begin{table*}[t]
 \centering
@@ -56,4 +56,4 @@ Four targeted audits rule out common confounds on clean benchmarks (complete tab
 (1)~\emph{TecoGAN gap:} After fixing TF1 sub-pixel shift (\texttt{--shift 0.375}, $+2.664$\,dB), matching TecoGAN's Gaussian ($\sigma{=}1.5$) kernel shifts TecoGAN by only $-0.260$\,dB and Vimeo-vs-REDS domain difference accounts for $0.554$\,dB, leaving model capacity and adversarial training ($\sim 4.5$\,dB) as the primary cause.
 (2)~\emph{Motion invariance:} Across fixed motion tertiles, classical flow gain scales strongly with motion ($\rho{=}+0.738, p{<}0.001$), whereas \texttt{EDVR$-$EDSR} is motion-invariant ($\rho{=}-0.012, p{=}0.951$) and loses $-2.762$\,dB when neighboring frames are replaced by center-frame copies.
 (3)~\emph{Domain sensitivity \& Wild Video:} Matching EDVR weights on Vimeo-90K (7,824 septuplets, 7-frame vs.\ 5-frame) creates an $11.71$\,dB swing ($36.201$ vs.\ $24.494$\,dB); on 20 handheld smartphone clips, \texttt{EDVR$-$EDSR} follows an inverted-U curve peaking at $+2.67$\,dB on textured low-light motion while TecoGAN trails EDVR on LPIPS across 20/20 clips.
-Having verified that regression backbones excel on clean inputs, we next ask where generative priors actually begin to help.
+Having established clean multi-axis measurement, we next compare regression backbones against zero-shot diffusion priors to motivate compact pixel-space real-world adaptation.

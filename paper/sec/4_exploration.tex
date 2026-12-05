@@ -1,7 +1,7 @@
-\section{When Do Generative Priors Help? Cross-Regime Observations and Negative Pilots}
+\section{Problem Motivation: Generative Priors and Negative Pilots}
 \label{sec:exploration}
 
-To answer our motivating question directly, we first compare regression backbones against zero-shot diffusion priors across five degradation regimes (\cref{tab:spectrum}), and then summarize two instructive negative pilots---clean-domain uncertainty routing and small-budget latent LoRA grafting---that motivate our pixel-space method in \cref{sec:method}.
+To motivate why we adapt compact pixel-space VSR networks rather than relying on heavy diffusion priors or latent adapters, we first compare regression backbones against zero-shot diffusion models across five degradation regimes (\cref{tab:spectrum}), and then examine two instructive negative pilots---clean-domain uncertainty routing and small-budget latent LoRA grafting---that lead directly to our pixel-space method in \cref{sec:method}.
 
 \subsection{Observations Across Five Degradation Regimes}
 \label{sec:spectrum}
@@ -32,4 +32,4 @@ On severe REDS-Real degradation, we next tested combining RealBasicVSR's stabili
 Zero-shot chaining (\rbv{} $\to$ OSEDiff) drops PSNR by $-1.24$\,dB ($20.822 \to 19.583$\,dB) and inflates $\Ewarp - \Ewarp(\text{GT})$ by $4.4\times$ ($+0.589 \to +2.595$).
 Training a small-budget zero-initialized SD~2.1 latent residual LoRA~\cite{hu2022lora} with an uncertainty gate (M2 Stage~A, 5 arms) also remained No-Go on dev clips even after auditing and fixing seven implementation defects (best fixed arm \texttt{P4}: $-0.951$\,dB PSNR, $+7.3\%$ LPIPS, $\Ewarp$ $6.852$ vs.\ $5.154$; Supp.~\cref{tab:supp_m2a}).
 Forensics traced this to two bottlenecks: SD~2.1's $8\times$ lossy VAE incurs a round-trip error of $\approx 11.5/255$ (mean $0.045$, max $0.81$), matching RealBasicVSR's residual error ($10$--$24/255$) before refinement, while negating a noise-prediction LoRA (\texttt{neg\_raw}) introduced red-channel deficit and $8\times 8$ cyan blocks (Supp.~\cref{fig:supp_m2a}).
-These two negative pilots motivate bypassing the $8\times$ VAE and adapting RealBasicVSR directly in pixel space.
+These two negative pilots directly frame our central question: once we bypass $8\times$ VAEs and fine-tune compact pixel-space VSR models directly, how can we harvest perceptual sharpness without sacrificing pixel fidelity, temporal coherence, or single-pass inference speed?

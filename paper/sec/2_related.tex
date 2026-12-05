@@ -8,10 +8,10 @@ Modern clean-domain VSR architectures leverage learned alignment and temporal ag
 
 \noindent\textbf{Real-World VSR and Generative Priors.}
 Models trained solely on bicubic downsampling degrade sharply when facing unknown blur, sensor noise, and video compression.
-Real-ESRGAN~\cite{wang2021realesrgan} and RealBasicVSR~\cite{chan2022realbasicvsr} address this via multi-pass high-order synthetic degradations and lightweight pre-cleaning modules.
+Real-ESRGAN~\cite{wang2021realesrgan}, RealBasicVSR~\cite{chan2022realbasicvsr} (bidirectional CNN with pre-cleaning), and RealViformer~\cite{zhang2024realviformer} (unidirectional Channel-Attention Transformer U-Net) address this via multi-pass high-order synthetic degradations in pixel space.
 More recently, latent diffusion models~\cite{rombach2022ldm} have been adapted for blind image and video restoration, including StableSR~\cite{wang2024stablesr}, one-step OSEDiff~\cite{wu2024osediff}, large-scale SUPIR~\cite{yu2024supir}, and one-step video diffusion DOVE~\cite{chen2025dove} built on CogVideoX.
 While effective under severe degradations, latent diffusion models incur high parameter counts and pass inputs through lossy $8\times$ VAEs.
-To navigate the perception--distortion trade-off~\cite{blau2018perception} without retraining, weight- and output-space interpolation between fine-tuned and pretrained checkpoints~\cite{wortsman2022soups} offers a simple, under-explored alternative for compact VSR backbones.
+To navigate the perception--distortion trade-off~\cite{blau2018perception} without retraining, weight- and output-space interpolation~\cite{wang2019dni,wortsman2022wiseft,wortsman2022soups} offers a lightweight alternative; we show that \emph{module-decoupled} weight interpolation between temporal propagation and spatial upsampling unlocks single-pass gains unattainable by uniform interpolation across both CNN and Transformer VSR backbones.
 
 \begin{table*}[t]
 \centering
