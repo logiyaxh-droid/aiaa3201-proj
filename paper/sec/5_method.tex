@@ -25,7 +25,7 @@ Both architectures share the identical pixel-space objective:
 \mathcal{L}_G = \lambda_{\text{pix}}\mathcal{L}_{\text{Charb}} + \lambda_{\text{dists}}\mathcal{L}_{\text{DISTS}} + \lambda_{\text{temp}}\mathcal{L}_{\text{temp}}^{\text{occ}} + \lambda_{\text{adv}}\mathcal{L}_{\text{RaGAN}},
 \end{equation}
 combining Charbonnier loss, DISTS~\cite{ding2020dists}, a per-pixel SN-UNet RaGAN~\cite{jolicoeur2019ragan}, and SpyNet-masked temporal residuals ($\le 3.0$\,px).
-Training runs in \texttt{fp32} for 1,500 steps on 20 REDS-train clips under 2nd-order degradation ($\lambda_{\text{pix}}{=}0.50$, $\lambda_{\text{dists}}{=}0.15$, $\lambda_{\text{adv}}{=}0.003$, $\lambda_{\text{temp}}{=}0.30$; $\text{lr}_G{=}3{\times}10^{-5}$ with cosine decay to $5{\times}10^{-6}$; $5.76$\,GB peak VRAM on RealBasicVSR, $8.92$\,GB on RealViformer), audited by an 8-point pre-training check (Supp.~\cref{sec:supp_repro}).
+Training runs in \texttt{fp32} for 1,500 steps on 20 REDS-train clips under 2nd-order degradation ($\lambda_{\text{pix}}{=}0.50$, $\lambda_{\text{dists}}{=}0.15$, $\lambda_{\text{adv}}{=}0.003$, $\lambda_{\text{temp}}{=}0.30$; $\text{lr}_G{=}3{\times}10^{-5}$ with cosine decay to $5{\times}10^{-6}$; $5.76$\,GB peak VRAM on RealBasicVSR, $8.92$\,GB on RealViformer), audited by an 8-point pre-training self-check (step-0 $\max|d|{=}0$, freeze audit, batch-mean alignment $<3{\times}10^{-8}$).
 
 \subsection{Stage 2: Decoupled Weight-Space Interpolation}
 \label{sec:stage2}

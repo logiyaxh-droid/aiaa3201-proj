@@ -1,23 +1,23 @@
 \section{Measurement Audit on Clean Benchmarks}
 \label{sec:benchmark}
 
-Before motivating real-world adaptation, we audit 12 classical and deep $\times 4$ VSR baselines under identical clean-domain conventions (\cref{tab:reds_main}; trade-off plot in Supp.~\cref{fig:supp_reds_tradeoff}) to establish reliable multi-axis measurement and rule out implementation confounds.
+Before motivating real-world adaptation, we audit 12 classical and deep $\times 4$ VSR baselines under identical clean-domain conventions (\cref{tab:reds_main}) to establish reliable multi-axis measurement and rule out implementation confounds.
 
 \noindent\textbf{Multi-Axis Trade-Offs and Temporal Metric Inversion.}
 Across 30 REDS-val clips (3,000 frames), \emph{no single baseline wins every axis}: EDVR-L~\cite{wang2019edvr} leads PSNR ($30.904$\,dB), SSIM ($0.8789$), LPIPS ($0.2039$), and FID ($6.31$), beating single-frame EDSR~\cite{lim2017edsr} by $+2.620$\,dB on 30/30 clips, yet trails EDSR ($0.0072$) and TecoGAN ($0.0106$) on formal \tlp{} ($0.0123$).
-Naive unaligned averaging collapses with window size ($-4.55$\,dB for 5 frames), whereas optical-flow alignment with forward-backward occlusion masking recovers $+3.983$\,dB across all metrics (Supp.~\cref{tab:supp_align}).
-Crucially, \emph{formal \tlp{} and Flow-warp LPIPS invert rankings}: 5-frame flow averaging achieves the lowest Flow-warp LPIPS ($0.0236$) by temporal low-pass smoothing ($\dsr{=}0.1867 \ll \dgt{=}0.2304$), incurring a steep formal \tlp{} penalty ($0.0437$; Supp.~\cref{tab:supp_tlp}).
+Naive unaligned averaging collapses with window size ($-4.55$\,dB for 5 frames), whereas optical-flow alignment with forward-backward occlusion masking recovers $+3.983$\,dB across all metrics.
+Crucially, \emph{formal \tlp{} and Flow-warp LPIPS invert rankings}: 5-frame flow averaging achieves the lowest Flow-warp LPIPS ($0.0236$) by temporal low-pass smoothing ($\dsr{=}0.1867 \ll \dgt{=}0.2304$), incurring a steep formal \tlp{} penalty ($0.0437$).
 Evaluating smoothness without reference dynamics thus risks mistaking temporal blurring for faithful coherence---directly informing our interpretation of $\Ewarp$ vs.\ \tlp{} in \cref{sec:wsi}.
 
 \noindent\textbf{Controlled Diagnostic Audits.}
-Four checks rule out common confounds (Supp.~\cref{sec:supp_diagnostics,sec:supp_wild}):
+Three targeted checks rule out common confounds:
 (1)~After fixing TecoGAN's TF1 grid shift (\texttt{--shift 0.375}, $+2.664$\,dB), Gaussian kernel matching shifts it by only $-0.260$\,dB and domain accounts for $0.554$\,dB, leaving capacity/GAN training as the main $4.5$\,dB gap to EDVR.
 (2)~Classical flow gain scales with motion ($\rho{=}+0.738, p{<}0.001$), whereas \texttt{EDVR$-$EDSR} is motion-invariant ($\rho{=}-0.012, p{=}0.951$) yet drops $-2.762$\,dB when neighboring frames are copied from the center.
 (3)~Matching EDVR weights on Vimeo-90K (7,824 septuplets) creates an $11.71$\,dB swing ($36.201$ vs.\ $24.494$\,dB); on 20 handheld smartphone clips, \texttt{EDVR$-$EDSR} peaks at $+2.67$\,dB on textured low-light motion while TecoGAN trails EDVR on LPIPS across 20/20 clips.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Empirical comparison across five degradation regimes}, separating paired-GT benchmarks (PSNR / LPIPS) from blind no-GT VideoLQ (MUSIQ). Across tested models, zero-shot diffusion priors hurt under clean or mild degradation and gain traction only under severe $\times 4$ or 2nd-order degradation (full tables in Supp.~\cref{tab:supp_regimes}).}
+\caption{\textbf{Empirical comparison across five degradation regimes}, separating paired-GT benchmarks (PSNR / LPIPS) from blind no-GT VideoLQ (MUSIQ). Across tested models, zero-shot diffusion priors hurt under clean or mild degradation and gain traction only under severe $\times 4$ or 2nd-order degradation.}
 \label{tab:spectrum}
 \small
 \setlength{\tabcolsep}{4.5pt}

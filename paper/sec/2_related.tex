@@ -50,7 +50,7 @@ TecoGAN $\times 4$~\cite{chu2020tecogan} & Recurrent GAN VSR & 25.843 & 0.7187 &
 To avoid cross-paper implementation discrepancies, all evaluations use a unified toolkit (\texttt{evalkit}) with strict `(clip, frame)` pairing.
 Clean benchmarks report RGB PSNR and $7\times 7$ Gaussian SSIM (\texttt{float64}), whereas real-world tables consistently report luminance PSNR across every compared method.
 For perceptual and distribution quality, we report AlexNet LPIPS~\cite{zhang2018lpips}, DISTS~\cite{ding2020dists} (never cited as sole independent evidence when optimized during training), and 3,000-frame FID~\cite{heusel2017fid} on REDS-val; for blind VideoLQ without ground truth, we report NIQE~\cite{mittal2013niqe}, MUSIQ~\cite{ke2021musiq}, and DOVER~\cite{wu2023dover}.
-Several subtle engineering pitfalls were audited before freezing results, including MATLAB-style anti-aliased bicubic matching, TecoGAN's \texttt{--shift 0.375} TensorFlow grid compensation, and REDS split hash verification (full audit details in Supp.~\cref{sec:supp_protocol}).
+Several subtle engineering pitfalls were audited before freezing results, including MATLAB-style anti-aliased bicubic matching ($89.2\%$ bit-exact vs.\ $11.2\%$ for OpenCV), TecoGAN's \texttt{--shift 0.375} TensorFlow grid compensation, forward-backward occlusion vector-sum checks, and REDS split SHA256 verification.
 
 \noindent\textbf{Three Distinct Temporal Metrics.}
 Because temporal metrics measure fundamentally different properties, we report three definitions explicitly:

@@ -5,20 +5,20 @@ To motivate adapting compact pixel-space VSR models rather than relying on heavy
 
 \subsection{Observations Across Five Degradation Regimes}
 \label{sec:spectrum}
-Evaluating clean regression models (EDVR-L, \ftEdvr) against RealBasicVSR~\cite{chan2022realbasicvsr} and three zero-shot diffusion priors---OSEDiff~\cite{wu2024osediff}, SUPIR~\cite{yu2024supir}, and DOVE~\cite{chen2025dove}---across five datasets (\cref{tab:spectrum}; Supp.~\cref{tab:supp_regimes}) reveals a sharp split.
+Evaluating clean regression models (EDVR-L, \ftEdvr) against RealBasicVSR~\cite{chan2022realbasicvsr} and three zero-shot diffusion priors---OSEDiff~\cite{wu2024osediff}, SUPIR~\cite{yu2024supir}, and DOVE~\cite{chen2025dove}---across five datasets (\cref{tab:spectrum}) reveals a sharp split.
 Under clean $\times 4$ bicubic (REDS-val) and mild real $\sim 2\times$ capture (RealVSR~\cite{yang2021realvsr}), zero-shot diffusion priors hallucinate textures, worsening REDS patch LPIPS by $+152\%$--$+197\%$ vs.\ \ftEdvr{} and losing $1.3$--$2.8$\,dB PSNR on RealVSR.
 Under severe degradation---true $\times 4$ dual-camera pairs (MVSR4x~\cite{wang2023mvsr4x}), 2nd-order REDS-Real, and blind VideoLQ---clean EDVR drops \emph{below Bicubic} in PSNR ($23.282$ vs.\ $23.649$\,dB on MVSR4x; $20.916$ vs.\ $21.004$\,dB on REDS-Real), while real-world backbones and generative priors lead perceptual quality.
 
 \subsection{Two Instructive Negative Pilots}
 \label{sec:clean_ft}
 \noindent\textbf{Pilot 1: Clean-Domain Uncertainty Routing.}
-Auditing four pixel-level uncertainty estimators on REDS-val (Supp.~\cref{fig:supp_uncertainty}) shows EDVR's internal attention ($U_3$) fails to predict error ($\rho{=}-0.038$), whereas flip-TTA spread $U_1$ ($\rho{=}0.36$--$0.46$), model disagreement $U_2$ ($\rho{=}+0.404$), and blind Laplacian $U_4$ ($\rho{=}+0.399$) calibrate well.
-Yet routing high-uncertainty pixels from BasicVSR++ to Real-ESRGAN~\cite{wang2021realesrgan} degrades every metric ($24.575$ vs.\ $31.418$\,dB at $q{=}0.90$; U-TRD/StableSR probes also negative, Supp.~\cref{tab:supp_neg}).
+Auditing four pixel-level uncertainty estimators on REDS-val shows EDVR's internal attention ($U_3$) fails to predict error ($\rho{=}-0.038$), whereas flip-TTA spread $U_1$ ($\rho{=}0.36$--$0.46$), model disagreement $U_2$ ($\rho{=}+0.404$), and blind Laplacian $U_4$ ($\rho{=}+0.399$) calibrate well.
+Yet routing high-uncertainty pixels from BasicVSR++ to Real-ESRGAN~\cite{wang2021realesrgan} degrades every metric ($24.575$ vs.\ $31.418$\,dB at $q{=}0.90$; U-TRD and StableSR fusion probes also proved negative).
 Instead, directly fine-tuning EDVR-L in-domain for 900 steps (\ftEdvr, \cref{tab:reds_main}) cuts LPIPS by $-31.2\%$ (30/30) and \tlp{} by $-36.6\%$ (29/30) for $-0.381$\,dB PSNR (linear-filter $R^2{=}0.004$).
 
 \noindent\textbf{Pilot 2: Latent LoRA Grafting ($8\times$ VAE Floor).}
 \label{sec:vae_pilot}
 On severe REDS-Real degradation, zero-shot chaining (\rbv{} $\to$ OSEDiff) drops PSNR by $-1.24$\,dB ($20.822 \to 19.583$\,dB) and inflates $\Ewarp - \Ewarp(\text{GT})$ by $4.4\times$.
-Training a small-budget zero-initialized SD~2.1 latent residual LoRA~\cite{hu2022lora} with an uncertainty gate (M2 Stage~A, 5 arms) also remained No-Go even after fixing seven implementation defects (best arm \texttt{P4}: $-0.951$\,dB PSNR, $+7.3\%$ LPIPS, $\Ewarp$ $6.852$ vs.\ $5.154$; Supp.~\cref{tab:supp_m2a}).
-Forensics traced this to SD~2.1's $8\times$ lossy VAE incurring a round-trip error of $\approx 11.5/255$ (mean $0.045$, max $0.81$) that matches RealBasicVSR's residual error ($10$--$24/255$), alongside red-channel cyan blocking under \texttt{neg\_raw} (Supp.~\cref{fig:supp_m2a}).
+Training a small-budget zero-initialized SD~2.1 latent residual LoRA~\cite{hu2022lora} with an uncertainty gate (M2 Stage~A, 5 arms) also remained No-Go even after fixing seven implementation defects (best arm \texttt{P4}: $-0.951$\,dB PSNR, $+7.3\%$ LPIPS, $\Ewarp$ $6.852$ vs.\ $5.154$).
+Forensics traced this to SD~2.1's $8\times$ lossy VAE incurring a round-trip error of $\approx 11.5/255$ (mean $0.045$, max $0.81$) that matches RealBasicVSR's residual error ($10$--$24/255$), alongside red-channel cyan blocking under \texttt{neg\_raw}.
 These negative pilots directly motivate adapting compact VSR backbones in pixel space---and solving the resulting sharpness-vs-fidelity/stability trade-off without adding inference passes.

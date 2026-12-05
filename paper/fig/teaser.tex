@@ -2,7 +2,7 @@
 \centering
 \includegraphics[width=0.98\linewidth]{fig_teaser_2row.pdf}
 \captionsetup{hypcap=false}
-\captionof{figure}{\textbf{Motivating visual comparison on REDS-Real (2nd-order real-world $\times 4$ degradation).} On foliage (\texttt{clip 016}, top) and brick/pipes (\texttt{clip 000}, bottom), clean-domain EDVR-L collapses into block blur and zero-shot OSEDiff (1.3B) hallucinates color strokes while running $18\times$ slower. Compact pixel-space adaptation (6.29M Stage-1 B1 + Stage-2 interpolation) recovers crisp structure without $8\times$ VAEs; separating temporal propagation from the upsampling head in weight space (\textbf{decoupled WSI}, \cref{tab:reds_real,fig:wsi_heatmap}) achieves multi-axis gains in a \textbf{single pass} across both CNN and Transformer VSR backbones (see Supp.~\cref{fig:supp_wsi_vis,tab:supp_demos} for WSI visuals and 100-frame demos).}
+\captionof{figure}{\textbf{Motivating visual comparison on REDS-Real (2nd-order real-world $\times 4$ degradation).} On foliage (\texttt{clip 016}, top) and brick/pipes (\texttt{clip 000}, bottom), clean-domain EDVR-L collapses into block blur and zero-shot OSEDiff (1.3B) hallucinates color strokes while running $18\times$ slower. Compact pixel-space adaptation (6.29M Stage-1 B1 + Stage-2 interpolation) recovers crisp structure without $8\times$ VAEs; separating temporal propagation from the upsampling head in weight space (\textbf{decoupled WSI}, \cref{tab:reds_real,fig:wsi_heatmap}) achieves multi-axis gains in a \textbf{single pass} across both CNN and Transformer VSR backbones (full 100-frame demos and logs are included in our code repository).}
 \captionsetup{hypcap=true}
 \label{fig:teaser}
 \end{strip}
