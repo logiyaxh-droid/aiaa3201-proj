@@ -57,6 +57,13 @@ Lanczos & 0.02807 & 0.20236 & $-0.02807$ & 0.0507 \\
 }
 \end{table}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_reds_tradeoff.pdf}
+\caption{\textbf{Multi-axis trade-offs on REDS-val (30 clips $\times$ 100 frames).} (a)~PSNR vs.\ formal \tlp. (b)~PSNR vs.\ 3,000-frame FID (faded markers denote sibling variants). EDVR-L leads fidelity and distribution quality, whereas single-frame EDSR attains lower formal \tlp{} due to closer frame-to-frame dynamics.}
+\label{fig:supp_reds_tradeoff}
+\end{figure}
+
 \subsection{Key Provenance and Implementation Audits}
 Four subtle pitfalls were caught and verified before freezing any tables:
 (1)~\emph{Anti-aliased bicubic kernel:} REDS \texttt{val\_sharp\_bicubic} uses MATLAB \texttt{imresize}-style anti-aliased bicubic downsampling ($a = -0.5$), whereas \texttt{cv2.INTER\_CUBIC} omits kernel widening ($a = -0.75$), yielding only 11.2\% bit-exact pixels and spurious spectral aliasing; our corrected kernel matches REDS LR with 89.18\% bit-exact pixels (MAE $0.109/255$).
@@ -233,8 +240,15 @@ TecoGAN $\times 4$ & 26.123 & 0.7662 & 0.2014 & 0.0406 \\
 \section{Controlled Negative Results and M2 Stage A Forensics}
 \label{sec:supp_negative}
 
-\cref{tab:supp_neg} indexes all eight controlled negative or null findings encountered during our exploratory trajectory.
+\cref{tab:supp_neg} indexes all eight controlled negative or null findings encountered during our exploratory trajectory (\cref{fig:supp_uncertainty} details clean-domain pixel-level uncertainty calibration).
 Each negative result directly pruned an unpromising design and guided our final pixel-space architecture.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_uncertainty_cal.pdf}
+\caption{\textbf{Pixel-level uncertainty calibration on clean REDS-val.} (a)~Decile calibration against true restoration error. (b)~Cumulative squared error captured vs.\ discarded pixels. Internal attention ($U_3$, $\rho=-0.038$) fails, whereas model disagreement ($U_2$, $\rho=+0.404$) and blind Laplacian ($U_4$, $\rho=+0.399$) calibrate reliably.}
+\label{fig:supp_uncertainty}
+\end{figure}
 
 \begin{table*}[t]
 \centering

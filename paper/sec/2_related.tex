@@ -54,12 +54,6 @@ Several subtle engineering pitfalls were audited before freezing results, includ
 
 \noindent\textbf{Three Distinct Temporal Metrics.}
 Because temporal metrics measure fundamentally different properties, we report three definitions explicitly:
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-    \item \emph{Formal reference-based \tlp}~\cite{chu2020tecogan} ($\downarrow$):
-    \begin{equation}
-        \tlp = \frac{1}{T-1}\sum_{t=1}^{T-1}\big|\text{LPIPS}(Y_{t-1},Y_t) - \text{LPIPS}(G_{t-1},G_t)\big|,
-    \end{equation}
-    which measures whether frame-to-frame perceptual dynamics of the SR output ($\dsr$) match those of the ground truth ($\dgt$).
-    \item \emph{Flow-warp LPIPS} ($\downarrow$): no-reference $\text{LPIPS}(\mathcal{W}(Y_{t-2},\mathbf{f}_{t\to t-2}), Y_t)$ using $1/4$-scale Farneback flow~\cite{farneback2003} (stride 2), rewarding smooth output trajectories irrespective of ground-truth detail.
-    \item \emph{Occlusion-aware warping error} ($\Ewarp \downarrow$): luminance $L_1$ warp residual masked by forward-backward consistency $\|\mathbf{f}_{\text{fwd}}(p)+\mathbf{f}_{\text{bwd}}(p+\mathbf{f}_{\text{fwd}}(p))\|_1 \le 3.0$\,px (8\,px border margin), always interpreted relative to GT self-warping ($\Ewarp(\text{GT}) = 5.757$ on REDS-Real).
-\end{enumerate}
+(1)~\emph{Formal reference-based \tlp}~\cite{chu2020tecogan} ($\downarrow$): $\tlp = \frac{1}{T-1}\sum_{t=1}^{T-1}\big|\text{LPIPS}(Y_{t-1},Y_t) - \text{LPIPS}(G_{t-1},G_t)\big|$, testing whether SR frame-to-frame perceptual dynamics ($\dsr$) match GT ($\dgt$);
+(2)~\emph{Flow-warp LPIPS} ($\downarrow$): no-reference $\text{LPIPS}(\mathcal{W}(Y_{t-2},\mathbf{f}_{t\to t-2}), Y_t)$ via $1/4$-scale Farneback flow~\cite{farneback2003}, rewarding smooth output trajectories regardless of GT detail; and
+(3)~\emph{Occlusion-aware warping error} ($\Ewarp \downarrow$): luminance $L_1$ warp residual masked by forward-backward consistency $\|\mathbf{f}_{\text{fwd}}(p)+\mathbf{f}_{\text{bwd}}(p+\mathbf{f}_{\text{fwd}}(p))\|_1 \le 3.0$\,px (8\,px border), interpreted relative to GT self-warping ($\Ewarp(\text{GT}) = 5.757$ on REDS-Real).
