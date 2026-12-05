@@ -3,7 +3,7 @@
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{fig_wsi_2d_heatmap.pdf}
+\includegraphics[width=0.86\linewidth]{fig_wsi_2d_heatmap.pdf}
 \caption{\textbf{Cross-architecture $5\times 5$ functional decoupling grids ($\alpha_{\text{prop}} \times \alpha_{\text{head}}$, 1-pass WSI, identical 30$\times$9 REDS-Real).} \textbf{Top:} RealBasicVSR (bidirectional CNN, 6.29M). \textbf{Bottom:} RealViformer (unidirectional Channel-Attention Transformer, 5.82M). Despite distinct operators and recurrence directions, both architectures exhibit the identical gradient: increasing $\alpha_{\text{prop}}$ cuts LPIPS while dropping PSNR and temporal stability, whereas increasing $\alpha_{\text{head}}$ restores PSNR and temporal stability ($\Ewarp$ on RBV; formal \tlp{} on RVF). Green-boxed single-pass 4-axis wins strongly favor the decoupled $\alpha_{\text{head}} > \alpha_{\text{prop}}$ triangle: under $\Ewarp$, uniform diagonal WSI scores \textbf{0/5} on both backbones (5/5 off-diag on RBV; 3/3 on RVF); under \tlp{} on RVF, \textbf{7/8} winning cells lie off-diagonal with only marginal $-1.0\%$ \tlp{} at diagonal $(0.25,0.25)$.}
 \label{fig:wsi_heatmap}
 \end{figure*}
@@ -29,13 +29,20 @@ Explicitly separating the temporal criterion: under $\Ewarp$, uniform diagonal W
     \item \textbf{RealViformer (44.6\,FPS, RTX~4090):} Because zero-shot RealViformer already over-smooths below GT warping ($\Ewarp{=}5.279 < \text{GT } 5.757$), crisp adaptation moves $\Ewarp$ closer to GT ($5.41$--$5.46$) while improving formal \tlp{}. All 3 strict $\Ewarp$ 4-wins and 7/8 \tlp{}-based 4-wins lie strictly off-diagonal ($\alpha_{\text{head}} > \alpha_{\text{prop}}$). At $1\times$ cost, \texttt{WSI(0.3,\,1.0)} significantly beats zero-shot RealViformer on \emph{all four} PSNR ($+0.052$\,dB, $p{=}0.016$), LPIPS ($-4.4\%$, 25/30, $p{=}3.2{\times}10^{-7}$), DISTS ($-25.8\%$, 30/30, $p{=}1.9{\times}10^{-9}$), and \tlp{} ($-10.2\%$, 20/30, $p{=}0.016$), beats \texttt{Uniform(0.5,\,0.5)} on PSNR ($p{=}1.1{\times}10^{-3}$) and \tlp{} ($-13.8\%$, $p{=}2.4{\times}10^{-5}$), and outperforms 2-pass \texttt{Out(0.5)} (which worsens \tlp{} by $+27.4\%$, $0.0516$ vs.\ $0.0364$, $p{=}1.1{\times}10^{-5}$). \texttt{WSI(0.5,\,1.0)} reaches the lowest LPIPS among all decoupled models ($0.4099$, $-6.1\%$, $p{=}6.2{\times}10^{-8}$; $43.7\times$ faster than 5B DOVE) while beating \texttt{Uniform(0.5,\,0.5)} on DISTS ($-7.0\%$, 30/30) and \tlp{} ($-7.6\%$, $p{=}3.1{\times}10^{-4}$).
 \end{itemize}
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{fig_horizon_and_long100.pdf}
+\caption{\textbf{Training-horizon optimum and 100-frame stability.} \textbf{(a, b)}~5,000-step horizon ablation on RealBasicVSR: both in-domain REDS-Real LPIPS and unseen MVSR4x LPIPS exhibit clean U-shaped optima at $500$--$1{,}500$ steps ($\|\Delta\theta\|/\|\theta_0\|{\le}3.1\%$, shaded); training to 3k--5k steps degrades 1-pass WSI and flips MVSR4x \texttt{Out(0.5)} worse than RBV. \textbf{(c)}~Mean per-transition $\Ewarp$ over 5 unseen 100-frame handheld videos (\texttt{chunk=25}): 1-pass decoupled \texttt{WSI(0.3,\,1.0)} shows zero cumulative drift and cuts Stage-1 B1 chunk-boundary spikes ($t{=}24,49,74$) by $-35\%$.}
+\label{fig:horizon_long100}
+\end{figure*}
+
 \subsection{Why Short-Horizon Adaptation Works \& 100-Frame Stability}
 \label{sec:horizon_long}
-\noindent\textbf{5,000-Step Training Horizon Ablation.}
+\noindent\textbf{5,000-Step Training Horizon Ablation (\cref{fig:horizon_long100}a--b).}
 Extending RealBasicVSR fine-tuning along a single cosine trajectory ($500 / 1{,}500 / 3{,}000 / 5{,}000$ steps) explains why 1,500 steps is not a compute compromise: relative parameter drift grows $1.72\% \to 3.11\% \to 4.05\% \to 4.45\%$, monotonically eroding 1-pass \texttt{WSI(0.5,\,1.0)} PSNR ($21.418 \to 21.354 \to 21.331 \to 21.305$\,dB), rebounding REDS LPIPS after 1,500 steps ($0.4373 \to 0.4324 \to 0.4470 \to 0.4504$), and flipping unseen MVSR4x \texttt{Out(0.5)} LPIPS worse than baseline RBV ($0.3881 \to 0.3828 \to 0.4005 \to 0.4026$ vs.\ $0.3952$).
 Short-horizon adaptation ($500$--$1,500$ steps, $\|\Delta\theta\|/\|\theta_0\| \lesssim 3\%$) is thus a structural optimum preserving linear mode connectivity and cross-domain transfer.
 
-\noindent\textbf{100-Frame Long-Horizon Handheld Stability.}
+\noindent\textbf{100-Frame Long-Horizon Handheld Stability (\cref{fig:horizon_long100}c).}
 On 5 unseen smartphone recordings over 100 contiguous frames each (500 frames, 495 transitions, 2nd-order degradation, \texttt{chunk=25}; GT $\Ewarp{=}3.061$), decoupled WSI exhibits zero cumulative drift (late-vs-early LPIPS matches RBV within $0.0005$): 1-pass \texttt{WSI(0.3,\,1.0)} outperforms 2-pass \texttt{Out(0.5)} on PSNR ($21.470$ vs.\ $21.461$), LPIPS ($0.4184$ vs.\ $0.4237$), and DISTS ($0.2102$ vs.\ $0.2176$), cutting $\Ewarp$ by $-6.4\%$ vs.\ RBV ($3.483$ vs.\ $3.722$) and chunk-boundary spikes by $-35\%$ relative to standalone B1.
 
 \subsection{Honest Attribution: Uniform Blend vs.\ Uncertainty Routing}

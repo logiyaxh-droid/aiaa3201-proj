@@ -7,7 +7,7 @@ Motivated by the $8\times$ VAE floor and latency gap in \cref{sec:exploration}, 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.82\linewidth]{fig_pipeline.pdf}
+\includegraphics[width=0.78\linewidth]{fig_pipeline.pdf}
 \caption{\textbf{Compact two-stage pixel-space adaptation and decoupled WSI.} Stage~1 freezes optical flow (SpyNet, plus \texttt{image\_cleaning} on RealBasicVSR) and fine-tunes temporal propagation ($\Delta\theta_{\text{prop}}$) and the pixel-shuffle upsampling head ($\Delta\theta_{\text{head}}$) over 5-frame windows, bypassing $8\times$ lossy VAEs. Stage~2 merges $\theta_0$ and $\theta_{\text{FT}}$ either in output space ($2\times$) or via \textbf{decoupled weight-space interpolation} ($\alpha_{\text{prop}} < \alpha_{\text{head}}$, $1\times$ zero inference overhead), applied identically to both CNN (RealBasicVSR) and Transformer (RealViformer) backbones.}
 \label{fig:pipeline}
 \end{figure*}
