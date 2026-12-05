@@ -1,0 +1,50 @@
+%% Additional packages and macros loaded before hyperref
+
+%% Official support for 2-column teaser figure
+\usepackage{cuted}    % for strip environment
+\usepackage{currfile} % for \currfilebase macro
+\usepackage{caption}  % for \captionof (teaser)
+
+%% Tables and formatting helpers
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{colortbl}
+
+%% Standard LaTeX float fractions to avoid unnecessary floats-only pages
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\dbltopfraction}{0.90}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.82}
+\renewcommand{\dblfloatpagefraction}{0.82}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3.5pt}
+\setlength{\belowcaptionskip}{0pt}
+
+%% Resolve figures directly from paper/fig and project results directories
+\graphicspath{{fig/}{../results/figures/}{../archive/m2_stageA_latent_lora/results/}}
+
+%% Subtle row highlight color for our compact variants
+\definecolor{oursrow}{gray}{0.94}
+
+%% Inline drafting notes (disable before final submission)
+\newcommand{\red}[1]{{\color{red}#1}}
+\newcommand{\todo}[1]{{\color{red}#1}}
+\newcommand{\TODO}[1]{\textbf{\color{red}[TODO: #1]}}
+
+%% Domain-specific shorthand macros
+\newcommand{\Ewarp}{E_{\text{warp}}}
+\newcommand{\tlp}{\text{tLP}}
+\newcommand{\dsr}{d_{\text{SR}}}
+\newcommand{\dgt}{d_{\text{GT}}}
+\newcommand{\rbv}{\text{RealBasicVSR}}
+\newcommand{\ftEdvr}{\text{FT-EDVR}}
+\newcommand{\bOne}{\texttt{B1\_uniform}}
+\newcommand{\bTwo}{\texttt{B2\_uncertain}}
+\newcommand{\constHalf}{\texttt{const\_05}}
+\newcommand{\constSix}{\texttt{const\_a600}}
+\newcommand{\blendSqrt}{\texttt{blend\_sqrt}}
+\newcommand{\constSqrt}{\texttt{const\_sqrt}}

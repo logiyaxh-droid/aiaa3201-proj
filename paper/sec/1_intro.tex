@@ -1,0 +1,20 @@
+\section{Introduction}
+\label{sec:intro}
+
+Video Super-Resolution (VSR) reconstructs high-resolution (HR) frames from low-resolution (LR) sequences by combining spatial image priors with sub-pixel multi-frame temporal cues.
+Despite rapid progress from classical optical-flow fusion~\cite{farneback2003} to deformable alignment~\cite{wang2019edvr}, recurrent propagation~\cite{chan2022basicvsrpp}, and recent diffusion-prior restoration~\cite{wu2024osediff,yu2024supir,chen2025dove}, evaluating and adapting VSR models in practice remains unexpectedly tricky.
+First, conventional benchmarks emphasize pixel distortion (PSNR/SSIM) under synthetic bicubic downsampling, hiding the trade-off among pixel fidelity, perceptual realism~\cite{blau2018perception}, and temporal coherence---and leaving practitioners vulnerable to temporal metrics that rank the same models in opposite orders.
+Second, while billion-parameter diffusion models produce sharp textures on severely degraded footage, it remains unclear \emph{when} heavy generative priors or uncertainty-guided mechanisms genuinely help versus when compact pixel-space adaptation suffices, particularly under a single-GPU academic budget.
+
+Rather than assuming one paradigm works everywhere, we structure this work as an audited, question-driven empirical exploration of $\times 4$ VSR.
+We begin with a unified 12-method clean-domain benchmark on REDS-val~\cite{nah2019reds}, Vimeo-90K~\cite{xue2019vimeo90k}, and 20 handheld smartphone clips to establish reliable multi-axis measurement.
+We then directly address \emph{when generative priors help} across five degradation regimes, examine two negative pilots---clean-domain uncertainty routing and a small-budget SD~2.1 latent LoRA graft limited by an $8\times$ lossy VAE error floor---and pivot to compact pixel-space multi-frame fine-tuning of RealBasicVSR~\cite{chan2022realbasicvsr} (3.37M trainable / 6.29M total parameters) followed by zero-training output-space and decoupled weight-space interpolation.
+Throughout, we keep claims scoped to our evaluated datasets, models, and compute budget, reporting negative results and metric trade-offs alongside positive gains.
+
+\noindent\textbf{Summary of Contributions.}
+\begin{itemize}[leftmargin=*,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Audited Multi-Axis Benchmarks \& Metric Clarity (\cref{sec:benchmark}):} Unified 12-method evaluation under \texttt{evalkit} explains why formal \tlp{} and Flow-warp LPIPS invert rankings and summarizes controlled checks on TecoGAN, EDVR motion invariance, Vimeo-90K domain weights, and Wild Video.
+    \item \textbf{Cross-Regime Observations \& Two Instructive Negative Pilots (\cref{sec:exploration}):} Five-dataset evaluation locates where zero-shot diffusion priors begin to help, while clean-domain routing and a 5-arm SD~2.1 latent LoRA audit expose why direct clean-domain fine-tuning (\ftEdvr) and pixel-space adaptation avoid an $8\times$ VAE error floor ($\approx 11.5/255$).
+    \item \textbf{Lightweight Pixel-Space Fine-Tuning \& Unified Real-World Benchmark (\cref{sec:method,sec:experiments}):} Fine-tuning 3.37M parameters of RealBasicVSR in pixel space with zero-training Stage-2 interpolation achieves a statistically significant 4-axis win over RealBasicVSR (30/30 clips, $p{<}10^{-8}$) and surpasses 1.3B OSEDiff and 5B DOVE on an identical REDS-Real build, while transferring positively across all metrics on unseen MVSR4x.
+    \item \textbf{Honest Attribution, Decoupled WSI, \& Horizon Optimum (\cref{sec:experiments}):} Controlled ablations show uniform interpolation---not spatial uncertainty routing---drives the Stage-2 gain. A full $5\times 5$ weight-space grid maps functional decoupling between propagation and the upsampling head, unlocking a 1-pass 4-axis win ($2.00\times$ faster, $19.1$\,FPS at 720p) that dominates 2-pass blending on blind VideoLQ ($p{<}10^{-7}$), while a 5,000-step ablation and 100-frame stability audit prove that short-horizon adaptation ($500$--$1,500$ steps) is a structural optimum.
+\end{itemize}

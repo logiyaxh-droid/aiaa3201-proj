@@ -1,0 +1,8 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented an audited empirical study of $\times 4$ VSR across clean synthetic benchmarks, five real-world degradation regimes, and pixel-space adaptation.
+Our clean-domain audit explains why formal \tlp{} and Flow-warp LPIPS invert rankings and isolates multi-frame gains from implementation confounds.
+Cross-regime evaluation and two negative pilots show that zero-shot diffusion priors hurt under mild degradation and that $8\times$ VAEs impose an $\approx 11.5/255$ floor.
+Bypassing the VAE via pixel-space RealBasicVSR fine-tuning (3.37M params) with 2-pass uniform blending ($\alpha{=}0.5$) achieves a 30/30-clip 4-axis win on REDS-Real ($p{<}10^{-8}$, exceeding Bicubic PSNR) and transfers positively on MVSR4x, driven by uniform interpolation rather than spatial routing.
+Finally, a $5\times 5$ weight grid reveals propagation-vs-head decoupling: \textbf{decoupled WSI} ($\alpha_{\text{prop}}{\in}[0.3, 0.5], \alpha_{\text{head}}{=}1.0$) delivers a 1-pass 4-axis win ($19.1$\,FPS, $2.00\times$ faster than 2-pass blending, $18.7\times$ faster than 5B DOVE) and dominates VideoLQ ($p{<}10^{-7}$), while a 5,000-step ablation confirms short-horizon adaptation ($500$--$1,500$ steps) as a structural optimum.

@@ -1,0 +1,55 @@
+% CVPR Paper Template; based on https://github.com/cvpr-org/author-kit
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE
+% \usepackage{cvpr}              % Camera-ready version
+% \usepackage[review]{cvpr}      % Review version
+\usepackage[pagenumbers]{cvpr}   % Preprint / course paper with page numbers
+
+% Import additional packages and macros before hyperref
+\input{preamble}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\confName{AIAA3201}
+\def\confYear{2026}
+
+%%%%%%%%% TITLE
+\title{When Do Generative Priors Help Video Super-Resolution?\\
+Empirical Audits, Pixel-Space Fine-Tuning, and Decoupled Weight Interpolation}
+
+%%%%%%%%% AUTHORS - TODO: Fill in your name, student ID, and email before final submission
+\author{First Author\\
+AIAA3201: Introduction to Computer Vision\\
+Institution / Student ID Placeholder\\
+{\tt\small author@institution.edu}
+% \and
+% Second Author\\
+% Institution / Student ID Placeholder\\
+% {\tt\small secondauthor@institution.edu}
+}
+
+\begin{document}
+\maketitle
+\input{fig/teaser}
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related}
+\input{sec/3_benchmark}
+\input{sec/4_exploration}
+\input{sec/5_method}
+\input{sec/6_experiments}
+\input{sec/7_conclusion}
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+% Supplementary material (compiled together for course submission)
+\input{sec/X_suppl}
+
+\end{document}

@@ -1,0 +1,251 @@
+@String(PAMI  = {IEEE TPAMI})
+@String(IJCV  = {IJCV})
+@String(CVPR  = {CVPR})
+@String(ICCV  = {ICCV})
+@String(ECCV  = {ECCV})
+@String(NIPS  = {NeurIPS})
+@String(ICLR  = {ICLR})
+@String(ICML  = {ICML})
+@String(CVPRW = {CVPRW})
+@String(TIP   = {IEEE TIP})
+@String(TOG   = {ACM TOG})
+
+% ---- Classical & Regression VSR / SR ----
+@inproceedings{farneback2003,
+  author    = {Gunnar Farneb{\"a}ck},
+  title     = {Two-Frame Motion Estimation Based on Polynomial Expansion},
+  booktitle = {Scandinavian Conference on Image Analysis (SCIA)},
+  pages     = {363--370},
+  year      = {2003}
+}
+
+@inproceedings{lim2017edsr,
+  author    = {Bee Lim and Sanghyun Son and Heewon Kim and Seungjun Nah and Kyoung Mu Lee},
+  title     = {Enhanced Deep Residual Networks for Single Image Super-Resolution},
+  booktitle = CVPRW,
+  pages     = {136--144},
+  year      = {2017}
+}
+
+@inproceedings{ranjan2017spynet,
+  author    = {Anurag Ranjan and Michael J. Black},
+  title     = {Optical Flow Estimation Using a Spatial Pyramid Network},
+  booktitle = CVPR,
+  pages     = {4161--4170},
+  year      = {2017}
+}
+
+@inproceedings{wang2019edvr,
+  author    = {Xintao Wang and Kelvin C. K. Chan and Ke Yu and Chao Dong and Chen Change Loy},
+  title     = {{EDVR}: Video Restoration with Enhanced Deformable Convolutional Networks},
+  booktitle = CVPRW,
+  pages     = {1954--1963},
+  year      = {2019}
+}
+
+@article{chu2020tecogan,
+  author  = {Mengyu Chu and You Xie and Jonas Mayer and Laura Leal-Taix{\'e} and Nils Thuerey},
+  title   = {Learning Temporal Coherence via Self-Supervision for {GAN}-Based Video Generation},
+  journal = TOG,
+  volume  = {39},
+  number  = {4},
+  pages   = {75:1--75:13},
+  year    = {2020}
+}
+
+@inproceedings{chan2022basicvsrpp,
+  author    = {Kelvin C. K. Chan and Shangchen Zhou and Xiangyu Xu and Chen Change Loy},
+  title     = {{BasicVSR++}: Improving Video Super-Resolution with Enhanced Propagation and Alignment},
+  booktitle = CVPR,
+  pages     = {5972--5981},
+  year      = {2022}
+}
+
+% ---- Real-World SR / VSR & Generative Priors ----
+@inproceedings{wang2021realesrgan,
+  author    = {Xintao Wang and Liangbin Xie and Chao Dong and Ying Shan},
+  title     = {{Real-ESRGAN}: Training Real-World Blind Super-Resolution with Pure Synthetic Data},
+  booktitle = {ICCVW},
+  pages     = {1905--1914},
+  year      = {2021}
+}
+
+@inproceedings{chan2022realbasicvsr,
+  author    = {Kelvin C. K. Chan and Shangchen Zhou and Xiangyu Xu and Chen Change Loy},
+  title     = {Investigating Tradeoffs in Real-World Video Super-Resolution},
+  booktitle = CVPR,
+  pages     = {5962--5971},
+  year      = {2022}
+}
+
+@inproceedings{rombach2022ldm,
+  author    = {Robin Rombach and Andreas Blattmann and Dominik Lorenz and Patrick Esser and Bj{\"o}rn Ommer},
+  title     = {High-Resolution Image Synthesis with Latent Diffusion Models},
+  booktitle = CVPR,
+  pages     = {10684--10695},
+  year      = {2022}
+}
+
+@inproceedings{hu2022lora,
+  author    = {Edward J. Hu and Yelong Shen and Phillip Wallis and Zeyuan Allen-Zhu and Yuanzhi Li and Shean Wang and Lu Wang and Weizhu Chen},
+  title     = {{LoRA}: Low-Rank Adaptation of Large Language Models},
+  booktitle = ICLR,
+  year      = {2022}
+}
+
+@article{wang2024stablesr,
+  author  = {Jianyi Wang and Zongsheng Yue and Shangchen Zhou and Kelvin C. K. Chan and Chen Change Loy},
+  title   = {Exploiting Diffusion Prior for Real-World Image Super-Resolution},
+  journal = IJCV,
+  volume  = {132},
+  pages   = {5929--5949},
+  year    = {2024}
+}
+
+@inproceedings{wu2024osediff,
+  author    = {Rongyuan Wu and Lingchen Sun and Zhiyuan Ma and Lei Zhang},
+  title     = {One-Step Effective Diffusion Network for Real-World Image Super-Resolution},
+  booktitle = NIPS,
+  year      = {2024}
+}
+
+@inproceedings{yu2024supir,
+  author    = {Fanghua Yu and Jinjin Gu and Zheyuan Li and Jinfan Hu and Xiangtao Kong and Xintao Wang and Jingwen He and Yu Qiao and Chao Dong},
+  title     = {Scaling Up to Excellence: Practicing Model Scaling for Photo-Realistic Image Restoration in the Wild},
+  booktitle = CVPR,
+  pages     = {25669--25680},
+  year      = {2024}
+}
+
+@inproceedings{chen2025dove,
+  author    = {Zheng Chen and Zichen Zou and Kewei Zhang and Xiongfei Su and Xin Yuan and Yong Guo and Yulun Zhang},
+  title     = {{DOVE}: Efficient One-Step Diffusion Model for Real-World Video Super-Resolution},
+  booktitle = NIPS,
+  year      = {2025}
+}
+
+% ---- Losses, Evaluation Metrics & Model Interpolation ----
+@inproceedings{blau2018perception,
+  author    = {Yochai Blau and Tomer Michaeli},
+  title     = {The Perception-Distortion Tradeoff},
+  booktitle = CVPR,
+  pages     = {6228--6237},
+  year      = {2018}
+}
+
+@inproceedings{zhang2018lpips,
+  author    = {Richard Zhang and Phillip Isola and Alexei A. Efros and Eli Shechtman and Oliver Wang},
+  title     = {The Unreasonable Effectiveness of Deep Features as a Perceptual Metric},
+  booktitle = CVPR,
+  pages     = {586--595},
+  year      = {2018}
+}
+
+@article{ding2020dists,
+  author  = {Keyan Ding and Kede Ma and Shiqiang Wang and Eero P. Simoncelli},
+  title   = {Image Quality Assessment: Unifying Structure and Texture Similarity},
+  journal = PAMI,
+  volume  = {44},
+  number  = {5},
+  pages   = {2567--2581},
+  year    = {2022}
+}
+
+@inproceedings{heusel2017fid,
+  author    = {Martin Heusel and Hubert Ramsauer and Thomas Unterthiner and Bernhard Nessler and Sepp Hochreiter},
+  title     = {{GANs} Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium},
+  booktitle = NIPS,
+  year      = {2017}
+}
+
+@article{mittal2013niqe,
+  author  = {Anish Mittal and Rajiv Soundararajan and Alan C. Bovik},
+  title   = {Making a ``Completely Blind'' Image Quality Analyzer},
+  journal = {IEEE Signal Processing Letters},
+  volume  = {20},
+  number  = {3},
+  pages   = {209--212},
+  year    = {2013}
+}
+
+@inproceedings{ke2021musiq,
+  author    = {Junjie Ke and Qifei Wang and Yilin Wang and Peyman Milanfar and Feng Yang},
+  title     = {{MUSIQ}: Multi-Scale Image Quality Transformer},
+  booktitle = ICCV,
+  pages     = {5148--5157},
+  year      = {2021}
+}
+
+@inproceedings{wu2023dover,
+  author    = {Haoning Wu and Erli Zhang and Liang Liao and Chaofeng Chen and Jingwen Hou and Annan Wang and Wenxiu Sun and Qiong Yan and Weisi Lin},
+  title     = {Exploring Video Quality Assessment on User Generated Contents from Aesthetic and Technical Perspectives},
+  booktitle = ICCV,
+  pages     = {20144--20154},
+  year      = {2023}
+}
+
+@inproceedings{jolicoeur2019ragan,
+  author    = {Alexia Jolicoeur-Martineau},
+  title     = {The Relativistic Discriminator: A Key Element Missing from Standard {GAN}},
+  booktitle = ICLR,
+  year      = {2019}
+}
+
+@inproceedings{wortsman2022soups,
+  author    = {Mitchell Wortsman and Gabriel Ilharco and Samir Ya Gadre and Rebecca Roelofs and Raphael Gontijo-Lopes and Ari S. Morcos and Hongseok Namkoong and Ali Farhadi and Yair Carmon and Simon Kornblith and Ludwig Schmidt},
+  title     = {Model Soups: Averaging Weights of Multiple Fine-Tuned Models Improves Accuracy without Increasing Inference Time},
+  booktitle = ICML,
+  pages     = {23965--23998},
+  year      = {2022}
+}
+
+@inproceedings{wortsman2022wiseft,
+  author    = {Mitchell Wortsman and Gabriel Ilharco and Jong Wook Kim and Mike Li and Simon Kornblith and Rebecca Roelofs and Raphael Gontijo-Lopes and Hannaneh Hajishirzi and Ali Farhadi and Hongseok Namkoong and Ludwig Schmidt},
+  title     = {Robust Fine-Tuning of Zero-Shot Models},
+  booktitle = CVPR,
+  pages     = {7959--7971},
+  year      = {2022}
+}
+
+@inproceedings{wang2019dni,
+  author    = {Xintao Wang and Ke Yu and Chao Dong and Xiaoou Tang and Chen Change Loy},
+  title     = {Deep Network Interpolation for Continuous Imagery Effect Transition},
+  booktitle = CVPR,
+  pages     = {1692--1701},
+  year      = {2019}
+}
+
+% ---- Datasets ----
+@inproceedings{nah2019reds,
+  author    = {Seungjun Nah and Sungyong Baik and Seokil Hong and Gyeongsik Moon and Sanghyun Son and Radu Timofte and Kyoung Mu Lee},
+  title     = {{NTIRE} 2019 Challenge on Video Deblurring and Super-Resolution: Dataset and Study},
+  booktitle = CVPRW,
+  pages     = {1996--2005},
+  year      = {2019}
+}
+
+@article{xue2019vimeo90k,
+  author  = {Tianfan Xue and Baian Chen and Jiajun Wu and Donglai Wei and William T. Freeman},
+  title   = {Video Enhancement with Task-Oriented Flow},
+  journal = IJCV,
+  volume  = {127},
+  number  = {8},
+  pages   = {1106--1125},
+  year    = {2019}
+}
+
+@inproceedings{yang2021realvsr,
+  author    = {Xi Yang and Wangmeng Xiang and Hui Zeng and Lei Zhang},
+  title     = {{RealVSR}: Enhancing Super-Resolution with Real-World Captured Videos},
+  booktitle = ICCV,
+  pages     = {4518--4527},
+  year      = {2021}
+}
+
+@inproceedings{wang2023mvsr4x,
+  author    = {Ruohao Wang and Xiaohui Liu and Zhilu Zhang and Xiaohe Wu and Chun-Mei Feng and Lei Zhang and Wangmeng Zuo},
+  title     = {Benchmark Dataset and Effective Inter-Frame Alignment for Real-World Video Super-Resolution},
+  booktitle = CVPRW,
+  pages     = {1168--1177},
+  year      = {2023}
+}

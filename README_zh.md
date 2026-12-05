@@ -2,7 +2,7 @@
 
 # 生成先验何时真正有助于视频超分辨率？
 
-### 退化光谱基准、像素空间微调与同域输出插值研究
+### 实证审计、像素空间微调与解耦权重插值研究
 
 [![Course](https://img.shields.io/badge/AIAA3201-Computer%20Vision-1f6feb.svg)](#aiaa3201-课程要求覆盖总览)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
@@ -24,7 +24,8 @@
 本仓库结合**系统性实证诊断**与**轻量化真实退化方法设计**，呈现完整的 $\times 4$ 视频超分辨率研究：
 1. **多轴基准与机制审计**：在 REDS、Vimeo-90K 与自拍 Wild Video 上统一评测 12 个经典与 SOTA 方法，揭示两类时序指标排序反转机理，并逐一证伪了多项常见直觉（TecoGAN 退化失配、EDVR 增益随运动放大、内部注意力即不确定性）。
 2. **跨 5 大数据集的退化光谱定律**：系统评测外部扩散先验（OSEDiff、SUPIR、DOVE）在 REDS bicubic、RealVSR（~2×）、MVSR4x（真 ×4）、REDS-Real（二阶退化）与 VideoLQ 上的表现，证明**决定生成先验是否有用的是有效退化强度，而非数据来源标签**。
-3. **两阶段轻量化方案（像素空间微调 + 零训练同域输出插值，仅 6.29M 参数）**：在实证 SD 2.1 的 8× 有损 VAE 存在 `~11.5/255` 往返误差底板（导致潜空间 LoRA 门控 M2 Stage A 全线 No-Go）后，我们彻底绕开 VAE，在像素空间端到端微调 RealBasicVSR（仅 `3.37M` 可训练参数），再通过**零训练同域输出插值**在基线与微调权重间平滑构建帕累托前沿。以 **DOVE 5B 仅 1/800 的参数量**，在 REDS-Real 上全面超越 1.3B OSEDiff 与 5B DOVE，并在**完全未见的真实双摄 MVSR4x 上实现三项指标全部正向泛化**（`const_05`：PSNR `+0.190 dB`、LPIPS `−0.48%`、DISTS `−3.45%`）。
+3. **两阶段轻量化方案（像素空间微调 + 零训练插值，仅 6.29M 参数）**：在实证 SD 2.1 的 8× 有损 VAE 存在 `~11.5/255` 往返误差底板（导致潜空间 LoRA 门控 M2 Stage A 全线 No-Go）后，我们彻底绕开 VAE，在像素空间端到端微调 RealBasicVSR（仅 `3.37M` 可训练参数），再通过**零训练输出插值与解耦权重插值**在基线与微调权重间构建帕累托前沿。以 **DOVE 5B 仅 1/800 的参数量**，2-pass 均匀输出插值（`const_05`，$\alpha=0.5$）在 REDS-Real 上同时改善独立 LPIPS（`−6.0%`）、PSNR（`+0.134 dB`）、$E_{\text{warp}}$（`5.621 < GT 5.757`）及训练期 DISTS（`−17.1%`），并在**完全未见的真实双摄 MVSR4x 上实现三项指标全部正向泛化**（PSNR `+0.190 dB`、LPIPS `−0.48%`、DISTS `−3.45%`）。
+4. **解耦权重空间插值（零推理开销，单遍 2.00× 加速）**：对参数位移（相对 $\ell_2$ 仅 `2.33%`）的逐模块审计揭示了清晰的功能分工——轻量上采样头（`0.34M`）主导像素保真与光流稳定，双向传播主干（`3.04M`）主导感知纹理合成。据此提出的**解耦权重插值（Decoupled WSI）**（$\alpha_{\text{prop}} \in [0.3, 0.6], \alpha_{\text{head}} = 1.0$）在单遍前向中即拿下 REDS-Real 4 轴帕累托全胜（RTX 5070 720p 下 `52.5 ms/帧`、`19.1 FPS`，较 2-pass 输出混合严格加速 `2.00×`），并在无参考 **VideoLQ** 上于 MUSIQ（`54.52` vs `52.47`）与 HR $E_{\text{warp}}$（`33.11` vs `33.23`）双指标严格超越 2-pass 输出混合。
 
 > **资产说明**：本仓库仅包含源码、配置、审计后的定量指标、论文图表与精选 2×2 演示视频。数据集与预训练模型权重均不入库，获取方式与 SHA256 核验清单见 [`docs/DATASETS_AND_REPRODUCIBILITY.md`](docs/DATASETS_AND_REPRODUCIBILITY.md)。
 
@@ -52,7 +53,9 @@
    - **第一阶段 · 像素空间多帧微调（`B1_uniform`）**：冻结 `image_cleaning` 与 `spynet`，在像素空间微调传播与上采样分支（`3.37M` 可训练），联合优化 `Charbonnier + DISTS + SN-UNet RaGAN + 遮挡感知 L_temp`，在 REDS-Real 上拿下单模型最佳感知（**LPIPS `0.4573`**、**DISTS `0.1659`**），全面胜过 1.3B OSEDiff（$E_{\text{warp}}$ 降低 `36.3%`、PSNR 高 `0.77 dB`）与 800 倍参数量的 DOVE 5B（LPIPS `0.5149`），并在 VideoLQ 上相对原版回收 **`+11.21` MUSIQ**。
    - **第二阶段 · 零训练同域输出插值（$Y = (1 - W)\odot Y_{\text{RBV}} + W\odot Y_{\text{B1}}$）**：利用基线与微调模型架构与相位完全一致的特性，零训练勾勒完整帕累托前沿。简单均匀插值（**`const_05`**，$\alpha = 0.5$）不仅在 **REDS-Real 上四项指标全部胜过原版 RealBasicVSR**（PSNR `+0.134 dB`、LPIPS `−6.0%`、DISTS `−17.1%`、$E_{\text{warp}}$ `5.621` 甚至优于 GT 的 `5.757`），更在**未见真实双摄 MVSR4x 上实现三项指标全部正向泛化**（PSNR `+0.190 dB`、LPIPS `−0.48%`、DISTS `−3.45%`）。
 6. **关于 Direction C 不确定性加权的诚实消融归因**：
-   严格对照实验解耦了**混合强度**与**空间不确定性路由**：训练期 $U_1$ 加权（`B2_uncertain`）在均值严格对齐下劣于均匀加权（`B1_uniform`）；推理期空间融合（`blend_sqrt`，$W=\sqrt{U_1}$）可作为零自由参数方案实现四项全胜并在 DISTS 上 `27/30` 片段优于同均值常数 `const_sqrt`，但在 PSNR、LPIPS 以及跨域 MVSR4x 上均不如均匀插值（`const_05`/`const_a600`）。**真正驱动四项全胜与跨域泛化的，是同域输出插值本身，而非空间不确定性路由。**
+   严格对照实验解耦了**混合强度**与**空间不确定性路由**：训练期 $U_1$ 加权（`B2_uncertain`）在均值严格对齐下劣于均匀加权（`B1_uniform`）；推理期空间融合（`blend_sqrt`，$W=\sqrt{U_1}$）可作为零自由参数方案实现四项全胜并在 DISTS 上 `27/30` 片段优于同均值常数 `const_sqrt`，但在 PSNR、LPIPS 以及跨域 MVSR4x 上均不如均匀插值（`const_05`/`const_a600`）。**真正驱动四项全胜与跨域泛化的，是同域插值本身，而非空间不确定性路由。**
+7. **子网络功能解耦带来零开销单遍权重插值（2.00× 加速）**：
+   得益于 RealBasicVSR 无 BatchNorm 的残差结构与极小参数位移（`2.33%` 相对 $\ell_2$，冻结模块漂移精确为 `0.0`），将微调增量按模块解耦合并进单一 `6.29M` 权重（$\theta(\alpha_{\text{prop}}, \alpha_{\text{head}}) = \theta_{\text{RBV}} + \alpha_{\text{prop}}\Delta\theta_{\text{prop}} + \alpha_{\text{head}}\Delta\theta_{\text{head}}$）即可消除 2-pass 推理开销。保持上采样头 $\alpha_{\text{head}}=1.0$、调节传播主干 $\alpha_{\text{prop}} \in [0.3, 0.6]$ 可实现**单遍 4 轴全胜**（RTX 5070 720p `19.1 FPS`、`1.29 GB` 峰值显存）并在 VideoLQ 上全面超越 2-pass 输出混合；而在轻度模糊跨域（MVSR4x）需要压制高频过锐时，2-pass 输出平均仍具独特优势。
 
 ---
 
@@ -78,42 +81,68 @@
 | TecoGAN ×4 | 循环 GAN VSR | 25.843 | 0.7187 | 0.3337 | 0.0800 | 0.0106 | 40.65 |
 | **FT-EDVR (DISTS+RaGAN)** | **干净域微调（本文）** | 30.523 | — | **0.1402** | — | 0.0077 | — |
 
+*（注：`FT-EDVR` 在干净域感知微调评测套件中统计全量 30 片段的 PSNR、独立 LPIPS、训练期 DISTS `0.0433` 对 EDVR `0.0870` 及正式 tLP；`—` 表示该套件外的列。）*
+
 <p align="center">
   <img src="results/figures/benchmarks/fig_tradeoff_psnr_tlp.png" alt="PSNR 与正式 tLP 权衡图" width="48%"/>
   <img src="results/figures/benchmarks/fig_tradeoff_psnr_fid.png" alt="PSNR 与 FID 权衡图" width="48%"/>
 </p>
 
-### 2. 真实退化主表 — REDS-Real 连续 9 帧子集（30 clip × 270 帧）
+### 2. 统一同口径真实退化主表 — REDS-Real 连续 9 帧子集（30 clip × 270 帧）
 
-采用 RealBasicVSR 二阶真实退化（模糊 → 随机缩放 → 噪声 → JPEG → 视频压缩，两遍）保留配对 GT。$E_{\text{warp}}$ 为 `[0, 255]` 灰度域遮挡感知重投影误差（GT 自身为 `5.757`）。详见 [`docs/REALWORLD_VSR_METHOD.md`](docs/REALWORLD_VSR_METHOD.md)。
+所有真实退化模型均在**完全同一份 270 帧**（`reds_real_c9`，二阶真实退化；GT 自身 $E_{\text{warp}} = 5.757$）与统一 `evalkit` 评测口径下头对头对比。720p 时延于 RTX 5070（本文/RBV）与 $^\dagger$RTX 4090（DOVE/OSEDiff）实测。完整 Paired Wilcoxon 检验与消融见 [`docs/REALWORLD_VSR_METHOD.md`](docs/REALWORLD_VSR_METHOD.md)。
 
-| 方法 | 参数量 | PSNR ↑ | SSIM ↑ | LPIPS ↓ | DISTS ↓ | tLP ↓ | $E_{\text{warp}}$ ↓ | 四项全胜 RBV |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Bicubic ×4 | — | **21.004** | 0.5019 | 0.7271 | 0.3463 | 0.0744 | **4.994** | — |
-| EDVR-L（干净域） | 20.7M | 20.916 | 0.4902 | 0.6351 | 0.3577 | 0.0630 | 5.528 | 否 |
-| FT-EDVR（干净域） | 20.7M | 20.862 | 0.4840 | 0.6163 | 0.3525 | 0.0631 | 5.738 | 否 |
-| RealBasicVSR（基线） | 6.29M | 20.822 | 0.4989 | 0.4881 | 0.2282 | 0.0443 | 6.346 | 基线 |
-| DOVE (CogVideoX) | ~5B | 20.856 | **0.5023** | 0.5149 | 0.2392 | 0.0526 | 5.866 | 否 |
-| OSEDiff (SD 2.1) | ~1.3B | 19.812 | 0.4454 | 0.4771 | 0.2235 | 0.0479 | 10.251 | 否 |
-| RealBasicVSR → OSEDiff（零样本串联） | ~1.3B | 19.583 | 0.4747 | 0.5057 | 0.2227 | **0.0392** | 8.352 | 否 |
-| **`B1_uniform`（本文 Stage 1 微调）** | **6.29M** | 20.583 | 0.4489 | 0.4573 | **0.1659** | 0.0564 | 6.535 | 否（PSNR / $E_{\text{warp}}$） |
-| `B2_uncertain`（训练期 $U_1$ 消融） | 6.29M | 20.546 | 0.4479 | 0.4614 | 0.1660 | 0.0558 | 6.596 | 否 |
-| **`const_05`（本文 Stage 2，$\alpha=0.5$）** | **6.29M** | **20.956** | 0.4913 | 0.4590 | 0.1893 | 0.0588 | **5.621** | **是（主推帕累托点）** |
-| **`const_a600`（本文 Stage 2，$\alpha=0.6$）** | **6.29M** | 20.912 | 0.4845 | **0.4562** | 0.1805 | 0.0595 | 5.685 | **是（感知优先帕累托点）** |
-| **`blend_sqrt`（本文 Stage 2，$W=\sqrt{U_1}$）** | **6.29M** | 20.835 | 0.4897 | 0.4644 | 0.1806 | 0.0567 | 5.663 | **是（零自由参数版）** |
-| *`const_sqrt`（同均值常数对照）* | *6.29M* | *20.943* | *0.4903* | *0.4594* | *0.1879* | *0.0586* | *5.641* | *是* |
+| 方法 | 参数量 | 时延 (FPS) | PSNR ↑ | SSIM ↑ | LPIPS ↓ | DISTS\* ↓ | tLP ↓ | $E_{\text{warp}}$ ↓ | 四项全胜 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| *Bicubic ×4（解析参考）* | *—* | *—* | *21.461* | *0.5120* | *0.7186* | *0.3376* | *0.0622* | *4.781* | *—* |
+| RealBasicVSR `(0, 0)`（基线） | 6.29M | 52.5 ms/f (19.1) | 21.305 | 0.5111 | 0.4674 | 0.2167 | 0.0338 | 6.056 | 基线 |
+| DOVE (CogVideoX-5B) | ~5B | 978$^\dagger$ ms/f (1.02) | 21.328 | **0.5155** | 0.4977 | 0.2321 | 0.0423 | 5.688 | 否 |
+| OSEDiff (SD 2.1) | ~1.3B | 439$^\dagger$ ms/f (2.28) | 20.036 | 0.4409 | 0.4587 | 0.2074 | 0.0472 | 10.782 | 否 |
+| RealBasicVSR → OSEDiff（串联） | ~1.3B | 491$^\dagger$ ms/f (2.04) | 19.915 | 0.4814 | 0.4814 | 0.2082 | **0.0329** | 8.289 | 否 |
+| Stage-1 `B1_uniform` `(1, 1)` | 6.29M | 52.5 ms/f (19.1) | 21.109 | 0.4670 | 0.4359 | **0.1573** | 0.0461 | 6.074 | 否 |
+| **输出插值 ($\alpha=0.5$, 2-pass)** | **6.29M** | 104.9 ms/f (9.5) | **21.473** | 0.5066 | 0.4394 | 0.1801 | 0.0456 | **5.248** | **是（30/30, $p<10^{-8}$）** |
+| 空间融合 `blend_sqrt` (3-pass) | 6.29M | 157.7 ms/f (6.3) | 21.357 | 0.5057 | 0.4442 | 0.1720 | 0.0442 | 5.268 | 是 |
+| 均匀 WSI `(0.5, 0.5)` (1-pass) | 6.29M | 52.5 ms/f (19.1) | 21.252 | 0.4918 | **0.4252** | 0.1793 | 0.0394 | 6.002 | 否 |
+| 仅传播层 `(1.0, 0.0)` (1-pass) | 6.29M | 52.5 ms/f (19.1) | 20.797 | 0.4573 | 0.4209 | 0.1695 | 0.0471 | 6.636 | 否 |
+| 仅上采样头 `(0.0, 1.0)` (1-pass) | 6.29M | 52.5 ms/f (19.1) | 21.505 | 0.5159 | 0.4794 | 0.2105 | 0.0351 | 5.612 | 否 |
+| **解耦 WSI `(0.3, 1.0)` (1-pass)** | **6.29M** | **52.5 ms/f (19.1)** | 21.431 | 0.5038 | 0.4477 | 0.1838 | 0.0355 | 5.723 (<GT) | **是（单遍！）** |
+| **解耦 WSI `(0.5, 1.0)` (1-pass)** | **6.29M** | **52.5 ms/f (19.1)** | 21.359 | 0.4937 | 0.4354 | 0.1710 | 0.0387 | 5.812 | **是（单遍！）** |
 
-*（四项主指标指 PSNR、LPIPS、DISTS 与遮挡感知 $E_{\text{warp}}$；下半部分粗体标示本文 6.29M 轻量化系列中的最优点。）*
+*（Bicubic 以斜体作为低通解析参考；2-pass `Output blend (0.5)` 在 PSNR 上直接反超 Bicubic（`21.473 > 21.461 dB`）并在四轴全部统计显著击败 5B DOVE。单遍 `Decoupled WSI (0.5, 1.0)` 相对 5B DOVE 降低 `−12.5%` LPIPS（`29/30`, $p=3.7\times 10^{-9}$）且推理快 `18.7×`，相对 1.3B OSEDiff 提高 `+1.324 dB` PSNR 并降低 `−46.1%` $E_{\text{warp}}$（`30/30`, $p=1.9\times 10^{-9}$）。\*DISTS 位于 Stage-1 训练损失，AlexNet LPIPS 为完全独立指标。）*
 
-### 3. 退化光谱定律与跨域泛化
+### 3. 5×5 功能解耦热力图、5,000 步训练周期最优点与 100 帧长视频稳定性
+
+- **5×5 功能解耦网格（`wsi_2d_heatmap.png`）**：均匀对角线 WSI **0/5** 落入四轴全胜区，而全部 **5 个绿色单遍四轴全胜点**严格分布于解耦上三角 $\alpha_{\text{head}} > \alpha_{\text{prop}}$（`0.34M` 上采样头主导 PSNR/$E_{\text{warp}}$，`3.04M` 双向传播主导 LPIPS）。
+- **5,000 步训练周期消融（`horizon_ablation.png`）**：把合成二阶退化 GAN 微调拉长至 3k–5k 步（相对参数位移 `1.72% → 3.11% → 4.05% → 4.45%`）会单调侵蚀单遍 WSI PSNR（`21.418 → 21.305 dB`）、使 REDS LPIPS 反弹恶化（`0.4324 → 0.4504`），并把未见 MVSR4x 上 `Out(0.5)` 的 LPIPS 从正向（`0.3828`, `−3.1%`）打回负向（`0.4026 > RBV 0.3952`）——**证明 500–1,500 步短程微调是结构性最优点，而非算力妥协**。
+- **100 帧手持长视频稳定性审计（`long100_stability.png`）**：在 5 段未见手机原片 × 100 连续帧（`500` 帧）上，单遍 `Decoupled WSI (0.3, 1.0)` 在 PSNR（`21.470` vs `21.461`）、LPIPS（`0.4184` vs `0.4237`）与 DISTS（`0.2102` vs `0.2176`）三项同时优于 2-pass `Out(0.5)`，且 100 帧全程零累积漂移。
+
+<p align="center">
+  <img src="results/figures/realworld_vsr/wsi_2d_heatmap.png" alt="5x5 功能解耦热力图" width="96%"/>
+  <br/>
+  <em>完整 5×5 功能解耦网格（$\alpha_{\text{prop}} \times \alpha_{\text{head}}$，单遍 WSI，REDS-Real）。绿框标示单遍四轴全胜区——全部严格位于对角线上方（$\alpha_{\text{head}} > \alpha_{\text{prop}}$）。</em>
+</p>
+
+<p align="center">
+  <img src="results/figures/realworld_vsr/horizon_ablation.png" alt="5000 步训练周期消融" width="96%"/>
+  <br/>
+  <em>5,000 步训练周期消融：同域 LPIPS 与未见双摄 MVSR4x 迁移均在 500–1,500 步（$\|\Delta\theta\|/\|\theta_0\| \lesssim 3\%$）达到清晰 U 形最优，拉长至 3k–5k 步显著恶化。</em>
+</p>
+
+<p align="center">
+  <img src="results/figures/realworld_vsr/compare_wsi_vs_output.png" alt="单遍权重插值与两遍输出混合视觉对比" width="96%"/>
+  <br/>
+  <em>REDS-Real <code>000</code> / <code>011</code> / <code>015</code> 片段上 1-pass 权重插值（WSI）与 2-pass 输出混合（$\alpha=0.5$）对比。</em>
+</p>
+
+### 4. 退化光谱定律与跨域泛化
 
 | 数据集 | 有效退化强度 | 最优保真（PSNR ↑） | 最优感知（LPIPS ↓ / MUSIQ ↑） | 核心结论 |
 |---|---|---|---|---|
 | **REDS-val**（30 段） | 干净 ×4 bicubic | EDVR（`30.904`） | **FT-EDVR（`0.1402`）** | 外部生成先验全线失败（纹理块 LPIPS 劣 152–197%） |
 | **RealVSR**（50 段） | 真实 ~2×（适配至 ×4） | EDVR（`23.036`） | **FT-EDVR（`0.1979`）** | 轻度退化下回归模型占优；DOVE（`0.2215`）逼近 EDVR |
-| **MVSR4x**（15 段，未见真实双摄） | 真实双摄 ×4 | **`const_05`（`22.263`）** 对 RBV（`22.074`） | **`const_05`（`0.3929`）** 对 RBV（`0.3948`）/ DOVE（`0.3670`） | 单用 `B1` 保真泛化（`+0.096`）但感知过锐（`+10.7%`）；Stage 2 **`const_05` 三项全部正向泛化**（PSNR `+0.190 dB`、LPIPS `−0.48%`、DISTS `−3.45%`） |
-| **REDS-Real**（30 段） | 二阶真实退化 | Bicubic（`21.004`）/ **`const_05`（`20.956`）** | **`const_a600`（`0.4562`）** / **`B1`（`0.4573`）** | 干净域 EDVR 跌破 bicubic；6.29M 微调+插值击败 5B 扩散 |
-| **VideoLQ**（50 段，无 GT） | 真实网络视频 | *（无 GT）* | MUSIQ：OSEDiff（`66.85`），**`B1`（`59.35`）对 RBV（`48.13`）** | 相对原版 RBV 回收 `+11.21` MUSIQ 且同分辨率 $E_{\text{warp}}$ 降低 `3.2%` |
+| **MVSR4x**（15 段，未见真实双摄） | 真实双摄 ×4 | **`WSI(0.4,1.0)`（`22.276`）** / **`const_05`（`22.263`）** 对 RBV（`22.074`） | **`const_05`（`0.3929`）** 对 RBV（`0.3948`）/ DOVE（`0.3670`） | 1-pass `WSI(0.4,1.0)` 取得最高 PSNR（`+0.203 dB`）并改善 DISTS/$E_{\text{warp}}$；2-pass **`const_05` 三项全部正向泛化**（PSNR `+0.190 dB`、LPIPS `−0.48%`、DISTS `−3.45%`） |
+| **REDS-Real**（30 段） | 二阶真实退化 | *Bicubic（`21.004`）* / **`const_05`（`20.956`）** | **`const_a600`（`0.4562`）** / **`WSI(0.5,1.0)`（相对 RBV `−6.8%`）** | 干净域 EDVR 跌破 bicubic；6.29M 微调+插值击败 5B 扩散，单遍解耦 WSI 在 `2.00×` 速度下拿下 4 轴全胜 |
+| **VideoLQ**（50 段，无 GT） | 真实网络视频 | *（无 GT）* | MUSIQ：OSEDiff（`66.85`），**`B1`（`59.35`）**、**`WSI(0.5,1.0)`（`54.52`）** 对 RBV（`48.13`） | 单遍 `WSI(0.5,1.0)` 在 MUSIQ（`54.52` vs `52.47`）与 HR $E_{\text{warp}}$（`33.11` vs `33.23`）双指标严格超越 2-pass `const_05`；`B1` 回收 `+11.21` MUSIQ |
 
 ---
 
@@ -123,7 +152,7 @@
 |---|---|
 | **Part 1 · 手工基线（§5.1）** | Bicubic、Lanczos、EDSR ×4、3/5 帧平均（+ USM），并扩展光流对齐（+ 前后向遮挡 mask）与速度/显存基准 → `experiments/01_baselines/`、[`docs/BENCHMARKS_AND_DIAGNOSTICS.md`](docs/BENCHMARKS_AND_DIAGNOSTICS.md) |
 | **Part 2 · SOTA 复现（§5.2）** | EDVR-L（PCD + TSA、REDS/Vimeo 双权重架构核查、邻帧消融）+ 官方 TF1 TecoGAN（`--shift 0.375` 网格修正、退化失配证伪）→ `experiments/02_sota_benchmarks/` |
-| **Part 3 · 探索 / Direction C（§5.3）** | 四类不确定性校准（`U1–U4`）、干净域 `FT-EDVR`（`−31.2%` LPIPS）、5 数据集退化光谱、8× VAE 瓶颈证明，以及 6.29M 像素微调 + 同域输出插值 → `models/`、`experiments/04_*`–`06_*`、[`docs/REALWORLD_VSR_METHOD.md`](docs/REALWORLD_VSR_METHOD.md) |
+| **Part 3 · 探索 / Direction C（§5.3）** | 四类不确定性校准（`U1–U4`）、干净域 `FT-EDVR`（`−31.2%` LPIPS）、5 数据集退化光谱、8× VAE 瓶颈证明、6.29M 像素微调 + 输出插值与单遍解耦 WSI（`2.00×` 加速）→ `models/`、`experiments/04_*`–`06_*`、[`docs/REALWORLD_VSR_METHOD.md`](docs/REALWORLD_VSR_METHOD.md) |
 | **数据集（§6.1）** | 必做 Wild Video（`demos/wild_source/`，20 片段）+ REDS-val（30×100）+ Vimeo-90K（7,824）+ **额外 3 个真实数据集**（RealVSR、MVSR4x、VideoLQ）+ REDS-Real → [`docs/DATASETS_AND_REPRODUCIBILITY.md`](docs/DATASETS_AND_REPRODUCIBILITY.md) |
 | **评测指标与成品视频（§6.2）** | PSNR、SSIM、LPIPS、DISTS、FID（3,000 帧）、正式 tLP、Flow-warp LPIPS、$E_{\text{warp}}$、NIQE、MUSIQ、DOVER + 28 段 1080p/24fps 2×2 对比视频 → `evalkit/`、`demos/` |
 
@@ -147,8 +176,9 @@ aiaa3201-proj/
 │   ├── 03_wild_video/                 # 自拍 Wild Video 评测（5 源 × 20 片段 × 12 方法）
 │   ├── 04_uncertainty_and_ft/         # U1–U4 不确定性校准、TTA、感知 IQA 与 EDVR 感知微调
 │   ├── 05_generative_priors/          # 外部生成先验跨 5 数据集资格评测
-│   ├── 06_realworld_pixel_ft/         # 最终 M2-B 像素空间微调、同域输出插值与跨域验收
+│   ├── 06_realworld_pixel_ft/         # 最终 M2-B 像素空间微调、输出/解耦权重插值与跨域验收
 │   └── demo_generation/               # 1080p / 24 fps 2×2 演示视频合成脚本
+├── paper/                             # CVPR 格式课程论文（LaTeX 源码、矢量图表与编译版 main.pdf）
 ├── results/                           # 全量定量 JSON、汇总表、自检报告与论文图表
 │   ├── figures/                       # 按主题整理的论文级配图
 │   ├── 01_baselines/ ... 06_realworld_pixel_ft/
@@ -213,9 +243,12 @@ python experiments/02_sota_benchmarks/aggregate_full.py outputs/full
 python experiments/06_realworld_pixel_ft/selfcheck_rbv.py
 python experiments/06_realworld_pixel_ft/train_rbv_ft.py --name B1_uniform --uniform
 
-# Stage 2：全量推理与零训练同域输出插值（const_05 / const_a600 / blend_sqrt）
+# Stage 2：全量推理、输出插值与单遍解耦权重插值（WSI + 速度基准）
 python experiments/06_realworld_pixel_ft/eval_rbv_ft.py --run runs/realworld_pixel_ft/B1_uniform/last.pth --name full_b1
 python experiments/06_realworld_pixel_ft/blend_sweep.py
+python experiments/06_realworld_pixel_ft/eval_weight_interp.py
+python experiments/06_realworld_pixel_ft/eval_wsi_cross.py
+python experiments/06_realworld_pixel_ft/bench_wsi_speed.py
 ```
 
 每张主表与图表的完整复现命令见 [`docs/DATASETS_AND_REPRODUCIBILITY.md`](docs/DATASETS_AND_REPRODUCIBILITY.md)。
@@ -228,9 +261,12 @@ python experiments/06_realworld_pixel_ft/blend_sweep.py
 
 | 系列 | 2×2 四路布局 | 包含片段 | 目录 |
 |---|---|---|---|
-| **真实退化 VSR（终版）** | EDVR \| RealBasicVSR / OSEDiff \| Ours（`blend_sqrt`） | `000`（砖墙红管）、`005`（脚手架）、`016`（细密树叶），100 帧 | [`demos/realworld_vsr/`](demos/realworld_vsr/) |
+| **真实退化 VSR（REDS-Real）** | EDVR \| RealBasicVSR / OSEDiff \| Ours（`blend_sqrt`）\* | `000`（砖墙红管）、`005`（脚手架）、`016`（细密树叶），100 帧 | [`demos/realworld_vsr/`](demos/realworld_vsr/) |
+| **真实退化 VSR（Wild 100 帧 WSI）** | RBV \| Stage-1 B1 / Output Blend (2×) \| **解耦 WSI (0.5, 1.0) [1×]** | `wild_E_100f_wsi_demo2x2.mp4`（100 帧 + 2× 放大镜） | [`demos/realworld_vsr/`](demos/realworld_vsr/) |
 | **REDS 干净域 SOTA** | GT \| Bicubic / EDVR-L \| TecoGAN | `002`, `011`, `013`, `015`, `016`, `018` 及总览 [`picks_sheet.png`](demos/reds_sota/picks_sheet.png) | [`demos/reds_sota/`](demos/reds_sota/) |
 | **自拍 Wild Video** | GT \| Bicubic / EDVR-L \| TecoGAN | `A02`, `B01`, `C03`, `D00`, `E00`（原片存于 [`demos/wild_source/`](demos/wild_source/)） | [`demos/wild/`](demos/wild/) |
+
+*（\*100 帧真实退化演示视频展示零自由参数 Stage-2 变体 `blend_sqrt`（相对 RBV 同样实现 4 轴全胜）；均匀 `const_05` 与单遍 `Decoupled WSI (0.5, 1.0)` 在 PSNR/LPIPS 上进一步占优且提速 `2.00×–3.01×`。）*
 
 ---
 
@@ -240,7 +276,7 @@ python experiments/06_realworld_pixel_ft/blend_sweep.py
 
 ```bibtex
 @misc{aiaa3201_vsr_2026,
-  title  = {When Do Generative Priors Help Video Super-Resolution? Degradation-Spectrum Benchmarks, Pixel-Space Fine-Tuning, and Same-Domain Output Interpolation},
+  title  = {When Do Generative Priors Help Video Super-Resolution? Empirical Audits, Pixel-Space Fine-Tuning, and Decoupled Weight Interpolation},
   author = {AIAA3201 Project Contributors},
   year   = {2026},
   howpublished = {\url{https://github.com/logiyaxh-droid/aiaa3201-proj}}

@@ -1,0 +1,539 @@
+\clearpage
+\setcounter{page}{1}
+\maketitlesupplementary
+\appendix
+
+% Number supplementary tables/figures as S1, S2, ...
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+This supplementary material provides complete evaluation audits (\cref{sec:supp_protocol}), extended clean-domain diagnostics (\cref{sec:supp_diagnostics}), the handheld Wild Video study (\cref{sec:supp_wild}), full negative-result logs and M2 Stage~A failure forensics (\cref{sec:supp_negative}), reproducibility details together with our deliverable demo video gallery (\cref{sec:supp_repro}), and our extended weight-space interpolation audit (\cref{sec:supp_wsi}).
+
+% ==========================================================================
+\section{Extended Evaluation Protocol and Metric Audits}
+\label{sec:supp_protocol}
+
+\subsection{Implementation Conventions and Engineering Safeguards}
+All clean-domain experiments share a unified evaluation toolkit (\texttt{evalkit}) with strict `(clip\_id, frame\_id)` frame pairing rather than positional directory sorting:
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+    \item \textbf{Spatial fidelity:} Clean benchmarks compute RGB PSNR on $[0, 255]$ (\texttt{float64} reference; streaming \texttt{float32} verified within $1.8\times 10^{-6}$\,dB) and $7\times 7$ Gaussian SSIM (\texttt{float64}). Real-world tables (\cref{tab:reds_real,tab:ablation,tab:cross}) compute luminance PSNR consistently across every row within each table. Crucially, \texttt{torch.backends.cudnn.benchmark} is kept \texttt{False}: enabling it triggers a 126\,s autotuning stall per clip on \texttt{float64} $7\times 7$ convolutions, whereas disabling it produces bit-identical output in 0.4\,s.
+    \item \textbf{Perceptual and distribution metrics:} LPIPS uses official \texttt{lpips==0.1.4} (AlexNet trunk, $[-1,1]$ inputs); DISTS~\cite{ding2020dists} is never cited as sole independent evidence when included in a training loss (\ftEdvr, \bOne). FID~\cite{heusel2017fid} uses \texttt{pytorch-fid==0.3.0} over all 3,000 REDS-val frames using symmetric eigendecomposition (\texttt{eigh}, agreeing with \texttt{scipy.linalg.sqrtm} within $1.4\times 10^{-14}$). Because 3,000 frames from 30 clips are temporally correlated, FID values should only be compared within this exact protocol.
+    \item \textbf{No-reference boundaries:} On blind VideoLQ, NIQE~\cite{mittal2013niqe}, MUSIQ~\cite{ke2021musiq}, and DOVER~\cite{wu2023dover} measure perceived sharpness/naturalness rather than faithfulness to ground truth. We avoid \texttt{selfPSNR} (where Bicubic scores higher simply by staying near the degraded input) and never divide $4\times$ HR $\Ewarp$ by $1\times$ LR $\Ewarp$, since Farneback pixel scale and occlusion tolerance ($3.0$\,px) are not scale-invariant; only same-resolution horizontal comparisons across methods are valid.
+\end{itemize}
+
+\subsection{Why Formal \tlp{} and Flow-warp LPIPS Invert Rankings}
+\cref{tab:supp_tlp} decomposes formal reference-based \tlp{} into mean consecutive SR perceptual change ($\dsr$) vs.\ GT change ($\dgt = 0.23043$) across all 12 methods on REDS-val (30 clips $\times$ 99 adjacent pairs/clip).
+Temporal low-pass smoothing (\texttt{flowtavg5}, \texttt{tavg5}) collapses frame-to-frame detail ($\dsr = 0.0954$--$0.1867 \ll \dgt$), which minimizes no-reference Flow-warp LPIPS ($0.0236$) while severely penalizing formal \tlp{} ($0.0437$--$0.1351$).
+Conversely, sharper single-frame EDSR matches $\dgt$ most closely ($\dsr = 0.2266$, formal \tlp{} $0.0072$) despite higher Flow-warp LPIPS ($0.0811$).
+Hence, smoother output does not equal faithful temporal dynamics, and both metrics should be reported side by side.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Decomposition of formal \tlp{} vs.\ Flow-warp LPIPS on REDS-val} (30 clips $\times$ 99 pairs/clip, $\dgt = 0.23043$). Methods sorted by formal \tlp{} exhibit near-opposite ordering under Flow-warp LPIPS.}
+\label{tab:supp_tlp}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & Formal \tlp{} $\downarrow$ & $\dsr$ & $\dsr - \dgt$ & Flow-warp LPIPS $\downarrow$ \\
+\midrule
+EDSR $\times 4$ & \textbf{0.00723} & 0.22657 & $-0.00386$ & 0.0811 \\
+TecoGAN $\times 4$ & 0.01062 & 0.22084 & $-0.00959$ & 0.0800 \\
+EDVR-L $\times 4$ & 0.01226 & 0.21864 & $-0.01179$ & 0.0647 \\
+Bicubic + USM & 0.01595 & 0.21481 & $-0.01562$ & 0.0642 \\
+Bicubic & 0.02699 & 0.20346 & $-0.02697$ & 0.0519 \\
+Lanczos & 0.02807 & 0.20236 & $-0.02807$ & 0.0507 \\
+5-Frame Flow + USM & 0.03485 & 0.19559 & $-0.03484$ & 0.0276 \\
+3-Frame Flow & 0.03874 & 0.19169 & $-0.03874$ & 0.0281 \\
+5-Frame Flow & 0.04374 & 0.18669 & $-0.04374$ & \textbf{0.0236} \\
+3-Frame Naive Avg & 0.08946 & 0.14102 & $-0.08941$ & 0.1017 \\
+5-Frame Naive Avg + USM & 0.12737 & 0.10308 & $-0.12735$ & 0.1006 \\
+5-Frame Naive Avg & 0.13507 & 0.09536 & $-0.13507$ & 0.0893 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Key Provenance and Implementation Audits}
+Four subtle pitfalls were caught and verified before freezing any tables:
+(1)~\emph{Anti-aliased bicubic kernel:} REDS \texttt{val\_sharp\_bicubic} uses MATLAB \texttt{imresize}-style anti-aliased bicubic downsampling ($a = -0.5$), whereas \texttt{cv2.INTER\_CUBIC} omits kernel widening ($a = -0.75$), yielding only 11.2\% bit-exact pixels and spurious spectral aliasing; our corrected kernel matches REDS LR with 89.18\% bit-exact pixels (MAE $0.109/255$).
+(2)~\emph{TecoGAN sub-pixel grid shift:} Scanning TensorFlow's \texttt{bicubic\_four} convention revealed a $0.375$\,LR-pixel shift; applying \texttt{--shift 0.375} recovered $+2.664$\,dB on TecoGAN.
+(3)~\emph{Forward-backward occlusion criterion:} Consistency must check the vector \emph{sum} $\|\mathbf{f}_{\text{fwd}}(p) + \mathbf{f}_{\text{bwd}}(p + \mathbf{f}_{\text{fwd}}(p))\| \le \tau$ rather than the difference (which gives $\sim 14$\,px median error on identical flow and silently disables occlusion masking).
+(4)~\emph{REDS split integrity:} SHA256 hashes across 12 sampled frames confirm pixel-exact match to upstream \texttt{val\_sharp.zip} and zero overlap with \texttt{train\_sharp.zip} (REDS4).
+
+% ==========================================================================
+\section{Extended Clean-Domain Diagnostics}
+\label{sec:supp_diagnostics}
+
+\noindent\textbf{Vimeo-90K Cross-Weight Study.}
+On all 7,824 Vimeo-90K septuplets~\cite{xue2019vimeo90k} (center-frame GT only; formal \tlp{} undefined), \cref{tab:supp_vimeo} shows an \textbf{11.71\,dB} swing between official REDS weights (\texttt{num\_frame=5}, 640 fusion channels) and Vimeo weights (\texttt{num\_frame=7}, 896 fusion channels) on identical inputs, demonstrating that weight-domain matching outweighs architectural choice.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Vimeo-90K septuplet test benchmark} (7,824 sequences, center frame \texttt{im4.png}). Matching EDVR-L training domain produces an 11.71\,dB PSNR swing.}
+\label{tab:supp_vimeo}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Method & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ \\
+\midrule
+Bicubic & 30.150 & 0.8619 & 0.2905 \\
+Lanczos & 30.398 & 0.8663 & 0.2884 \\
+Bicubic + USM & 30.409 & 0.8671 & 0.2532 \\
+EDSR $\times 4$ (DIV2K) & 33.495 & 0.9158 & 0.1342 \\
+EDVR-L $\times 4$ (REDS weights, $T{=}5$) & 24.494 & 0.7748 & 0.1452 \\
+\textbf{EDVR-L $\times 4$ (Vimeo weights, $T{=}7$)} & \textbf{36.201} & \textbf{0.9474} & \textbf{0.0910} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\noindent\textbf{Motion Stratification and Optical-Flow Alignment.}
+Partitioning the 30 REDS-val clips a priori into three equal tertiles by median $1/4$-scale Farneback LR flow magnitude (\cref{tab:supp_motion}) confirms that naive temporal averaging degrades monotonically with motion ($\rho = -0.756, p < 0.001$) and classical optical-flow alignment recovers proportionally more PSNR under larger motion ($\rho = +0.738, p < 0.001$), whereas \texttt{EDVR $-$ EDSR} is virtually motion-invariant ($\rho = -0.012, p = 0.951$).
+Consistent with this, replacing EDVR's 5-frame window with 5 copies of the center frame drops PSNR by a mean of \textbf{$-2.762$\,dB} across 6/6 tested low-, mid-, and high-motion clips (while boundary clamping accounts for $< 0.05$\,dB).
+In addition, \cref{tab:supp_align} evaluates flow resolution ($1/1$--$1/8$) and forward-backward (FB) occlusion masking (threshold $1.44$\,px calibrated on \texttt{clip 000} and evaluated untouched on \texttt{clips 004/011/019}): FB masking is the only classical modification that improves all four metrics simultaneously ($+0.07$\,dB PSNR, $-7.5\%$ \tlp).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Motion-intensity tertiles and Spearman correlations on REDS-val} ($n=30$ clips, 10 per tertile). Classical alignment scales with motion, whereas EDVR's gain over EDSR is motion-invariant.}
+\label{tab:supp_motion}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Tertile (Med.\ Flow) & Bicubic & $\Delta_{\text{tavg5}-\text{bic}}$ & $\Delta_{\text{flow5}-\text{tavg5}}$ & $\Delta_{\text{EDVR}-\text{EDSR}}$ \\
+\midrule
+Low (0.29\,px) & 25.93 & $-2.80$\,dB & $+2.51$\,dB & $+2.51$\,dB \\
+Mid (0.73\,px) & 25.83 & $-5.07$\,dB & $+4.49$\,dB & $+2.90$\,dB \\
+High (1.04\,px) & 27.45 & $-5.79$\,dB & $+4.94$\,dB & $+2.45$\,dB \\
+\midrule
+Spearman $\rho$ (PSNR) & --- & $-0.756^*$ & $+0.738^*$ & $-0.012$ ($p{=}0.951$) \\
+Spearman $\rho$ (\tlp) & --- & $+0.907^*$ & $-0.909^*$ & --- \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize $^*p < 0.001$ across all $n=30$ clips.}
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Optical-flow alignment diagnostics} on held-out REDS \texttt{clips 004/011/019} (12 frames each). FB occlusion masking improves all four metrics over the $1/4$ baseline.}
+\label{tab:supp_align}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Variant & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & Formal \tlp{} $\downarrow$ \\
+\midrule
+Flow scale $1/1$ & 25.639 & 0.7109 & 0.5026 & 0.04409 \\
+Flow scale $1/2$ & \textbf{25.741} & \textbf{0.7183} & 0.4986 & 0.04104 \\
+Flow scale $1/4$ (baseline) & 25.617 & 0.7140 & 0.5018 & 0.04094 \\
+Flow scale $1/8$ & 25.388 & 0.7061 & 0.5084 & 0.04262 \\
+\rowcolor{oursrow}
+FB Mask @ $1/4$ & 25.687 & 0.7164 & \textbf{0.4964} & \textbf{0.03789} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\noindent\textbf{Attribution of the 5.061\,dB EDVR--TecoGAN Gap.}
+On 5 clips $\times$ 25 frames, switching from anti-aliased bicubic to TecoGAN's own Gaussian ($\sigma{=}1.5$) degradation shifts TecoGAN by only $-0.260$\,dB ($25.324 \to 25.063$\,dB), while EDVR-L drops $-1.503$\,dB yet still leads by $3.39$\,dB.
+Residual sub-pixel shifts and mean RGB color bias ($-0.4/255$) are ruled out, and training-domain mismatch (EDVR-Vimeo $30.350$\,dB vs.\ EDVR-REDS $30.904$\,dB across all 30 clips) accounts for only $0.554$\,dB, leaving model capacity and adversarial training as the primary driver ($\sim 4.5$\,dB).
+
+\noindent\textbf{Runtime and Peak VRAM Profiling.}
+\cref{tab:supp_speed} reports minimum latency across three runs on an NVIDIA RTX~A6000 (\texttt{fp32}, $320\times 180 \to 1280\times 720$, 100 frames). Reusing cached optical flow yields a $4.3\times$ speedup for flow-aligned fusion, and EDSR is $\sim 6.4\times$ faster than EDVR-L. \cref{fig:supp_clip013} shows fixed-ROI visual comparisons on REDS \texttt{clip 013} signage.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Runtime and peak VRAM profiling} on NVIDIA RTX~A6000 (\texttt{fp32}, $320\times 180 \to 1280\times 720$, 100 frames; minimum of 3 runs alongside cross-run spread due to shared-host contention).}
+\label{tab:supp_speed}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & ms / frame (min) & FPS & Peak VRAM & Spread \\
+\midrule
+Bicubic & 2.3 & 439 & --- & 1.1$\times$ \\
+Lanczos & 7.4 & 136 & --- & 1.2$\times$ \\
+Bicubic + USM & 20.8 & 48 & --- & 1.1$\times$ \\
+5-Frame Avg & 41.4 & 24 & --- & 13.8$\times$ \\
+5-Frame Flow (cached flow) & 98.1 & 10.2 & --- & 12.5$\times$ \\
+5-Frame Flow (recomputed) & 419.4 & 2.4 & --- & 2.0$\times$ \\
+EDSR $\times 4$ (batch 4) & 85.5 & 11.7 & 2,048\,MiB & 4.1$\times$ \\
+EDVR-L $\times 4$ (batch 1) & 548.6 & 1.8 & 1,211\,MiB & 1.4$\times$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{benchmarks/qualitative/p2_text_013_panel.png}
+\caption{\textbf{Qualitative comparison on REDS-val \texttt{clip 013} signage ROI.} Fixed-coordinate crops compare Bicubic, EDSR, EDVR-L, and TecoGAN on legible street signage.}
+\label{fig:supp_clip013}
+\end{figure}
+
+% ==========================================================================
+\section{Handheld Wild Video Study}
+\label{sec:supp_wild}
+
+To test content generalization beyond REDS and Vimeo-90K, we recorded five original handheld smartphone videos covering elevated traffic (Source~A, portrait $1072\times 720$, 738 frames), indoor low-light plushie (Source~B, 481 frames), dim corridor forward walk (Source~C, 476 frames), nighttime bushes with camera shake (Source~D, 289 frames), and nighttime bicycles with Chinese signage (Source~E, 491 frames), extracting 20 non-overlapping 100-frame clips (4 per source).
+\emph{Protocol caveat:} Original mobile frames serve as pseudo-GT with synthetic LR generated by calibrated Gaussian ($\sigma{=}1.5$) + bicubic $\times 4$ downsampling ($42.38$\,dB match to REDS LR); blind real-world degradation without pseudo-GT is evaluated separately via MVSR4x, REDS-Real, and VideoLQ.
+
+\cref{tab:supp_wild} reports aggregate 12-method scores across all 20 clips.
+Three findings stand out:
+(1)~\texttt{EDVR-L $-$ EDSR} follows an inverted-U curve across scene difficulty (\cref{fig:supp_wild}), peaking at $+2.67$\,dB on textured low-light motion (Source~D) while shrinking on ISP-denoised smooth footage (Source~B, $+0.25$\,dB) and severely sub-resolved pedestrians (Source~A, $+1.07$\,dB).
+(2)~5-frame flow alignment dominates no-reference Flow-warp LPIPS ($0.0060$, $6.7\times$ lower than EDVR) on 20/20 clips at a $3.56$\,dB PSNR cost.
+(3)~TecoGAN trails EDVR-L on LPIPS on all 20/20 clips ($0.2014$ vs.\ $0.1420$), confirming that its gap is not an artifact of synthetic REDS scenes.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Handheld Wild Video benchmark across 12 methods} (5 smartphone sources $\times$ 4 clips $\times$ 100 frames = 2,000 frames).}
+\label{tab:supp_wild}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & Flow-warp LPIPS $\downarrow$ \\
+\midrule
+Bicubic & 27.017 & 0.7953 & 0.3337 & 0.0280 \\
+Lanczos & 27.139 & 0.7992 & 0.3325 & 0.0279 \\
+Bicubic + USM & 27.439 & 0.8115 & 0.2842 & 0.0379 \\
+EDSR $\times 4$ & 29.100 & 0.8572 & 0.1822 & 0.0546 \\
+3-Frame Avg (unaligned) & 25.173 & 0.7313 & 0.3925 & 0.0245 \\
+5-Frame Avg (unaligned) & 24.233 & 0.6990 & 0.4329 & 0.0200 \\
+5-Frame Avg + USM & 24.440 & 0.7104 & 0.3854 & 0.0267 \\
+3-Frame Flow-Aligned & 26.997 & 0.7934 & 0.3484 & 0.0098 \\
+5-Frame Flow-Aligned & 26.929 & 0.7909 & 0.3559 & \textbf{0.0060} \\
+5-Frame Flow-Aligned + USM & 27.459 & 0.8104 & 0.3104 & 0.0084 \\
+\textbf{EDVR-L $\times 4$} & \textbf{30.493} & \textbf{0.9036} & \textbf{0.1420} & 0.0399 \\
+TecoGAN $\times 4$ & 26.123 & 0.7662 & 0.2014 & 0.0406 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{wild/ladder_gain_vs_difficulty.png}
+\caption{\textbf{Inverted-U multi-frame gain on handheld Wild Video (5 sources $\times$ 20 clips).} \texttt{EDVR-L $-$ EDSR} peaks on textured low-light motion (Source~D, $+2.67$\,dB) and narrows on smooth ISP footage (Source~B, $+0.25$\,dB) or sub-resolved distant pedestrians (Source~A).}
+\label{fig:supp_wild}
+\end{figure}
+
+% ==========================================================================
+\section{Controlled Negative Results and M2 Stage A Forensics}
+\label{sec:supp_negative}
+
+\cref{tab:supp_neg} indexes all eight controlled negative or null findings encountered during our exploratory trajectory.
+Each negative result directly pruned an unpromising design and guided our final pixel-space architecture.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Index of eight controlled negative and null findings} recorded during our exploratory study. Reporting what failed alongside what worked prevents post-hoc selection bias and motivates our final pixel-space design.}
+\label{tab:supp_neg}
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cllll}
+\toprule
+\# & Hypothesis Tested & Domain & Key Quantitative Evidence & Conclusion / Strategic Impact \\
+\midrule
+1 & EDVR internal attention ($U_3$) proxies pixel error & REDS bicubic & $\rho = -0.038$, top-10\% capture 13.1\% (rand 10\%) & Ruled out; attention reflects feature similarity, not error \\
+2 & Uncertainty routing to Real-ESRGAN helps clean VSR & REDS bicubic & Hard route $q{=}0.90$: $24.575$ vs.\ $31.418$\,dB & Ruled out; target branch is dominated even in textures \\
+3 & Small-budget pixel residual diffusion (U-TRD, 4-step) & REDS bicubic & $-4.38$ to $-5.69$\,dB vs.\ frozen EDVR (1.5k steps) & Negative under small budget; deterministic residual wins \\
+4 & Output-level fusion with frozen StableSR~\cite{wang2024stablesr} & REDS bicubic & Best fixed $+0.00045$\,dB; pixel oracle $+0.020$\,dB & Terminated immediately \\
+5 & Zero-shot chaining \rbv{} $\to$ OSEDiff & REDS-Real & PSNR $-1.24$\,dB; $\Ewarp{-}\text{GT}$ inflated $4.4\times$ & Destroys temporal stability; motivates joint adaptation \\
+6 & Zero-init SD~2.1 latent LoRA + gate (M2 Stage~A) & REDS-Real & 5/5 arms No-Go even after fixing 7 bugs (\cref{tab:supp_m2a}) & 8$\times$ VAE floor ($\sim 11.5/255$) $\Rightarrow$ pivot to pixel space \\
+7 & Training-time $U_1$ spatial loss weighting (\bTwo) & REDS-Real & Trails \bOne{} on PSNR, LPIPS, and $\Ewarp$ & Mean alignment pushes textured GAN weight too high \\
+8 & Spatial structure in \blendSqrt{} drives 4-metric win & REDS-Real / MVSR & Uniform $\alpha \in [0.3,0.7]$ beats \blendSqrt{} on PSNR/LPIPS & Same-domain interpolation---not routing---is primary driver \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\noindent\textbf{M2 Stage~A Latent LoRA Pilot and 7-Bug Audit.}
+Before declaring our SD~2.1 latent residual LoRA pilot No-Go, a code audit uncovered and fixed seven implementation defects: (1)~\texttt{meshgrid(..., indexing="ij")} transposing optical-flow warp by $90^\circ$; (2)~a \texttt{W > 64} crop guard slicing training flow to top-left $64\times 64$; (3)~isotropic flow scaling \texttt{h/flow\_w}; (4)~inverted gate $1 - U_1$; (5)~gate regularizer anchored to $0.5$ instead of $U_1$; (6)~detached RaGAN gradients; and (7)~first-frame self-difference saturating $U_1 = 1.0$.
+Even after fixing all seven bugs (\texttt{P4\_perc\_fix}, \cref{tab:supp_m2a}), SD~2.1's 8$\times$ lossy VAE round-trip error (mean $0.045 \approx 11.5/255$, max $0.81$) matched RealBasicVSR's residual error floor ($10$--$24/255$), while negating a noise-prediction LoRA (\texttt{neg\_raw}) introduced a red-channel deficit ($R$: $-10.81$, $G$: $-3.37$, $B$: $-1.64$ on \texttt{clip 016}) manifesting as $8\times 8$ cyan blocks (\cref{fig:supp_m2a}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{M2 Stage~A latent LoRA pilot arms} on REDS-Real dev clips (\texttt{000/002/009}, 27 frames; Go threshold LPIPS $\le 0.4140$). All 5 arms yielded No-Go.}
+\label{tab:supp_m2a}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Arm & Configuration & PSNR $\uparrow$ & LPIPS $\downarrow$ & $\Ewarp$ $\downarrow$ & Verdict \\
+\midrule
+RBV & Baseline & 21.521 & 0.4358 & 5.154 & Baseline \\
+\texttt{P0\_const} & Fresh LoRA r16, gate 0.5 & 21.600 & 0.4574 & 5.060 & No-Go \\
+\texttt{P1\_fixed\_U1} & Fresh LoRA r16, fixed $U_1$ & 20.910 & 0.4434 & 6.748 & No-Go \\
+\texttt{P2\_learn\_M} & Fresh LoRA r16, learned gate & 21.623 & 0.4657 & 5.446 & No-Go \\
+\texttt{P3\_from\_ose} & OSEDiff LoRA init, raw res. & 21.595 & 0.4693 & 5.517 & No-Go \\
+\texttt{P4\_perc\_fix} & All 7 bugs fixed + RaGAN & 20.570 & 0.4674 & 6.852 & No-Go \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{gate_vis_p4.png}
+\caption{\textbf{M2 Stage~A (\texttt{P4\_perc\_fix}) latent LoRA failure forensics.} Even after fixing 7 implementation bugs, SD~2.1's 8$\times$ VAE error floor and \texttt{neg\_raw} channel bias induce visible $8\times 8$ cyan block artifacts in high-$U_1$ textured regions.}
+\label{fig:supp_m2a}
+\end{figure}
+
+\noindent\textbf{Per-Dataset Breakdown and Regional Decomposition.}
+\cref{tab:supp_regimes} gives the detailed zero-shot RealVSR ($50\times 5$) and MVSR4x ($15\times 5$) numbers summarized in main \cref{tab:spectrum}, and \cref{tab:supp_regions} breaks down Stage-1 flat ($u \le 0.25$) vs.\ textured ($u \ge 0.75$) behavior on REDS-Real: \bOne{} improves both PSNR ($+0.049$\,dB) and $\Ewarp$ ($-16.0\%$) in textured regions, while its global $-0.24$\,dB PSNR drop stems from elevated flat-region high-frequency energy.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Detailed zero-shot degradation-regime breakdown} on RealVSR ($50\times 5$, adapted $\times 4$) and MVSR4x ($15\times 5$, true $\times 4$; DOVE on 12/15 clips).}
+\label{tab:supp_regimes}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Dataset / Method & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & DISTS $\downarrow$ & \tlp{} $\downarrow$ \\
+\midrule
+\multicolumn{6}{l}{\emph{RealVSR (Real $\sim 2\times$ adapted to $\times 4$, 50 clips $\times$ 5 frames)}} \\
+EDVR-L & \textbf{23.036} & \textbf{0.7590} & 0.2404 & 0.1315 & 0.0128 \\
+\ftEdvr & 22.871 & 0.7452 & \textbf{0.1979} & \textbf{0.0944} & \textbf{0.0094} \\
+Bicubic $\times 4$ & 22.147 & 0.6480 & 0.4997 & 0.2118 & 0.0287 \\
+SUPIR v0F & 22.082 & 0.6470 & 0.3347 & 0.1774 & 0.0111 \\
+DOVE 5B & 21.577 & 0.6666 & 0.2215 & 0.1118 & 0.0177 \\
+OSEDiff & 20.049 & 0.5875 & 0.2710 & 0.1397 & 0.0143 \\
+\midrule
+\multicolumn{6}{l}{\emph{MVSR4x (True $\times 4$ dual-camera, 15 clips $\times$ 5 frames)}} \\
+Bicubic $\times 4$ & \textbf{23.649} & \textbf{0.7400} & 0.4789 & 0.3128 & 0.0250 \\
+\ftEdvr & 23.548 & 0.7368 & 0.4598 & 0.2889 & 0.0258 \\
+EDVR-L & 23.282 & 0.7294 & 0.4832 & 0.3004 & 0.0323 \\
+DOVE 5B (12/15) & 21.758 & 0.6905 & \textbf{0.3670} & \textbf{0.2193} & \textbf{0.0158} \\
+OSEDiff & 21.159 & 0.6863 & 0.4114 & 0.2551 & 0.0290 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Flat ($u \le 0.25$) vs.\ textured ($u \ge 0.75$) regional decomposition on REDS-Real.} \bOne{} improves both PSNR and $\Ewarp$ on textures; training-time $U_1$ weighting (\bTwo) worsens textured $\Ewarp$.}
+\label{tab:supp_regions}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Model & PSNR (flat / tex) $\uparrow$ & $\Ewarp$ (flat / tex) $\downarrow$ & HF Energy (flat / tex) \\
+\midrule
+RealBasicVSR & \textbf{24.187} / 15.988 & \textbf{3.919} / 13.056 & \textbf{8.86} / 77.53 \\
+\bOne & 23.786 / \textbf{16.037} & 4.266 / \textbf{10.971} & 20.58 / 84.25 \\
+\bTwo & 23.798 / 15.944 & 4.228 / 11.428 & 20.21 / 88.64 \\
+\texttt{B2b\_perc\_boost} & 23.581 / 15.583 & 4.827 / 13.780 & 24.21 / 102.60 \\
+\midrule
+GT reference & --- & --- & 33.74 / 102.59 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ==========================================================================
+\section{Implementation, Reproducibility, and Demo Gallery}
+\label{sec:supp_repro}
+
+\noindent\textbf{Training Details and 8-Point Pre-Training Self-Check.}
+Stage-1 pixel-space fine-tuning runs in \texttt{fp32} (required by SpyNet \texttt{grid\_sample} coordinate construction) for 1,500 steps on 20 REDS training clips with synthetic 2nd-order degradation ($\lambda_{\text{pix}}{=}0.50$, $\lambda_{\text{dists}}{=}0.15$, $\lambda_{\text{adv}}{=}0.003$, $\lambda_{\text{temp}}{=}0.30$; $\text{lr}_G{=}3\times 10^{-5}$, $\text{lr}_D{=}10^{-4}$; peak VRAM $5.76$\,GB).
+Prior to training, an automated 8-point self-check verifies: exact step-0 equivalence to official RealBasicVSR ($\max|d| = 0.0$), exact trainable parameter count ($3.37\text{M} / 6.29\text{M}$), $-77\%$ SpyNet warp residual reduction, strict batch mean alignment ($< 3\times 10^{-8}$) between \bOne{} and \bTwo{}, stable initial discriminator loss ($\text{adv\_d} \approx 0.693$), and bit-exact checkpoint resume.
+All upstream checkpoints (EDSR, EDVR-L REDS/Vimeo, TecoGAN TF1, RealBasicVSR) and dataset manifests are SHA256-verified in \texttt{docs/DATASETS\_AND\_REPRODUCIBILITY.md}.
+
+\noindent\textbf{Deliverable 2$\times$2 Comparison Videos.}
+To complement quantitative metrics, we deliver 28 curated comparison videos encoded uniformly at $1920\times 1080$ / 24\,fps / H.264 \texttt{yuv420p} / CRF~18 (\texttt{+faststart}) in both full-frame and $2\times$ magnified loupe-inset variants (\cref{tab:supp_demos}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Deliverable 2$\times$2 comparison video gallery} stored in \texttt{demos/} (all 1080p / 24\,fps H.264, full-frame + $2\times$ loupe inset). Real-World VSR demos display the zero-free-parameter Stage-2 \blendSqrt{} operating point (4-axis win over RBV); uniform \constHalf{} and 1-pass decoupled WSI (\cref{sec:wsi}) further improve PSNR/LPIPS and inference speed ($2\times$--$3\times$ faster).}
+\label{tab:supp_demos}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lllc}
+\toprule
+Suite & 2$\times$2 Quadrant Layout & Clips Included & Count \\
+\midrule
+Real-World VSR (REDS-Real) & EDVR $|$ RBV / OSEDiff $|$ Ours (\blendSqrt) & \texttt{000, 005, 016} (100f) & 6 \\
+Real-World VSR (Wild 100f) & RBV $|$ B1 / Out($\alpha{=}0.5$) $|$ WSI(0.5,\,1.0) & \texttt{wild\_E} (100f + 2$\times$ inset) & 1 \\
+REDS Clean SOTA & GT $|$ Bicubic / EDVR-L $|$ TecoGAN & \texttt{002, 011, 013, 015, 016, 018} & 12 \\
+Wild Video & GT $|$ Bicubic / EDVR-L $|$ TecoGAN & \texttt{A02, B01, C03, D00, E00} & 10 \\
+\midrule
+Raw Sources & Original un-transcoded mobile clips & Sources A--E (\texttt{wild\_source/}) & 5 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ==========================================================================
+\section{Extended Weight-Space Interpolation Audit}
+\label{sec:supp_wsi}
+
+\noindent\textbf{Per-Module Parameter Movement.}
+Auditing the reproduced 1,500-step Stage-1 \bOne{} checkpoint against official $\theta_{\text{RBV}}$ confirms exact freeze integrity ($\max|\Delta\theta| = 0.0$ across all $2.92\text{M}$ frozen parameters in \texttt{image\_cleaning} and \texttt{basicvsr.spynet}) and a small overall relative $\ell_2$ displacement of $2.33\%$ across the $3.37\text{M}$ trainable parameters:
+\texttt{conv\_last} ($5.96\%$), \texttt{conv\_hr} ($4.38\%$), \texttt{fusion} ($2.80\%$), \texttt{forward\_resblocks} ($2.45\%$), \texttt{upsample2} ($2.35\%$), \texttt{backward\_resblocks} ($2.19\%$), and \texttt{upsample1} ($2.03\%$).
+
+\noindent\textbf{Per-$\alpha$ Discrepancy and Regional Mechanism.}
+\cref{tab:supp_wsi_sweep} logs the complete $\alpha \in [0.2, 0.8]$ sweep on our controlled REDS-Real c9 build, including mean/p95 pixel discrepancy $|Y_{\text{WSI}} - Y_{\text{out}}|$ (peaking at MAE $3.64/255$ and p95 $12.23/255$ at $\alpha{=}0.5$) and per-clip win counts.
+\cref{fig:supp_wsi_vis} confirms visually that $|Y_{\text{WSI}} - Y_{\text{out}}|$ vanishes on flat regions while concentrating on high-frequency foliage, brickwork, and gravel where pixel averaging smooths out-of-phase texture (textured Laplacian energy $68.2$ vs.\ $86.2$ for WSI and $99.0$ for GT).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Complete $\alpha$-sweep comparing 2-pass output blending (\texttt{Out}) vs.\ 1-pass uniform WSI (\texttt{WSI}) on REDS-Real} (30 clips $\times$ 9 frames). Win counts report clips (out of 30) where \texttt{WSI} beats \texttt{Out}.}
+\label{tab:supp_wsi_sweep}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{ccccccccc}
+\toprule
+$\alpha$ & \makecell{PSNR\\Out / WSI} & \makecell{LPIPS\\Out / WSI} & \makecell{DISTS\\Out / WSI} & \makecell{\tlp\\Out / WSI} & \makecell{$\Ewarp$\\Out / WSI} & \makecell{MAE\\(/255)} & \makecell{WSI Win/30\\LP / tLP} \\
+\midrule
+0.2 & 21.43 / 21.30 & 0.458 / \textbf{0.445} & 0.211 / \textbf{0.201} & 0.040 / \textbf{0.034} & 5.52 / 6.02 & 2.47 & 29 / 24 \\
+0.3 & 21.47 / 21.28 & 0.451 / \textbf{0.436} & 0.201 / \textbf{0.194} & 0.042 / \textbf{0.036} & 5.36 / 6.02 & 3.06 & 25 / 24 \\
+0.4 & 21.47 / 21.27 & 0.444 / \textbf{0.429} & 0.190 / \textbf{0.186} & 0.044 / \textbf{0.038} & 5.27 / 6.01 & 3.45 & 24 / 25 \\
+0.5 & 21.47 / 21.25 & 0.439 / \textbf{0.425} & 0.180 / \textbf{0.179} & 0.046 / \textbf{0.039} & 5.25 / 6.00 & 3.64 & 24 / 26 \\
+0.6 & 21.43 / 21.23 & 0.436 / \textbf{0.424} & 0.172 / 0.173 & 0.047 / \textbf{0.041} & 5.30 / 5.99 & 3.60 & 23 / 27 \\
+0.7 & 21.38 / 21.21 & 0.435 / \textbf{0.425} & 0.165 / 0.167 & 0.047 / \textbf{0.042} & 5.40 / 5.98 & 3.34 & 23 / 27 \\
+0.8 & 21.31 / 21.18 & 0.434 / \textbf{0.428} & 0.161 / 0.162 & 0.047 / \textbf{0.044} & 5.57 / 6.00 & 2.77 & 23 / 26 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\linewidth]{fig_pareto_sweep.pdf}
+\caption{\textbf{Stage-2 output-space interpolation Pareto frontier on the original cluster REDS-Real build (30 clips $\times$ 9 frames).} Uniform mixing ratios $\alpha \in [0.3, 0.7]$ trace a continuous 4-axis win frontier over baseline RealBasicVSR ($\Ewarp < \text{GT } 5.757$); dashed arrows from \blendSqrt{} to mean-matched \constSqrt{} confirm that removing spatial $U_1$ weighting improves PSNR, LPIPS, and $\Ewarp$.}
+\label{fig:supp_pareto}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\linewidth]{realworld_vsr/compare_wsi_vs_output.png}
+\caption{\textbf{Visual comparison of 2-pass output blending vs.\ 1-pass weight-space interpolation ($\alpha{=}0.5$) on REDS-Real clips \texttt{000}, \texttt{011}, and \texttt{015}.} The rightmost $10\times |Y_{\text{WSI}} - Y_{\text{out}}|$ map vanishes on flat skies/walls and concentrates in high-frequency foliage, tiles, and gravel where output averaging softens out-of-phase textures while single-pass WSI preserves crisp structure.}
+\label{fig:supp_wsi_vis}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{fig_wsi_study.pdf}
+\caption{\textbf{Pareto trajectories of 2-pass output blending vs.\ 1-pass uniform and decoupled WSI on REDS-Real (30$\times$9 frames).} Uniform WSI (orange dashed) beats output blending on LPIPS across $\alpha{\in}[0.2,0.8]$ without pixel-ensemble PSNR gain; decoupled WSI ($\alpha_{\text{head}}{=}1.0, \alpha_{\text{prop}}{\in}[0.3,0.6]$, green) enters the 4-axis win zone in a single pass.}
+\label{fig:wsi_study}
+\end{figure*}
+
+\section{Significance Tests, Horizon Ablation, and 100-Frame Audit}
+\label{sec:supp_stress}
+
+\noindent\textbf{Paired Wilcoxon Significance Tests.}
+\cref{tab:supp_wilcoxon} reports two-sided paired Wilcoxon signed-rank tests across all evaluated clips on REDS-Real ($n{=}30$), MVSR4x ($n{=}15$), and VideoLQ ($n{=}50$).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Paired Wilcoxon signed-rank significance tests} across REDS-Real ($n{=}30$), MVSR4x ($n{=}15$), and VideoLQ ($n{=}50$). Win counts show clips improved over the reference method; $p$-values are two-sided.}
+\label{tab:supp_wilcoxon}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Dataset ($n$) & Comparison & Fidelity ($\Delta$PSNR / MUSIQ) & Perceptual ($\Delta$LPIPS) & $\Delta$DISTS$^*$ & Temporal ($\Delta\Ewarp$) \\
+\midrule
+REDS-Real (30) & \texttt{Out(0.5)} vs.\ RBV & $+0.168$\,dB (30/30, $p{=}1.9{\times}10^{-9}$) & $-0.0279$ (30/30, $p{=}1.9{\times}10^{-9}$) & $-0.0366$ (30/30, $p{=}1.9{\times}10^{-9}$) & $-0.809$ (30/30, $p{=}1.9{\times}10^{-9}$) \\
+REDS-Real (30) & \texttt{WSI(0.3,1.0)} vs.\ RBV & $+0.126$\,dB (27/30, $p{=}4.7{\times}10^{-8}$) & $-0.0197$ (26/30, $p{=}2.6{\times}10^{-7}$) & $-0.0329$ (30/30, $p{=}1.9{\times}10^{-9}$) & $-0.334$ (28/30, $p{=}3.9{\times}10^{-7}$) \\
+REDS-Real (30) & \texttt{WSI(0.5,1.0)} vs.\ RBV & $+0.055$\,dB (19/30, $p{=}3.5{\times}10^{-2}$) & $-0.0320$ (28/30, $p{=}9.3{\times}10^{-9}$) & $-0.0457$ (30/30, $p{=}1.9{\times}10^{-9}$) & $-0.244$ (24/30, $p{=}4.6{\times}10^{-4}$) \\
+REDS-Real (30) & \texttt{WSI(0.5,1.0)} vs.\ DOVE~5B & $+0.031$\,dB (15/30, $p{=}0.70$) & $-0.0623$ (29/30, $p{=}3.7{\times}10^{-9}$) & $-0.0611$ (30/30, $p{=}1.9{\times}10^{-9}$) & $+0.124$ (15/30, $p{=}0.58$) \\
+REDS-Real (30) & \texttt{WSI(0.5,1.0)} vs.\ OSEDiff & $+1.324$\,dB (30/30, $p{=}1.9{\times}10^{-9}$) & $-0.0233$ (23/30, $p{=}2.4{\times}10^{-3}$) & $-0.0364$ (24/30, $p{=}6.0{\times}10^{-6}$) & $-4.970$ (30/30, $p{=}1.9{\times}10^{-9}$) \\
+\midrule
+MVSR4x (15) & \texttt{Out(0.5)} vs.\ RBV & $+0.181$\,dB (15/15, $p{=}6.1{\times}10^{-5}$) & $-0.0023$ (10/15, $p{=}0.17$) & $-0.0080$ (10/15, $p{=}0.015$) & $-0.329$ (15/15, $p{=}6.1{\times}10^{-5}$) \\
+MVSR4x (15) & \texttt{WSI(0.4,1.0)} vs.\ RBV & $+0.203$\,dB (13/15, $p{=}4.3{\times}10^{-4}$) & $+0.0233$ (6/15, $p{=}0.073$) & $-0.0043$ (9/15, $p{=}0.39$) & $-0.036$ (9/15, $p{=}0.68$) \\
+\midrule
+VideoLQ (50) & \texttt{WSI(0.5,1.0)} vs.\ RBV & $+6.39$ MUSIQ (50/50, $p{=}1.8{\times}10^{-15}$) & --- & --- & $-0.850$ (49/50, $p{=}8.9{\times}10^{-15}$) \\
+VideoLQ (50) & \texttt{WSI(0.5,1.0)} vs.\ \texttt{Out(0.5)} & $+2.05$ MUSIQ (42/50, $p{=}5.0{\times}10^{-8}$) & --- & --- & $-0.118$ (36/50, $p{=}1.2{\times}10^{-3}$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\noindent\textbf{5,000-Step Training Horizon Ablation.}
+To test whether longer GAN fine-tuning improves performance, we trained a single cosine-scheduled trajectory to 5,000 steps evaluating checkpoints at $500, 1500, 3000, 5000$ on both REDS-Real and unseen MVSR4x (\cref{tab:supp_horizon,fig:supp_horizon}).
+Extending beyond 1,500 steps ($\|\Delta\theta\|/\|\theta_0\| > 3.1\%$) degrades 1-pass WSI on all REDS-Real axes and flips MVSR4x \texttt{Out(0.5)} LPIPS worse than baseline RBV ($0.4005$--$0.4026$ vs.\ $0.3952$).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Controlled 5,000-step training horizon ablation} tracking relative parameter drift, REDS-Real 1-pass \texttt{WSI(0.5,1.0)}, and unseen MVSR4x 2-pass \texttt{Out(0.5)}. Both in-domain WSI and cross-domain transfer peak at $500$--$1,500$ steps.}
+\label{tab:supp_horizon}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{rcccccc}
+\toprule
+Step & Rel.\ $\ell_2$ & \makecell{REDS WSI\\PSNR $\uparrow$} & \makecell{REDS WSI\\LPIPS $\downarrow$} & \makecell{REDS WSI\\$\Ewarp$ $\downarrow$} & \makecell{MVSR Out\\PSNR $\uparrow$} & \makecell{MVSR Out\\LPIPS $\downarrow$} \\
+\midrule
+0 (RBV) & 0.00\% & 21.305 & 0.4674 & 6.056 & 22.073 & 0.3952 \\
+\rowcolor{oursrow}
+500 & 1.72\% & \textbf{21.418} & 0.4373 & \textbf{5.579} & 22.272 & 0.3881 \\
+\rowcolor{oursrow}
+1,500 & 3.11\% & 21.354 & \textbf{0.4324} & 5.757 & 22.269 & \textbf{0.3828} \\
+3,000 & 4.05\% & 21.331 & 0.4470 & 5.893 & \textbf{22.278} & 0.4005 \\
+5,000 & 4.45\% & 21.305 & 0.4504 & 6.041 & 22.275 & 0.4026 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{fig_horizon_ablation.pdf}
+\caption{\textbf{5,000-step training horizon ablation on REDS-Real and unseen MVSR4x.} Both in-domain LPIPS (a) and unseen MVSR4x LPIPS (c) exhibit clean U-shaped optima at $500$--$1,500$ steps ($\|\Delta\theta\|/\|\theta_0\| \approx 1.7\%$--$3.1\%$); training to 3k--5k steps erodes 1-pass WSI PSNR back to baseline (b) and flips MVSR4x transfer worse than RBV.}
+\label{fig:supp_horizon}
+\end{figure*}
+
+\noindent\textbf{100-Frame Long-Horizon Handheld Stability Audit.}
+\cref{tab:supp_long100} and \cref{fig:supp_long100} evaluate 5 unseen smartphone recordings (\texttt{demos/wild\_source/}, 100 contiguous frames each = 500 frames, 495 transitions, 2nd-order degradation, \texttt{chunk=25}).
+1-pass \texttt{WSI(0.3,1.0)} outperforms 2-pass \texttt{Out(0.5)} on PSNR, LPIPS, and DISTS with zero cumulative drift across 100 frames (late-minus-early LPIPS matches RBV within $0.0005$), while cutting non-overlapping chunk-boundary $\Ewarp$ spikes by $-35\%$ relative to standalone B1.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{100-frame long-horizon stability audit on 5 unseen handheld videos} (500 frames, 495 transitions; GT $\Ewarp{=}3.061$).}
+\label{tab:supp_long100}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Variant & PSNR $\uparrow$ & LPIPS $\downarrow$ & DISTS$^*$ $\downarrow$ & \tlp{} $\downarrow$ & $\Ewarp$ $\downarrow$ \\
+\midrule
+RealBasicVSR (1$\times$) & 21.255 & \textbf{0.3976} & 0.2170 & \textbf{0.0250} & 3.722 \\
+Stage-1 B1 (1$\times$) & 21.057 & 0.4774 & 0.2350 & 0.0372 & 4.201 \\
+Output blend 0.5 (2$\times$) & 21.461 & 0.4237 & 0.2176 & 0.0274 & \textbf{3.324} \\
+\rowcolor{oursrow}
+\textbf{Decoupled WSI (0.3,\,1.0) [1$\times$]} & \textbf{21.470} & 0.4184 & \textbf{0.2102} & 0.0293 & 3.483 \\
+Decoupled WSI (0.5,\,1.0) [1$\times$] & 21.410 & 0.4377 & 0.2125 & 0.0311 & 3.626 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_long100_stability.pdf}
+\caption{\textbf{100-frame perceptual and temporal warping stability across 5 unseen handheld videos.} Both 2-pass blending and 1-pass decoupled WSI track RBV without cumulative drift over 100 frames and damp non-overlapping \texttt{chunk=25} boundary spikes ($t{=}24,49,74$) by $-35\%$ relative to Stage-1 B1.}
+\label{fig:supp_long100}
+\end{figure*}

@@ -2,7 +2,7 @@
 
 # When Do Generative Priors Help Video Super-Resolution?
 
-### Degradation-Spectrum Benchmarks, Pixel-Space Fine-Tuning, and Same-Domain Output Interpolation
+### Empirical Audits, Pixel-Space Fine-Tuning, and Decoupled Weight Interpolation
 
 [![Course](https://img.shields.io/badge/AIAA3201-Computer%20Vision-1f6feb.svg)](#aiaa3201-project-1-coverage)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
@@ -24,7 +24,8 @@ Video Super-Resolution (VSR) benchmarks routinely evaluate single-axis distortio
 We present a systematic, audited $\times 4$ VSR investigation combining **macro-level empirical diagnostics** with a **compact real-world restoration method**:
 1. **Multi-Axis Benchmarks & Audits:** Unified 12-method evaluation across REDS-val, Vimeo-90K, and handheld Wild Video, resolving temporal metric rank inversions and refuting several common hypotheses (TecoGAN degradation mismatch, EDVR motion dependence, and attention-as-uncertainty).
 2. **Degradation-Intensity Law Across 5 Datasets:** Evaluating external diffusion priors (OSEDiff, SUPIR, DOVE) across REDS bicubic, RealVSR (~2×), MVSR4x (true ×4), REDS-Real (2nd-order), and VideoLQ demonstrates that **effective degradation severity**—not dataset provenance—governs whether generative priors help.
-3. **Pixel-Space Multi-Frame Fine-Tuning + Same-Domain Output Interpolation (6.29M Params):** After proving that SD 2.1's 8× lossy VAE imposes a `~11.5/255` round-trip error floor that blocks latent residual grafting (M2 Stage A), we bypass the VAE and fine-tune RealBasicVSR directly in pixel space (`3.37M` trainable params), followed by **zero-training same-domain output interpolation** between the baseline and fine-tuned weights. With **1/800th the parameters of DOVE 5B**, our pipeline outperforms 1.3B OSEDiff and 5B DOVE on REDS-Real and generalizes positively across **all evaluated metrics on unseen dual-camera MVSR4x** (`const_05`: PSNR `+0.190 dB`, LPIPS `−0.48%`, DISTS `−3.45%`).
+3. **Pixel-Space Multi-Frame Fine-Tuning + Zero-Training Interpolation (6.29M Params):** After proving that SD 2.1's 8× lossy VAE imposes a `~11.5/255` round-trip error floor that blocks latent residual grafting (M2 Stage A), we bypass the VAE and fine-tune RealBasicVSR directly in pixel space (`3.37M` trainable params), followed by **zero-training output-space and decoupled weight-space interpolation** between the baseline and fine-tuned weights. With **1/800th the parameters of DOVE 5B**, our 2-pass uniform output blend (`const_05`, $\alpha=0.5$) improves independent LPIPS (`−6.0%`), PSNR (`+0.134 dB`), $E_{\text{warp}}$ (`5.621 < GT 5.757`), and in-loss DISTS (`−17.1%`) on REDS-Real and generalizes positively across **all evaluated metrics on unseen dual-camera MVSR4x** (`PSNR +0.190 dB`, `LPIPS −0.48%`, `DISTS −3.45%`).
+4. **Decoupled Weight-Space Interpolation (Zero Inference Overhead, 2.00× Faster):** Auditing per-module weight drift (`2.33%` relative $\ell_2$) uncovers functional specialization between the compact upsampling head (`0.34M`, pixel fidelity & warp stability) and bidirectional propagation (`3.04M`, perceptual sharpness). Interpolating them separately—**decoupled WSI** ($\alpha_{\text{prop}} \in [0.3, 0.6], \alpha_{\text{head}} = 1.0$)—achieves a **single-pass 4-axis Pareto win** on REDS-Real (`52.5 ms/f`, `19.1 FPS` on 720p RTX 5070; `2.00×` faster than 2-pass output blending) and strictly outperforms 2-pass output blending on blind **VideoLQ** on both MUSIQ (`54.52` vs `52.47`) and HR $E_{\text{warp}}$ (`33.11` vs `33.23`).
 
 > **Note on Repository Assets:** This repository contains source code, configurations, audited quantitative metrics, publication figures, and curated 2×2 comparison videos. Datasets and pretrained weights are excluded from git; see [`docs/DATASETS_AND_REPRODUCIBILITY.md`](docs/DATASETS_AND_REPRODUCIBILITY.md) for SHA256 manifests and download instructions.
 
@@ -52,7 +53,9 @@ We present a systematic, audited $\times 4$ VSR investigation combining **macro-
    - **Stage 1 — Pixel-Space Multi-Frame Fine-Tuning (`B1_uniform`):** Freezing `image_cleaning` and `spynet` and fine-tuning RealBasicVSR's propagation/upsampling branch (`3.37M` trainable) with `Charbonnier + DISTS + SN-UNet RaGAN + Occlusion-Aware L_temp` achieves the strongest single-model perceptual quality on REDS-Real (**LPIPS `0.4573`**, **DISTS `0.1659`**), beating 1.3B OSEDiff (`E_warp −36.3%`, `PSNR +0.77 dB`) and 800× larger DOVE 5B (`LPIPS 0.5149`), while recovering **`+11.21` MUSIQ** on VideoLQ.
    - **Stage 2 — Zero-Training Same-Domain Output Interpolation ($Y = (1 - W)\odot Y_{\text{RBV}} + W\odot Y_{\text{B1}}$):** Exploiting exact architectural and phase alignment traces a continuous Pareto frontier at zero training cost. Simple uniform interpolation (**`const_05`**, $\alpha = 0.5$) simultaneously beats RealBasicVSR on **all 4 primary metrics in-domain on REDS-Real** (`PSNR +0.134 dB`, `LPIPS −6.0%`, `DISTS −17.1%`, `E_warp 5.621 < GT 5.757`) **and all 3 metrics cross-domain on unseen dual-camera MVSR4x** (`PSNR +0.190 dB`, `LPIPS −0.48%`, `DISTS −3.45%`).
 6. **Honest Ablation on Direction C Uncertainty Weighting:**
-   Controlled ablations decouple **blending strength** from **spatial uncertainty routing**: training-time $U_1$ weighting (`B2_uncertain`) underperforms strictly mean-aligned `B1_uniform`, and inference-time spatial blending (`blend_sqrt`, $W=\sqrt{U_1}$) achieves a zero-free-parameter 4-metric win over RBV and wins `27/30` clips on DISTS vs mean-matched `const_sqrt`, but is outperformed by uniform interpolation (`const_05`/`const_a600`) on PSNR, LPIPS, and cross-domain MVSR4x. **Same-domain output interpolation—not spatial uncertainty routing—is the primary driver of the Pareto win.**
+   Controlled ablations decouple **blending strength** from **spatial uncertainty routing**: training-time $U_1$ weighting (`B2_uncertain`) underperforms strictly mean-aligned `B1_uniform`, and inference-time spatial blending (`blend_sqrt`, $W=\sqrt{U_1}$) achieves a zero-free-parameter 4-metric win over RBV and wins `27/30` clips on DISTS vs mean-matched `const_sqrt`, but is outperformed by uniform interpolation (`const_05`/`const_a600`) on PSNR, LPIPS, and cross-domain MVSR4x. **Same-domain interpolation—not spatial uncertainty routing—is the primary driver of the Pareto win.**
+7. **Functional Decoupling Unlocks Single-Pass Weight-Space Interpolation (2.00× Faster):**
+   Because RealBasicVSR is BatchNorm-free and Stage-1 weight displacement is small (`2.33%` relative $\ell_2$, exact `0.0` drift on frozen cleaning/SPyNet), merging weights linearly in a single checkpoint ($\theta(\alpha_{\text{prop}}, \alpha_{\text{head}}) = \theta_{\text{RBV}} + \alpha_{\text{prop}}\Delta\theta_{\text{prop}} + \alpha_{\text{head}}\Delta\theta_{\text{head}}$) eliminates the $2\times$ pass overhead. Keeping the fine-tuned upsampling head (`0.34M`, fidelity/stability) at $\alpha_{\text{head}}=1.0$ while dialing propagation (`3.04M`, texture synthesis) to $\alpha_{\text{prop}} \in [0.3, 0.6]$ yields a **single-pass 4-axis Pareto win** at `19.1 FPS` (720p, RTX 5070, `1.29 GB` VRAM) and strictly beats 2-pass output blending on blind VideoLQ, while 2-pass output averaging remains preferable when mild-blur LPIPS damping (MVSR4x) is prioritized.
 
 ---
 
@@ -78,42 +81,68 @@ Unified evaluation under `evalkit/` (`cutfr=0`, 99 adjacent pairs/clip for tLP, 
 | TecoGAN ×4 | Recurrent GAN VSR | 25.843 | 0.7187 | 0.3337 | 0.0800 | 0.0106 | 40.65 |
 | **FT-EDVR (DISTS+RaGAN)** | **Clean-Domain FT (Ours)** | 30.523 | — | **0.1402** | — | 0.0077 | — |
 
+*(Note: `FT-EDVR` was evaluated under the clean-domain perceptual FT suite tracking PSNR, independent LPIPS, in-loss DISTS `0.0433` vs EDVR `0.0870` across 30/30 clips, and formal tLP; `—` denotes metrics outside that suite.)*
+
 <p align="center">
   <img src="results/figures/benchmarks/fig_tradeoff_psnr_tlp.png" alt="PSNR vs tLP trade-off" width="48%"/>
   <img src="results/figures/benchmarks/fig_tradeoff_psnr_fid.png" alt="PSNR vs FID trade-off" width="48%"/>
 </p>
 
-### 2. Real-World VSR Main Results — REDS-Real Continuous 9-Frame Subset (30 clips × 270 frames)
+### 2. Unified Single-Build Real-World VSR Main Results — REDS-Real (30 clips × 9 frames)
 
-Evaluated on 2nd-order real-world degradation (blur → resize → noise → JPEG → video compression, two passes) with paired GT. $E_{\text{warp}}$ is occlusion-aware flow reprojection error on `[0, 255]` luminance (GT self-warping = `5.757`). Full ablations in [`docs/REALWORLD_VSR_METHOD.md`](docs/REALWORLD_VSR_METHOD.md).
+All real-world models evaluated head-to-head on the **exact same 270 frames** (`reds_real_c9`, 2nd-order real-world degradation; GT self-warping $E_{\text{warp}} = 5.757$) under identical `evalkit` scoring. Latency measured at 720p on RTX 5070 (ours/RBV) and $^\dagger$RTX 4090 (DOVE/OSEDiff). Full paired Wilcoxon tests & ablations in [`docs/REALWORLD_VSR_METHOD.md`](docs/REALWORLD_VSR_METHOD.md).
 
-| Method | Params | PSNR ↑ | SSIM ↑ | LPIPS ↓ | DISTS ↓ | tLP ↓ | $E_{\text{warp}}$ ↓ | Beats RBV (All 4) |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Bicubic ×4 | — | **21.004** | 0.5019 | 0.7271 | 0.3463 | 0.0744 | **4.994** | — |
-| EDVR-L (clean) | 20.7M | 20.916 | 0.4902 | 0.6351 | 0.3577 | 0.0630 | 5.528 | No |
-| FT-EDVR (clean) | 20.7M | 20.862 | 0.4840 | 0.6163 | 0.3525 | 0.0631 | 5.738 | No |
-| RealBasicVSR (baseline) | 6.29M | 20.822 | 0.4989 | 0.4881 | 0.2282 | 0.0443 | 6.346 | Baseline |
-| DOVE (CogVideoX) | ~5B | 20.856 | **0.5023** | 0.5149 | 0.2392 | 0.0526 | 5.866 | No |
-| OSEDiff (SD 2.1) | ~1.3B | 19.812 | 0.4454 | 0.4771 | 0.2235 | 0.0479 | 10.251 | No |
-| RealBasicVSR → OSEDiff (zero-shot) | ~1.3B | 19.583 | 0.4747 | 0.5057 | 0.2227 | **0.0392** | 8.352 | No |
-| **`B1_uniform` (Ours, Stage 1 FT)** | **6.29M** | 20.583 | 0.4489 | 0.4573 | **0.1659** | 0.0564 | 6.535 | No (PSNR / $E_{\text{warp}}$) |
-| `B2_uncertain` (train-time $U_1$ ablation) | 6.29M | 20.546 | 0.4479 | 0.4614 | 0.1660 | 0.0558 | 6.596 | No |
-| **`const_05` (Ours, Stage 2 $\alpha=0.5$)** | **6.29M** | **20.956** | 0.4913 | 0.4590 | 0.1893 | 0.0588 | **5.621** | **Yes (Recommended Pareto)** |
-| **`const_a600` (Ours, Stage 2 $\alpha=0.6$)** | **6.29M** | 20.912 | 0.4845 | **0.4562** | 0.1805 | 0.0595 | 5.685 | **Yes (Perceptual Pareto)** |
-| **`blend_sqrt` (Ours, Stage 2 $W=\sqrt{U_1}$)** | **6.29M** | 20.835 | 0.4897 | 0.4644 | 0.1806 | 0.0567 | 5.663 | **Yes (Zero-Free-Param)** |
-| *`const_sqrt` (mean-matched control)* | *6.29M* | *20.943* | *0.4903* | *0.4594* | *0.1879* | *0.0586* | *5.641* | *Yes* |
+| Method | Params | Latency (FPS) | PSNR ↑ | SSIM ↑ | LPIPS ↓ | DISTS\* ↓ | tLP ↓ | $E_{\text{warp}}$ ↓ | 4-Axis Win |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| *Bicubic ×4 (analytic ref.)* | *—* | *—* | *21.461* | *0.5120* | *0.7186* | *0.3376* | *0.0622* | *4.781* | *—* |
+| RealBasicVSR `(0, 0)` (baseline) | 6.29M | 52.5 ms/f (19.1) | 21.305 | 0.5111 | 0.4674 | 0.2167 | 0.0338 | 6.056 | Baseline |
+| DOVE (CogVideoX-5B) | ~5B | 978$^\dagger$ ms/f (1.02) | 21.328 | **0.5155** | 0.4977 | 0.2321 | 0.0423 | 5.688 | No |
+| OSEDiff (SD 2.1) | ~1.3B | 439$^\dagger$ ms/f (2.28) | 20.036 | 0.4409 | 0.4587 | 0.2074 | 0.0472 | 10.782 | No |
+| RealBasicVSR → OSEDiff (chain) | ~1.3B | 491$^\dagger$ ms/f (2.04) | 19.915 | 0.4814 | 0.4814 | 0.2082 | **0.0329** | 8.289 | No |
+| Stage-1 `B1_uniform` `(1, 1)` | 6.29M | 52.5 ms/f (19.1) | 21.109 | 0.4670 | 0.4359 | **0.1573** | 0.0461 | 6.074 | No |
+| **Output blend ($\alpha=0.5$, 2-pass)** | **6.29M** | 104.9 ms/f (9.5) | **21.473** | 0.5066 | 0.4394 | 0.1801 | 0.0456 | **5.248** | **Yes (30/30, $p<10^{-8}$)** |
+| Spatial `blend_sqrt` (3-pass) | 6.29M | 157.7 ms/f (6.3) | 21.357 | 0.5057 | 0.4442 | 0.1720 | 0.0442 | 5.268 | Yes |
+| Uniform WSI `(0.5, 0.5)` (1-pass) | 6.29M | 52.5 ms/f (19.1) | 21.252 | 0.4918 | **0.4252** | 0.1793 | 0.0394 | 6.002 | No |
+| Prop only `(1.0, 0.0)` (1-pass) | 6.29M | 52.5 ms/f (19.1) | 20.797 | 0.4573 | 0.4209 | 0.1695 | 0.0471 | 6.636 | No |
+| Head only `(0.0, 1.0)` (1-pass) | 6.29M | 52.5 ms/f (19.1) | 21.505 | 0.5159 | 0.4794 | 0.2105 | 0.0351 | 5.612 | No |
+| **Decoupled WSI `(0.3, 1.0)` (1-pass)** | **6.29M** | **52.5 ms/f (19.1)** | 21.431 | 0.5038 | 0.4477 | 0.1838 | 0.0355 | 5.723 (<GT) | **Yes (1-pass!)** |
+| **Decoupled WSI `(0.5, 1.0)` (1-pass)** | **6.29M** | **52.5 ms/f (19.1)** | 21.359 | 0.4937 | 0.4354 | 0.1710 | 0.0387 | 5.812 | **Yes (1-pass!)** |
 
-*(All 4 primary axes = PSNR, LPIPS, DISTS, and occlusion-aware $E_{\text{warp}}$; bold in the lower half highlights the best operating point among our compact 6.29M variants.)*
+*(Analytic Bicubic is italicized as a blurry low-pass reference; 2-pass `Output blend (0.5)` exceeds Bicubic PSNR (`21.473 > 21.461 dB`) and beats 5B DOVE significantly across all 4 axes. 1-pass `Decoupled WSI (0.5, 1.0)` beats 5B DOVE by `−12.5%` LPIPS (`29/30`, $p=3.7\times 10^{-9}$) at `18.7×` higher FPS and beats 1.3B OSEDiff by `+1.324 dB` PSNR and `−46.1%` $E_{\text{warp}}$ (`30/30`, $p=1.9\times 10^{-9}$). \*DISTS is in Stage-1 loss; AlexNet LPIPS is fully independent.)*
 
-### 3. Degradation-Spectrum Law & Cross-Domain Generalization
+### 3. Functional Decoupling Grid, 5,000-Step Horizon Optimum, and 100-Frame Stability
+
+- **Full 5×5 Functional Decoupling Grid (`wsi_2d_heatmap.png`):** Zero uniform-diagonal WSI points achieve a 4-axis win, while **all 5 green-boxed 1-pass 4-axis wins** lie strictly in the decoupled $\alpha_{\text{head}} > \alpha_{\text{prop}}$ triangle (`0.34M` head governs PSNR/$E_{\text{warp}}$; `3.04M` propagation governs LPIPS).
+- **5,000-Step Training Horizon Ablation (`horizon_ablation.png`):** Extending synthetic GAN fine-tuning past 1,500 steps (`rel_l2`: `1.72%` @ 500 → `3.11%` @ 1,500 → `4.05%` @ 3,000 → `4.45%` @ 5,000) monotonically erodes 1-pass WSI PSNR (`21.418 → 21.305 dB`), rebounds REDS LPIPS (`0.4324 → 0.4504`), and flips unseen MVSR4x `Out(0.5)` LPIPS from positive (`0.3828`, `−3.1%`) to worse than RBV (`0.4026`). **Short-horizon fine-tuning (500–1,500 steps) is a proven structural optimum.**
+- **100-Frame Handheld Long-Horizon Stability (`long100_stability.png`):** Over 5 unseen smartphone recordings × 100 contiguous frames (`500` frames), 1-pass `Decoupled WSI (0.3, 1.0)` beats 2-pass `Out(0.5)` on PSNR (`21.470` vs `21.461`), LPIPS (`0.4184` vs `0.4237`), and DISTS (`0.2102` vs `0.2176`) with zero cumulative drift over 100 frames.
+
+<p align="center">
+  <img src="results/figures/realworld_vsr/wsi_2d_heatmap.png" alt="5x5 Functional Decoupling Heatmap" width="96%"/>
+  <br/>
+  <em>Full 5×5 functional decoupling grid ($\alpha_{\text{prop}} \times \alpha_{\text{head}}$, 1-pass WSI on REDS-Real). Green boxes mark 1-pass 4-axis wins over RBV—all strictly off-diagonal ($\alpha_{\text{head}} > \alpha_{\text{prop}}$).</em>
+</p>
+
+<p align="center">
+  <img src="results/figures/realworld_vsr/horizon_ablation.png" alt="5000-step Training Horizon Ablation" width="96%"/>
+  <br/>
+  <em>Controlled 5,000-step training horizon ablation confirming 500–1,500 steps ($\|\Delta\theta\|/\|\theta_0\| \lesssim 3\%$) as the joint optimum for 1-pass decoupled WSI and unseen MVSR4x transfer.</em>
+</p>
+
+<p align="center">
+  <img src="results/figures/realworld_vsr/compare_wsi_vs_output.png" alt="1-Pass WSI vs 2-Pass Output Blending visual comparison" width="96%"/>
+  <br/>
+  <em>1-pass Weight-Space Interpolation vs. 2-pass Output Blending ($\alpha=0.5$) on REDS-Real clips <code>000</code>, <code>011</code>, and <code>015</code>.</em>
+</p>
+
+### 4. Degradation-Spectrum Law & Cross-Domain Generalization
 
 | Dataset | Effective Degradation | Best Fidelity (PSNR ↑) | Best Perceptual (LPIPS ↓ / MUSIQ ↑) | Key Takeaway |
 |---|---|---|---|---|
 | **REDS-val** (30 clips) | Clean ×4 bicubic | EDVR (`30.904`) | **FT-EDVR (`0.1402`)** | Diffusion priors fail (`+152–197%` worse texture LPIPS) |
 | **RealVSR** (50 clips) | Real ~2× (adapted to ×4) | EDVR (`23.036`) | **FT-EDVR (`0.1979`)** | Mild degradation favors regression; DOVE (`0.2215`) approaches EDVR |
-| **MVSR4x** (15 clips, unseen real dual-cam) | True ×4 optical | **`const_05` (`22.263`)** vs RBV (`22.074`) | **`const_05` (`0.3929`)** vs RBV (`0.3948`) / DOVE (`0.3670`) | Standalone `B1` generalizes on PSNR (`+0.096`) but oversharpens LPIPS (`+10.7%`); Stage 2 **`const_05` improves all 3 metrics simultaneously** (`PSNR +0.190 dB`, `LPIPS −0.48%`, `DISTS −3.45%`) |
-| **REDS-Real** (30 clips) | 2nd-order real degradation | Bicubic (`21.004`) / **`const_05` (`20.956`)** | **`const_a600` (`0.4562`)** / **`B1` (`0.4573`)** | Clean EDVR drops below bicubic; 6.29M pixel FT + interpolation beats 5B diffusion |
-| **VideoLQ** (50 clips, no GT) | Wild internet videos | *(No GT)* | MUSIQ: OSEDiff (`66.85`), **`B1` (`59.35`) vs RBV (`48.13`)** | Pixel-space FT recovers `+11.21` MUSIQ over baseline RBV while reducing HR $E_{\text{warp}}$ by `3.2%` |
+| **MVSR4x** (15 clips, unseen real dual-cam) | True ×4 optical | **`WSI(0.4,1.0)` (`22.276`)** / **`const_05` (`22.263`)** vs RBV (`22.074`) | **`const_05` (`0.3929`)** vs RBV (`0.3948`) / DOVE (`0.3670`) | 1-pass `WSI(0.4,1.0)` peaks PSNR (`+0.203 dB`) & improves DISTS/$E_{\text{warp}}$; 2-pass **`const_05` improves all 3 metrics simultaneously** (`PSNR +0.190 dB`, `LPIPS −0.48%`, `DISTS −3.45%`) |
+| **REDS-Real** (30 clips) | 2nd-order real degradation | *Bicubic (`21.004`)* / **`const_05` (`20.956`)** | **`const_a600` (`0.4562`)** / **`WSI(0.5,1.0)` (`−6.8%` vs RBV)** | Clean EDVR drops below bicubic; 6.29M pixel FT + interpolation beats 5B diffusion, with 1-pass decoupled WSI achieving 4-axis win at `2.00×` speed |
+| **VideoLQ** (50 clips, no GT) | Wild internet videos | *(No GT)* | MUSIQ: OSEDiff (`66.85`), **`B1` (`59.35`)**, **`WSI(0.5,1.0)` (`54.52`)** vs RBV (`48.13`) | 1-pass `WSI(0.5,1.0)` strictly beats 2-pass `const_05` on both MUSIQ (`54.52` vs `52.47`) and HR $E_{\text{warp}}$ (`33.11` vs `33.23`); `B1` recovers `+11.21` MUSIQ |
 
 ---
 
@@ -123,7 +152,7 @@ Evaluated on 2nd-order real-world degradation (blur → resize → noise → JPE
 |---|---|
 | **Part 1 — Hand-Crafted Baselines (§5.1)** | Bicubic, Lanczos, EDSR ×4, 3/5-frame avg (+ USM), plus optical-flow alignment (+ FB occlusion mask) & speed/VRAM profiling → `experiments/01_baselines/`, [`docs/BENCHMARKS_AND_DIAGNOSTICS.md`](docs/BENCHMARKS_AND_DIAGNOSTICS.md) |
 | **Part 2 — SOTA Reproduction (§5.2)** | EDVR-L (PCD + TSA, REDS & Vimeo architectures, neighbor ablation) + Official TF1 TecoGAN (`--shift 0.375` grid fix, degradation-mismatch refutation) → `experiments/02_sota_benchmarks/` |
-| **Part 3 — Exploration / Direction C (§5.3)** | Uncertainty calibration (`U1–U4`), clean-domain `FT-EDVR` (`−31.2%` LPIPS), 5-dataset degradation spectrum, 8× VAE bottleneck proof, and 6.29M pixel-space FT + same-domain output interpolation → `models/`, `experiments/04_*`–`06_*`, [`docs/REALWORLD_VSR_METHOD.md`](docs/REALWORLD_VSR_METHOD.md) |
+| **Part 3 — Exploration / Direction C (§5.3)** | Uncertainty calibration (`U1–U4`), clean-domain `FT-EDVR` (`−31.2%` LPIPS), 5-dataset degradation spectrum, 8× VAE bottleneck proof, 6.29M pixel-space FT + output interpolation, and 1-pass decoupled WSI (`2.00×` speedup) → `models/`, `experiments/04_*`–`06_*`, [`docs/REALWORLD_VSR_METHOD.md`](docs/REALWORLD_VSR_METHOD.md) |
 | **Datasets (§6.1)** | Mandatory Wild Video (`demos/wild_source/`, 20 clips) + REDS-val (30×100) + Vimeo-90K (7,824) + **3 additional real datasets** (RealVSR, MVSR4x, VideoLQ) + REDS-Real → [`docs/DATASETS_AND_REPRODUCIBILITY.md`](docs/DATASETS_AND_REPRODUCIBILITY.md) |
 | **Metrics & Processed Videos (§6.2)** | PSNR, SSIM, LPIPS, DISTS, FID (3,000 frames), formal tLP, Flow-warp LPIPS, $E_{\text{warp}}$, NIQE, MUSIQ, DOVER + 28 curated 1080p/24fps 2×2 demo videos → `evalkit/`, `demos/` |
 
@@ -151,8 +180,9 @@ aiaa3201-proj/
 │   ├── 03_wild_video/                 # Handheld real-world video benchmark (5 sources × 20 clips)
 │   ├── 04_uncertainty_and_ft/         # U1–U4 uncertainty calibration, TTA, IQA suite, EDVR FT
 │   ├── 05_generative_priors/          # Cross-domain OSEDiff / SUPIR / DOVE / RBVSR qualification
-│   ├── 06_realworld_pixel_ft/         # Final M2-B pixel-space FT, output interpolation, cross-domain eval
+│   ├── 06_realworld_pixel_ft/         # Final M2-B pixel-space FT, output & decoupled WSI, cross-domain eval
 │   └── demo_generation/               # 1080p / 24 fps 2×2 comparison video builders
+├── paper/                             # CVPR-format course paper (LaTeX source, figures, compiled main.pdf)
 ├── results/                           # All audited JSON metrics, summary tables, self-checks & figures
 │   ├── figures/                       # Curated figures grouped by study
 │   ├── 01_baselines/ ... 06_realworld_pixel_ft/
@@ -217,9 +247,12 @@ python experiments/02_sota_benchmarks/aggregate_full.py outputs/full
 python experiments/06_realworld_pixel_ft/selfcheck_rbv.py
 python experiments/06_realworld_pixel_ft/train_rbv_ft.py --name B1_uniform --uniform
 
-# Stage 2: Whole-clip inference & same-domain output interpolation (const_05 / const_a600 / blend_sqrt)
+# Stage 2: Whole-clip inference, output interpolation, and 1-pass decoupled WSI + speed benchmark
 python experiments/06_realworld_pixel_ft/eval_rbv_ft.py --run runs/realworld_pixel_ft/B1_uniform/last.pth --name full_b1
 python experiments/06_realworld_pixel_ft/blend_sweep.py
+python experiments/06_realworld_pixel_ft/eval_weight_interp.py
+python experiments/06_realworld_pixel_ft/eval_wsi_cross.py
+python experiments/06_realworld_pixel_ft/bench_wsi_speed.py
 ```
 
 Full step-by-step reproduction commands for every table and figure are provided in [`docs/DATASETS_AND_REPRODUCIBILITY.md`](docs/DATASETS_AND_REPRODUCIBILITY.md).
@@ -232,9 +265,12 @@ All deliverable comparison videos share a unified specification: **1920×1080 / 
 
 | Suite | Layout (2×2) | Clips Included | Location |
 |---|---|---|---|
-| **Real-World VSR (Final)** | EDVR \| RealBasicVSR / OSEDiff \| Ours (`blend_sqrt`) | `000` (brick wall), `005` (scaffolding), `016` (foliage) — 100 frames | [`demos/realworld_vsr/`](demos/realworld_vsr/) |
+| **Real-World VSR (REDS-Real)** | EDVR \| RealBasicVSR / OSEDiff \| Ours (`blend_sqrt`)\* | `000` (brick wall), `005` (scaffolding), `016` (foliage) — 100 frames | [`demos/realworld_vsr/`](demos/realworld_vsr/) |
+| **Real-World VSR (Wild 100f WSI)** | RBV \| Stage-1 B1 / Output Blend (2×) \| **Decoupled WSI (0.5, 1.0) [1×]** | `wild_E_100f_wsi_demo2x2.mp4` (100f + 2× loupe inset) | [`demos/realworld_vsr/`](demos/realworld_vsr/) |
 | **REDS Clean SOTA** | GT \| Bicubic / EDVR-L \| TecoGAN | `002`, `011`, `013`, `015`, `016`, `018` + [`picks_sheet.png`](demos/reds_sota/picks_sheet.png) | [`demos/reds_sota/`](demos/reds_sota/) |
 | **Wild Video (Handheld)** | GT \| Bicubic / EDVR-L \| TecoGAN | `A02`, `B01`, `C03`, `D00`, `E00` (+ raw sources in [`demos/wild_source/`](demos/wild_source/)) | [`demos/wild/`](demos/wild/) |
+
+*(\*The 100-frame real-world demos display our zero-free-parameter Stage-2 `blend_sqrt` operating point, which achieves a 4-axis win over RBV; uniform `const_05` and 1-pass `Decoupled WSI (0.5, 1.0)` further improve PSNR/LPIPS and run `2.00×–3.01×` faster.)*
 
 ---
 
@@ -244,7 +280,7 @@ If you find this benchmark, audited evaluation toolkit, or empirical findings us
 
 ```bibtex
 @misc{aiaa3201_vsr_2026,
-  title  = {When Do Generative Priors Help Video Super-Resolution? Degradation-Spectrum Benchmarks, Pixel-Space Fine-Tuning, and Same-Domain Output Interpolation},
+  title  = {When Do Generative Priors Help Video Super-Resolution? Empirical Audits, Pixel-Space Fine-Tuning, and Decoupled Weight Interpolation},
   author = {AIAA3201 Project Contributors},
   year   = {2026},
   howpublished = {\url{https://github.com/logiyaxh-droid/aiaa3201-proj}}

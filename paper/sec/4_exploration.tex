@@ -1,0 +1,35 @@
+\section{When Do Generative Priors Help? Cross-Regime Observations and Negative Pilots}
+\label{sec:exploration}
+
+To answer our motivating question directly, we first compare regression backbones against zero-shot diffusion priors across five degradation regimes (\cref{tab:spectrum}), and then summarize two instructive negative pilots---clean-domain uncertainty routing and small-budget latent LoRA grafting---that motivate our pixel-space method in \cref{sec:method}.
+
+\subsection{Observations Across Five Degradation Regimes}
+\label{sec:spectrum}
+We evaluated clean-domain regression models (EDVR-L, \ftEdvr) alongside RealBasicVSR~\cite{chan2022realbasicvsr} and three zero-shot diffusion priors---OSEDiff~\cite{wu2024osediff}, SUPIR~\cite{yu2024supir}, and DOVE~\cite{chen2025dove}---across four paired-GT datasets and one blind no-GT benchmark (\cref{tab:spectrum}; full per-dataset tables in Supp.~\cref{tab:supp_regimes}).
+
+A sharp empirical split emerges across our evaluated subsets.
+Under clean $\times 4$ bicubic (REDS-val) and mild real $\sim 2\times$ capture (RealVSR~\cite{yang2021realvsr}, adapted to $\times 4$ for unified comparison), zero-shot diffusion priors hallucinate mismatched textures, worsening REDS texture-patch LPIPS by $+152\%$ to $+197\%$ relative to \ftEdvr{} and losing $1.3$--$2.8$\,dB PSNR on RealVSR.
+Under severe real-world degradation---true $\times 4$ dual-camera pairs (MVSR4x~\cite{wang2023mvsr4x}), 2nd-order degradation (REDS-Real), and blind internet video (VideoLQ~\cite{chan2022realbasicvsr})---clean-domain EDVR drops \emph{below Bicubic} in PSNR ($23.282$ vs.\ $23.649$\,dB on MVSR4x; $20.916$ vs.\ $21.004$\,dB on REDS-Real), while real-world backbones and generative priors lead perceptual quality (LPIPS $-23\%$ to $-34\%$, plus high no-reference MUSIQ/DOVER on VideoLQ).
+Bounded to our tested subsets and priors, effective degradation severity marks where real-world adaptation becomes necessary.
+
+\subsection{Negative Pilot 1: Clean-Domain Uncertainty Routing}
+\label{sec:clean_ft}
+In the clean regime, we tested whether pixel-level uncertainty can route hard regions to an external generative model.
+Auditing four estimators on REDS-val (\cref{fig:uncertainty}) shows that EDVR's free temporal attention ($U_3 = 1 - \text{mean}_t(\text{corr\_prob})$) fails to predict error ($\rho{=}-0.038$, $13.1\%$ top-10\% capture vs.\ $10.0\%$ random), whereas flip-TTA spread $U_1$ ($\rho{=}0.36$--$0.46$), model disagreement $U_2 = \|Y_{\text{BasicVSR++}} - Y_{\text{EDVR}}\|$ ($\rho{=}+0.404$, $24.3\%$ capture), and blind Laplacian $U_4$ ($\rho{=}+0.399$) calibrate well.
+Yet routing high-uncertainty pixels from BasicVSR++ to Real-ESRGAN~\cite{wang2021realesrgan} degrades all metrics monotonically (hard route $q{=}0.90$: $24.575$ vs.\ $31.418$\,dB), because error concentrates on high-frequency textures where Real-ESRGAN is strictly dominated ($23.506$\,dB; U-TRD pixel diffusion and StableSR fusion probes also proved negative, Supp.~\cref{tab:supp_neg}).
+Instead, directly fine-tuning EDVR-L in-domain for 900 steps with $\text{Charbonnier} + \text{DISTS} + \text{SN-UNet RaGAN}$~\cite{ding2020dists,jolicoeur2019ragan} (\ftEdvr, \cref{tab:reds_main}) cuts LPIPS by $-31.2\%$ (30/30 clips) and formal \tlp{} by $-36.6\%$ (29/30 clips) for $-0.381$\,dB PSNR, confirming genuine texture synthesis (linear-filter fit $R^2 = 0.004$) scoped to the clean domain.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_uncertainty_cal.pdf}
+\caption{\textbf{Pixel-level uncertainty calibration on clean REDS-val.} (a)~Decile calibration against true restoration error. (b)~Cumulative squared error captured vs.\ discarded pixels. Internal attention ($U_3$, $\rho=-0.038$) fails, whereas model disagreement ($U_2$, $\rho=+0.404$) and blind Laplacian ($U_4$, $\rho=+0.399$) calibrate reliably.}
+\label{fig:uncertainty}
+\end{figure}
+
+\subsection{Negative Pilot 2: Latent LoRA Grafting (\texorpdfstring{8$\times$}{8x} VAE Floor)}
+\label{sec:vae_pilot}
+On severe REDS-Real degradation, we next tested combining RealBasicVSR's stability with SD~2.1's diffusion prior (OSEDiff).
+Zero-shot chaining (\rbv{} $\to$ OSEDiff) drops PSNR by $-1.24$\,dB ($20.822 \to 19.583$\,dB) and inflates $\Ewarp - \Ewarp(\text{GT})$ by $4.4\times$ ($+0.589 \to +2.595$).
+Training a small-budget zero-initialized SD~2.1 latent residual LoRA~\cite{hu2022lora} with an uncertainty gate (M2 Stage~A, 5 arms) also remained No-Go on dev clips even after auditing and fixing seven implementation defects (best fixed arm \texttt{P4}: $-0.951$\,dB PSNR, $+7.3\%$ LPIPS, $\Ewarp$ $6.852$ vs.\ $5.154$; Supp.~\cref{tab:supp_m2a}).
+Forensics traced this to two bottlenecks: SD~2.1's $8\times$ lossy VAE incurs a round-trip error of $\approx 11.5/255$ (mean $0.045$, max $0.81$), matching RealBasicVSR's residual error ($10$--$24/255$) before refinement, while negating a noise-prediction LoRA (\texttt{neg\_raw}) introduced red-channel deficit and $8\times 8$ cyan blocks (Supp.~\cref{fig:supp_m2a}).
+These two negative pilots motivate bypassing the $8\times$ VAE and adapting RealBasicVSR directly in pixel space.

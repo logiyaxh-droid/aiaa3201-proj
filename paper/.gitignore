@@ -1,0 +1,14 @@
+*.aux
+*.bak
+*.bbl
+*.blg
+*.brf
+*.log
+*.out
+*.fls
+*.synctex.gz
+*.fdb_latexmk
+*.pdf
+!main.pdf
+!fig/*.pdf
+.DS_Store

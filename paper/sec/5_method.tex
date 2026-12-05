@@ -1,0 +1,77 @@
+\section{Lightweight Pixel-Space Fine-Tuning and Interpolation}
+\label{sec:method}
+
+Motivated by the $8\times$ VAE bottleneck in \cref{sec:vae_pilot}, we build a compact two-stage pixel-space baseline on \rbv~\cite{chan2022realbasicvsr} ($6.29\text{M}$ total parameters; \cref{fig:pipeline}), preserving sub-pixel temporal alignment on a single GPU without latent downsampling.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{fig_pipeline.pdf}
+\caption{\textbf{Compact two-stage pixel-space baseline (6.29M total).} Stage~1 freezes \texttt{image\_cleaning} and SpyNet and fine-tunes propagation and pixel-upsampling (3.37M params) over 5-frame windows supervising the middle 3 frames, bypassing $8\times$ lossy VAEs. Stage~2 interpolates $\theta_{\text{RBV}}$ and $\theta_{\text{B1}}$ either in output space ($2\times$, $\alpha{=}0.5$) or decoupled weight space ($1\times$, zero inference overhead).}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Stage 1: Pixel-Space Multi-Frame Fine-Tuning}
+\label{sec:stage1}
+\noindent\textbf{Selective Freezing and Multi-Frame Window.}
+To stay stable under 1,500 steps, we freeze \texttt{image\_cleaning} ($1.48\text{M}$) and SpyNet~\cite{ranjan2017spynet} ($1.44\text{M}$) in \texttt{eval()} mode and train only bidirectional propagation, fusion, and pixel-shuffle upsampling ($3.37\text{M}$ params).
+We feed 5-frame LR clips ($96{\times}96 \to 384{\times}384$, center-cropped to $256{\times}256$ HR) and supervise the \emph{middle 3 frames} ($t{\in}\{2, 3, 4\}$) so both temporal transitions carry gradients through forward and backward recurrence.
+
+\noindent\textbf{Composite Training Objective.}
+We jointly optimize fidelity, perceptual texture quality, occlusion-aware temporal stability, and adversarial realism:
+\begin{equation}
+\label{eq:loss}
+\mathcal{L}_G = \lambda_{\text{pix}}\mathcal{L}_{\text{Charb}} + \lambda_{\text{dists}}\mathcal{L}_{\text{DISTS}} + \lambda_{\text{temp}}\mathcal{L}_{\text{temp}}^{\text{occ}} + \lambda_{\text{adv}}\mathcal{L}_{\text{RaGAN}},
+\end{equation}
+combining Charbonnier loss, DISTS~\cite{ding2020dists}, a per-pixel SN-UNet RaGAN~\cite{jolicoeur2019ragan}, and SpyNet-masked temporal residuals ($\le 3.0$\,px).
+Training runs in \texttt{fp32} for 1,500 steps on 20 REDS-train clips under 2nd-order degradation ($\lambda_{\text{pix}}{=}0.50$, $\lambda_{\text{dists}}{=}0.15$, $\lambda_{\text{adv}}{=}0.003$, $\lambda_{\text{temp}}{=}0.30$; $\text{lr}_G{=}3\times 10^{-5}$, $\text{lr}_D{=}10^{-4}$; $5.76$\,GB peak VRAM), audited by an 8-point pre-training self-check (step-0 $\max|d|{=}0$, freeze audit, batch-mean alignment $< 3{\times}10^{-8}$; Supp.~\cref{sec:supp_repro}).
+
+\subsection{Stage 2: Zero-Training Output and Weight-Space Interpolation}
+\label{sec:stage2}
+Stage-1 fine-tuning (\bOne) sharpens textures substantially at a modest global PSNR cost ($-0.24$\,dB).
+Because $\theta_{\text{RBV}}$ and $\theta_{\text{B1}}$ share identical architecture, domain, and sub-pixel phase, we compare two zero-training Stage-2 interpolations:
+(i)~\textbf{2-pass output-space interpolation},
+\begin{equation}
+\label{eq:interp}
+Y = (1 - W) \odot Y_{\text{RBV}} + W \odot Y_{\text{B1}},
+\end{equation}
+with uniform mixing $W \equiv \alpha$ (recommended $\alpha{=}0.5$, denoted \constHalf) vs.\ spatial uncertainty $W{=}\sqrt{U_1}$ (\cref{sec:ablation}); and
+(ii)~\textbf{1-pass weight-space interpolation (WSI)}~\cite{wang2019dni,wortsman2022wiseft,wortsman2022soups}, enabled by RealBasicVSR's BatchNorm-free residual design, exact-frozen cleaning/SpyNet ($\max|\Delta\theta|{=}0$), and small $2.33\%$ relative $\ell_2$ shift, generalized to separate propagation ($\alpha_{\text{prop}}$) and upsampling-head ($\alpha_{\text{head}}$) ratios:
+\begin{equation}
+\label{eq:wsi}
+\theta(\alpha_{\text{prop}}, \alpha_{\text{head}}) = \theta_{\text{RBV}} + \alpha_{\text{prop}}\Delta\theta_{\text{prop}} + \alpha_{\text{head}}\Delta\theta_{\text{head}},
+\end{equation}
+merging Stage~2 into a single $6.29\text{M}$ checkpoint at $1\times$ cost (\cref{sec:wsi}).
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Unified single-build real-world $\times 4$ VSR benchmark on REDS-Real} (identical 30$\times$9 = 270 frames; GT $\Ewarp{=}5.757$). Analytic Bicubic is italicized as a blurry reference; bold marks the best learned model. ${}^*$In-loss DISTS (AlexNet LPIPS is independent). 720p latency on RTX~5070 (ours/RBV) and ${}^\dagger$RTX~4090 (DOVE/OSEDiff). ``4-Win'' beats RBV on PSNR, LPIPS, DISTS, and $\Ewarp$.}
+\label{tab:reds_real}
+\small
+\setlength{\tabcolsep}{3.6pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccccccc}
+\toprule
+Method & Setting / Params & ms/f (FPS) & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & DISTS$^*$ $\downarrow$ & \tlp{} $\downarrow$ & $\Ewarp$ $\downarrow$ & 4-Win \\
+\midrule
+\textit{Bicubic $\times 4$ (ref.)} & \textit{Analytic / ---} & \textit{---} & \textit{21.461} & \textit{0.5120} & \textit{0.7186} & \textit{0.3376} & \textit{0.0622} & \textit{4.781} & \textit{---} \\
+\midrule
+RealBasicVSR (0,\,0)~\cite{chan2022realbasicvsr} & Zero-shot / 6.29M & 52.5 (19.1) & 21.305 & 0.5111 & 0.4674 & 0.2167 & 0.0338 & 6.056 & Base \\
+DOVE~\cite{chen2025dove} & Zero-shot / $\sim$5B & 978$^\dagger$ (1.02) & 21.328 & \textbf{0.5155} & 0.4977 & 0.2321 & 0.0423 & 5.688 & No \\
+OSEDiff~\cite{wu2024osediff} & Zero-shot / $\sim$1.3B & 439$^\dagger$ (2.28) & 20.036 & 0.4409 & 0.4587 & 0.2074 & 0.0472 & 10.782 & No \\
+RBV $\to$ OSEDiff & Zero-shot chain / $\sim$1.3B & 491$^\dagger$ (2.04) & 19.915 & 0.4814 & 0.4814 & 0.2082 & \textbf{0.0329} & 8.289 & No \\
+\midrule
+Stage-1 B1 (1,\,1) & In-domain FT / 6.29M & 52.5 (19.1) & 21.109 & 0.4670 & 0.4359 & \textbf{0.1573} & 0.0461 & 6.074 & No \\
+\rowcolor{oursrow}
+\textbf{Output blend ($\alpha{=}0.5$, 2$\times$)} & FT + Out Interp / 6.29M & 104.9 (9.5) & \textbf{21.473} & 0.5066 & 0.4394 & 0.1801 & 0.0456 & \textbf{5.248} & \textbf{Yes} \\
+Spatial \blendSqrt{} (3$\times$) & FT + $U_1$ Out / 6.29M & 157.7 (6.3) & 21.357 & 0.5057 & 0.4442 & 0.1720 & 0.0442 & 5.268 & \textbf{Yes} \\
+Uniform WSI (0.5,\,0.5, 1$\times$) & FT + Uniform WSI / 6.29M & 52.5 (19.1) & 21.252 & 0.4918 & \textbf{0.4252} & 0.1793 & 0.0394 & 6.002 & No \\
+Prop only (1.0,\,0.0, 1$\times$) & FT + Prop WSI / 6.29M & 52.5 (19.1) & 20.797 & 0.4573 & 0.4209 & 0.1695 & 0.0471 & 6.636 & No \\
+Head only (0.0,\,1.0, 1$\times$) & FT + Head WSI / 6.29M & 52.5 (19.1) & 21.505 & 0.5159 & 0.4794 & 0.2105 & 0.0351 & 5.612 & No \\
+\rowcolor{oursrow}
+\textbf{Decoupled WSI (0.3,\,1.0, 1$\times$)} & FT + Decoupled WSI / 6.29M & \textbf{52.5 (19.1)} & 21.431 & 0.5038 & 0.4477 & 0.1838 & 0.0355 & 5.723 & \textbf{Yes (1$\times$)} \\
+\rowcolor{oursrow}
+\textbf{Decoupled WSI (0.5,\,1.0, 1$\times$)} & FT + Decoupled WSI / 6.29M & \textbf{52.5 (19.1)} & 21.359 & 0.4937 & 0.4354 & 0.1710 & 0.0387 & 5.812 & \textbf{Yes (1$\times$)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

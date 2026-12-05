@@ -1,0 +1,128 @@
+\section{Real-World Experiments, Ablations, and Limitations}
+\label{sec:experiments}
+
+\subsection{Unified Evaluation on REDS-Real and Significance}
+\label{sec:reds_real_eval}
+\cref{tab:reds_real} evaluates all real-world models on an identical single-build REDS-Real set (30 clips $\times$ 9 frames = 270 frames, 2nd-order degradation; GT $\Ewarp{=}5.757$; clean-domain EDVR-L/\ftEdvr{} already fall below Bicubic on REDS-Real, \cref{tab:spectrum}).
+\emph{Fairness note:} RealBasicVSR, DOVE ($\sim$5B), and OSEDiff ($\sim$1.3B) are zero-shot official weights, whereas our Stage-1/Stage-2 variants are fine-tuned for 1,500 steps on 20 REDS-train clips under the same degradation family; comparisons therefore measure compact in-domain adaptation rather than zero-shot transfer.
+
+Stage-1 B1 ($6.29\text{M}$) delivers strong standalone perceptual scores (LPIPS $0.4359$, DISTS $0.1573$) with $43.7\%$ lower $\Ewarp$ than OSEDiff ($6.074$ vs.\ $10.782$) for $-0.196$\,dB PSNR vs.\ RBV.
+Applying 2-pass \textbf{uniform output blending ($\alpha{=}0.5$)} achieves a \textbf{30/30-clip 4-axis win} over RBV (all paired Wilcoxon $p{=}1.9\times 10^{-9}$, Supp.~\cref{tab:supp_wilcoxon}): PSNR $+0.168$\,dB ($21.473$, exceeding analytic Bicubic $21.461$\,dB), independent LPIPS $-6.0\%$ ($0.4394$), in-loss DISTS $-16.9\%$ ($0.1801$), and $\Ewarp$ $-13.3\%$ ($5.248 < \text{GT } 5.757$), while also beating 5B DOVE significantly on all four axes (PSNR $+0.145$\,dB $p{=}0.011$, LPIPS 30/30 $p{=}1.9\times 10^{-9}$, DISTS 29/30, $\Ewarp$ $p{=}0.041$).
+
+\noindent\textbf{SSIM and Formal \tlp{} Trade-Off.}
+Relative to RBV, 2-pass blending trades a slight SSIM dip ($0.5111 \to 0.5066$) and higher \tlp{} ($0.0338 \to 0.0456$), as averaging cuts jitter ($\Ewarp < \text{GT}$) while slightly damping $\dsr$ (\cref{sec:reds_bench}).
+
+\subsection{Honest Attribution: Uniform Blend vs.\ Uncertainty Weighting}
+\label{sec:ablation}
+To test whether pixel-level uncertainty ($U_1$) adds value beyond uniform fine-tuning and blending, we ran two controlled ablations on our cluster REDS-Real build (\cref{tab:ablation}, RBV $20.822$\,dB / LPIPS $0.4881$ / $\Ewarp$ $6.346$; full Pareto curve in Supp.~\cref{fig:supp_pareto}).
+
+\noindent\textbf{Training-Time $U_1$ Weighting (\bTwo{} vs.\ \bOne).}
+Regional decomposition (Supp.~\cref{tab:supp_regions}) shows uniform B1 already improves textured-region PSNR ($+0.049$\,dB) and cuts textured $\Ewarp$ by $-16.0\%$ ($13.056 \to 10.971$), whereas its global PSNR cost stems from elevated flat-region high-frequency energy ($8.86 \to 20.58$).
+Under strict batch-mean alignment ($< 3\times 10^{-8}$), down-weighting flat regions in \bTwo{} pushes textured GAN weights toward $1.0$, worsening textured $\Ewarp$ ($11.428$ vs.\ $10.971$) and trailing uniform B1 on PSNR, LPIPS, and $\Ewarp$.
+
+\noindent\textbf{Inference-Time Spatial Weighting vs.\ Mean-Matched Control.}
+Every uniform scalar $\alpha \in [0.3, 0.7]$ achieves a 4-axis win over RBV.
+Comparing spatial \blendSqrt{} ($W{=}\sqrt{U_1}$, mean $0.5079$) against its per-frame mean-matched control \constSqrt{} isolates spatial structure: \blendSqrt{} wins 27/30 clips on DISTS ($0.1806$ vs.\ $0.1879$), yet wins only 0/30 on PSNR ($20.835$ vs.\ $20.943$\,dB) and 4/30 on LPIPS ($0.4644$ vs.\ $0.4594$).
+Thus, \emph{same-domain interpolation itself---not spatial uncertainty routing---is the primary driver of the Pareto win}.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Controlled ablations on training-time and inference-time uncertainty weighting} (cluster REDS-Real build, 270 frames; RBV baseline $20.822$\,dB / $0.4881$ LPIPS / $6.346$ $\Ewarp$). Mean-matched \constSqrt{} and uniform blends outperform spatial \blendSqrt{} on PSNR and LPIPS.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Group & Variant & PSNR $\uparrow$ & LPIPS $\downarrow$ & DISTS$^*$ $\downarrow$ & $\Ewarp$ $\downarrow$ & 4-Win \\
+\midrule
+\multirow{3}{*}{Train}
+  & Stage-1 B1 (uniform) & 20.583 & 0.4573 & 0.1659 & 6.535 & No \\
+  & \bTwo{} ($U_1$-weighted) & 20.546 & 0.4614 & 0.1661 & 6.596 & No \\
+  & \texttt{B2b\_perc\_boost} & 20.268 & 0.4543 & 0.1609 & 7.800 & No \\
+\midrule
+\multirow{6}{*}{Blend}
+  & \texttt{blend\_raw} ($U_1$) & 20.891 & 0.4780 & 0.1983 & 5.637 & No \\
+  & Spatial \blendSqrt{} ($\sqrt{U_1}$) & 20.835 & 0.4644 & 0.1806 & 5.663 & Yes \\
+  & \constSqrt{} (mean-matched) & 20.943 & 0.4594 & 0.1879 & 5.641 & Yes \\
+  & Uniform ($\alpha{=}0.4$) & \textbf{20.964} & 0.4635 & 0.1995 & 5.625 & Yes \\
+  & \textbf{Uniform ($\alpha{=}0.5$)} & 20.956 & 0.4590 & 0.1893 & \textbf{5.621} & Yes \\
+  & Uniform ($\alpha{=}0.6$) & 20.912 & \textbf{0.4562} & 0.1805 & 5.685 & Yes \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Preliminary Cross-Domain Checks}
+\label{sec:cross_domain}
+Trained solely on 20 REDS clips with synthetic 2nd-order degradation, we tested zero-shot transfer on two unseen real datasets (\cref{tab:cross}).
+On dual-camera \textbf{MVSR4x} (15$\times$5), standalone B1 gains PSNR ($+0.096$\,dB) but oversharpens LPIPS ($+10.7\%$, worse on 12/15 clips) because real optical blur is milder than 2nd-order degradation.
+2-pass \textbf{output blend ($\alpha{=}0.5$)} boosts PSNR on 15/15 clips ($+0.181$\,dB local / $+0.190$\,dB cluster, Wilcoxon $p{=}6.1\times 10^{-5}$) and cuts $\Ewarp$ on 15/15 clips ($-11.5\%$, $p{=}6.1\times 10^{-5}$) while improving DISTS ($p{=}0.015$) and modestly turning LPIPS positive ($10/15$, $p{=}0.17$).
+1-pass decoupled \texttt{WSI(0.4,\,1.0)} peaks MVSR4x PSNR ($22.276$\,dB, $+0.203$\,dB, $13/15$, $p{=}4.3\times 10^{-4}$) and improves DISTS/$\Ewarp$, yet cannot match 2-pass pixel averaging on LPIPS ($0.4185$ vs.\ $0.3929$) under mild optical blur.
+On blind \textbf{VideoLQ} (50 clips, no GT), RBV drops $-11.54$ MUSIQ below raw input ($48.13$ vs.\ $59.67$), whereas B1 recovers $+11.21$ MUSIQ ($50/50$, $p{=}1.8\times 10^{-15}$) while cutting HR $\Ewarp$ ($44/50$, $p{=}3.1\times 10^{-9}$).
+Crucially, on VideoLQ, 1-pass decoupled \texttt{WSI(0.5,\,1.0)} strictly dominates 2-pass output blending on \emph{both} MUSIQ ($+2.05$, $42/50$, $p{=}5.0\times 10^{-8}$) and HR $\Ewarp$ ($36/50$, $p{=}1.2\times 10^{-3}$) at half the latency.
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Zero-shot cross-domain checks on unseen real datasets.} Top: MVSR4x (15$\times$5; Supp.~\cref{tab:supp_regimes} context: Bicubic $23.649$\,dB / $0.4789$ LPIPS, zero-shot 5B DOVE 12/15 $21.758$\,dB / $0.3670$ LPIPS). Bottom: blind VideoLQ (50 clips, HR $\Ewarp$; raw MUSIQ $59.67$). WSI rows use the local B1 checkpoint (RBV within $0.0004$\,dB / $0.005$ MUSIQ); ${}^*$in-loss.}
+\label{tab:cross}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\multicolumn{5}{l}{\textbf{(a) MVSR4x (Unseen Real Dual-Camera $\times 4$, Paired GT)}} \\
+Method & PSNR $\uparrow$ & LPIPS $\downarrow$ & DISTS$^*$ $\downarrow$ & Passes / $\Delta$ vs.\ RBV \\
+\midrule
+RealBasicVSR & 22.074 & 0.3948 & 0.2434 & 1$\times$ / Baseline \\
+Stage-1 B1 (\bOne) & 22.169 & 0.4370 & 0.2471 & 1$\times$ / +0.096 / +10.7\% \\
+Spatial \blendSqrt{} & 22.259 & 0.3961 & 0.2367 & 3$\times$ / +0.185 / +0.33\% \\
+Uniform WSI (0.5) & 22.127 & 0.4204 & 0.2422 & 1$\times$ / +0.054 / +6.4\% \\
+Decoupled WSI (0.4,\,1.0) & \textbf{22.276} & 0.4185 & 0.2394 & 1$\times$ / +0.203 / +5.9\% \\
+\rowcolor{oursrow}
+\textbf{Output blend ($\alpha{=}0.5$)} & 22.263 & \textbf{0.3929} & \textbf{0.2350} & \textbf{2$\times$ / All 3 positive} \\
+\midrule
+\multicolumn{5}{l}{\textbf{(b) VideoLQ (Unseen Blind Internet Videos, No GT)}} \\
+Method & Passes & MUSIQ $\uparrow$ & \multicolumn{2}{c}{HR $\Ewarp$ $\downarrow$} \\
+\midrule
+RealBasicVSR & 1$\times$ & 48.133 & \multicolumn{2}{c}{33.962} \\
+Output blend ($\alpha{=}0.5$) & 2$\times$ & 52.471 & \multicolumn{2}{c}{33.232 ($-$2.16\%)} \\
+Uniform WSI (0.5) & 1$\times$ & 55.134 & \multicolumn{2}{c}{33.353 ($-$1.80\%)} \\
+\rowcolor{oursrow}
+\textbf{Decoupled WSI (0.5,\,1.0)} & \textbf{1$\times$} & \textbf{54.520} (+6.39) & \multicolumn{2}{c}{\textbf{33.114} ($-$2.50\%)} \\
+\rowcolor{oursrow}
+Stage-1 B1 (\bOne) & 1$\times$ & \textbf{59.347} (+11.21) & \multicolumn{2}{c}{\textbf{32.882} ($-$3.18\%)} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\linewidth]{fig_wsi_2d_heatmap.pdf}
+\caption{\textbf{Complete $5\times 5$ functional decoupling grid ($\alpha_{\text{prop}} \times \alpha_{\text{head}}$, 1-pass WSI, 30$\times$9 REDS-Real).} Increasing $\alpha_{\text{head}}$ (0.34M) raises PSNR and cuts $\Ewarp$; increasing $\alpha_{\text{prop}}$ (3.04M) cuts LPIPS. Zero uniform-diagonal points win all 4 axes, whereas all five green-boxed 1-pass 4-axis wins lie strictly in the decoupled $\alpha_{\text{head}} > \alpha_{\text{prop}}$ triangle.}
+\label{fig:wsi_heatmap}
+\end{figure*}
+
+\subsection{Decoupled WSI, Training Horizon, and 100-Frame Stability}
+\label{sec:wsi}
+\noindent\textbf{Uniform vs.\ Decoupled WSI (\cref{tab:reds_real,fig:wsi_heatmap,fig:wsi_study}).}
+Across $\alpha \in [0.2, 0.8]$, 1-pass uniform WSI retains phase-coherent sharpness (textured Laplacian energy $86.2$ vs.\ $68.2$ for 2-pass averaging and $99.0$ for GT), winning 24/30 clips on LPIPS ($p{=}3.9\times 10^{-5}$) and 26/30 on \tlp{} ($p{=}2.4\times 10^{-6}$), whereas 2-pass output blending wins 30/30 on PSNR and $\Ewarp$ via ensemble variance reduction.
+Auditing $\Delta\theta$ ($\max|\Delta\theta|{=}0$ on frozen cleaning/SpyNet; $2.33\%$ rel.\ $\ell_2$ overall) and sweeping the full $5\times 5$ $(\alpha_{\text{prop}}, \alpha_{\text{head}})$ grid (\cref{fig:wsi_heatmap}) reveals orthogonal sub-network specialization: the upsampling head ($0.34\text{M}$, up to $5.96\%$ shift) drives fidelity and warp stability (\texttt{0,\,1}: PSNR $+0.201$\,dB, $\Ewarp{=}5.612$), whereas propagation ($3.04\text{M}$, $2.19\%$--$2.45\%$) drives perceptual synthesis (\texttt{1,\,0}: LPIPS $-9.9\%$, PSNR $-0.508$\,dB).
+Zero diagonal uniform-WSI points achieve a 4-axis win, whereas five off-diagonal decoupled points ($\alpha_{\text{head}} > \alpha_{\text{prop}}$) enter the 4-axis win zone in a \textbf{single pass} ($52.5$\,ms/f, $19.1$\,FPS, $1.29$\,GB VRAM on RTX~5070---\textbf{$2.00\times$ faster} than 2-pass blending and \textbf{$18.7\times$ faster} than 5B DOVE on RTX~4090):
+\texttt{(0.5,\,1.0)} beats RBV on PSNR ($p{=}0.035$), LPIPS ($-6.8\%$, 28/30, $p{=}9.3\times 10^{-9}$), DISTS (30/30), and $\Ewarp$ (24/30, $p{=}4.6\times 10^{-4}$), and beats both 5B DOVE ($-12.5\%$ LPIPS, 29/30, $p{=}3.7\times 10^{-9}$) and 1.3B OSEDiff ($+1.324$\,dB PSNR, $-5.1\%$ LPIPS, $-46.1\%$ $\Ewarp$, all $p{<}0.003$); \texttt{(0.3,\,1.0)} yields $+0.126$\,dB PSNR ($p{=}4.7\times 10^{-8}$) and $\Ewarp{=}5.723 < \text{GT}$ with no significant \tlp{} penalty ($p{=}0.064$).
+
+\noindent\textbf{Why Short-Horizon Adaptation Is Optimal (5,000-Step Ablation).}
+Extending fine-tuning from 500 to 5,000 steps (Supp.~\cref{tab:supp_horizon,fig:supp_horizon}) shows longer synthetic GAN training hurts both WSI and transfer: drift grows $1.72\% \to 3.11\% \to 4.05\% \to 4.45\%$, eroding 1-pass WSI PSNR ($21.418 \to 21.305$\,dB), rebounding REDS LPIPS after 1,500 steps ($0.4324 \to 0.4504$), and flipping unseen MVSR4x \texttt{Out(0.5)} LPIPS negative ($0.3828 \to 0.4026 > \text{RBV } 0.3952$).
+Thus, $500$--$1,500$ steps ($\|\Delta\theta\|/\|\theta_0\| \lesssim 3\%$) is a structural optimum preserving mode connectivity and transfer.
+
+\noindent\textbf{100-Frame Long-Horizon Handheld Stability.}
+On 5 unseen handheld recordings over 100 contiguous frames each (500 frames; Supp.~\cref{tab:supp_long100,fig:supp_long100}), decoupled WSI shows zero cumulative drift (late-vs-early LPIPS delta matches RBV within $0.0005$): 1-pass \texttt{WSI(0.3,\,1.0)} beats 2-pass \texttt{Out(0.5)} on PSNR ($21.470$ vs.\ $21.461$), LPIPS ($0.4184$ vs.\ $0.4237$), and DISTS ($0.2102$ vs.\ $0.2176$), cutting $\Ewarp$ by $-6.4\%$ vs.\ RBV and chunk-boundary spikes by $-35\%$ vs.\ B1.
+
+\subsection{Limitations and Scope Boundaries}
+\label{sec:limitations}
+Four boundaries warrant note:
+(1)~\emph{Subset scale:} Real-world subsets remain modest ($30{\times}9$ REDS-Real, $15{\times}5$ MVSR4x, $50{\times}5$ RealVSR/VideoLQ, $5{\times}100$ Wild) over three diffusion priors.
+(2)~\emph{Fairness:} REDS-Real shares its 2nd-order degradation family with Stage-1 training while external priors are zero-shot.
+(3)~\emph{Training scope:} While our 5,000-step ablation rules out longer synthetic GAN schedules, multi-degradation training corpora (mixing mild optical blur for MVSR4x) and full-backbone unfreezing remain future work.
+(4)~\emph{1-pass vs.\ 2-pass:} Decoupled WSI removes $2\times$ cost on REDS-Real and dominates VideoLQ, whereas 2-pass averaging remains preferable for mild-blur LPIPS damping (MVSR4x) or maximum $\Ewarp$ suppression.
