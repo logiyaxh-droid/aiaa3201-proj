@@ -44,6 +44,36 @@ with uniform mixing $W \equiv \alpha{=}0.5$ vs.\ spatial uncertainty $W{=}\sqrt{
 \end{equation}
 Crucially, \cref{eq:wsi} folds Stage~2 into a single checkpoint with \textbf{zero inference overhead} ($1\times$ latency, identical VRAM), allowing us to keep full fidelity-and-stability gains from the upsampling head ($\alpha_{\text{head}}{=}1.0$) while moderating the sharpness-vs-jitter drift of temporal propagation ($\alpha_{\text{prop}}{\in}[0.3, 0.5]$).
 
+\subsection{Physics-Guided Input-Adaptive WSI (\texttt{AdaWSI-Phys})}
+\label{sec:adawsi_method}
+A single fixed $\alpha_{\text{prop}}$ cannot be simultaneously optimal across clean/mild footage, uncompressed optical blur (MVSR4x, where base backbones already overshoot GT high frequencies), and heavily compressed videos (REDS-Real, VideoLQ).
+To adapt $\alpha_{\text{prop}}(X)$ per clip or streaming chunk in a single forward pass without adding any neural router, we extract two \emph{dimensionless, resolution-invariant} physical probes from the luminance channel $Y$ of the LR input $X$ ($<2$\,ms per clip on GPU):
+(i)~\textbf{$8\times 8$ compression blockiness} $b_8(X)$, the ratio of mean absolute gradients across $8\times 8$ block boundaries to interior gradients (separating H.264/JPEG blocking from uncompressed optical capture); and
+(ii)~\textbf{optical sharpness support} $q(X) = \mathbb{E}[|\nabla^2 Y|] / \mathbb{E}[\|\nabla Y\|_2]$ (isolating severe uncompressed optical PSF blur from healthy edge bandwidth).
+Holding $\alpha_{\text{head}} \equiv 1.0$, \textbf{\texttt{AdaWSI-Phys}} maps $(q, b_8)$ via a two-term monotonic physical law:
+\begin{equation}
+\label{eq:adawsi}
+\alpha_{\text{prop}}(q, b_8) = \operatorname{clip}\!\left(\frac{a_{\text{opt}}}{1 + e^{-(q - q_0)/\tau_q}} + a_{\text{comp}}\!\left(1 - e^{-\frac{(b_8 - b_0)_+}{\tau_c}}\right),\, 0,\, \alpha_{\max}\right),
+\end{equation}
+where $(z)_+ {=} \max(0, z)$.
+The first term smoothly throttles $\alpha_{\text{prop}} \to 0$ under severe uncompressed optical blur ($q \lesssim q_0$) to prevent double over-sharpening, while the second boosts $\alpha_{\text{prop}}$ whenever compression blocking ($b_8 > b_0$) is detected.
+At deployment, an in-place GPU \texttt{DecoupledWeightSlider} keeps $\theta_0$ and $\Delta\theta_{\text{prop}}$ resident in GPU memory ($25.7$--$33.4$\,MB) and updates parameters in-place ($\theta \leftarrow \theta_0 + \alpha_{\text{prop}}\Delta\theta_{\text{prop}} + \Delta\theta_{\text{head}}$) in \textbf{$0.72$--$0.95$\,ms} (total probe+switch overhead only $1.14\%$--$1.28\%$ at 720p, sustaining $36.4$\,FPS on RTX~4090).
+
+\subsection{Head Re-Calibration and 3-Endpoint \texttt{AdaSoup-Phys}}
+\label{sec:recal_soup_method}
+Linear WSI (\cref{eq:wsi}) assumes zero feature-distribution mismatch between the interpolated propagation body $\theta_{\text{prop}}(\alpha_{\text{prop}})$ and the full Stage-1 head $\theta_{\text{head}}(1.0)$, and is still bounded by a single 2nd-order compression-trained task vector $\Delta\theta$. We break both limits at $1\times$ inference cost:
+
+\noindent\textbf{Post-WSI Lightweight Head Re-Calibration.}
+Fixing $\theta_{\text{prop}}$ at $\alpha_{\text{prop}}{=}0.4$, we freeze the entire backbone and fine-tune \emph{only} the $0.32$--$0.34\text{M}$ pixel-shuffle head for $200$ steps ($\approx 2$\,min on one GPU, $\text{lr}{=}2.5{\times}10^{-5}$) under $\lambda_{\text{pix}}\mathcal{L}_{\text{Charb}} + \lambda_{\text{dists}}\mathcal{L}_{\text{DISTS}} + \lambda_{\text{temp}}\mathcal{L}_{\text{temp}}^{\text{occ}}$ (omitting GAN noise). Replacing $\theta_{\text{head}}$ with $\theta_{\text{head}}^{\text{recal}}$ re-aligns interpolated features while keeping full compatibility with \texttt{AdaWSI-Phys} at zero extra latency.
+
+\noindent\textbf{3-Endpoint Adaptive Decoupled Weight Soup (\texttt{AdaSoup-Phys}).}
+To avoid multi-domain gradient interference when mixing clean optical blur and heavy compression inside one checkpoint, we train a short-horizon optical-deconvolution specialist $\theta_{\text{opt}}$ ($500$ steps on uncompressed 1st-order PSF blur, $\lambda_{\text{adv}}{=}0.001$) alongside the existing compression specialist $\theta_{\text{heavy}}$ (\bOne), and combine both task vectors dynamically in weight space from $(q, b_8)$:
+\begin{equation}
+\label{eq:adasoup}
+\theta(q, b_8) = \theta_0 + w_{\text{opt}}^{\text{p}}\Delta\theta_{\text{prop}}^{\text{opt}} + w_{\text{heavy}}^{\text{p}}\Delta\theta_{\text{prop}}^{\text{heavy}} + (1{-}\gamma)\Delta\theta_{\text{head}}^{\text{opt}} + \gamma\Delta\theta_{\text{head}}^{\text{heavy}},
+\end{equation}
+where $\gamma(b_8) = 1 - e^{-(b_8 - b_0)_+/\tau_c} \in [0, 1]$ smoothly routes uncompressed optical footage to the optical specialist and compressed footage to the compression specialist in a single forward pass.
+
 \begin{table*}[t]
 \centering
 \caption{\textbf{Unified single-build real-world $\times 4$ VSR benchmark on REDS-Real} (identical 30$\times$9 = 270 frames; GT $\Ewarp{=}5.757$). Analytic Bicubic is italicized; bold marks the best learned score per column. ${}^*$In-loss DISTS (AlexNet LPIPS is independent). 720p latency on RTX~5070 (RBV) and ${}^\dagger$RTX~4090 (DOVE, OSEDiff, RealViformer). ``4-Win'' marks beating each backbone's zero-shot base on PSNR, LPIPS, DISTS, and temporal stability ($\Ewarp$ for RBV; \tlp{} or $\Ewarp$ for RVF, whose base $\Ewarp{=}5.28 < \text{GT}$).}
