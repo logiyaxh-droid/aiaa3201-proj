@@ -1,42 +1,37 @@
-\section{Measurement Audit on Clean Benchmarks}
+\section{Motivation: Benchmark Audit \& Negative Pilots}
 \label{sec:benchmark}
-
-Before motivating real-world adaptation, we audit 12 classical and deep $\times 4$ VSR baselines under identical clean-domain conventions (\cref{tab:reds_main}) to establish reliable multi-axis measurement and rule out implementation confounds.
-
-\noindent\textbf{Multi-Axis Trade-Offs and Temporal Metric Inversion.}
-Across 30 REDS-val clips (3,000 frames), \emph{no single baseline wins every axis}: EDVR-L~\cite{wang2019edvr} leads PSNR ($30.904$\,dB), SSIM ($0.8789$), LPIPS ($0.2039$), and FID ($6.31$), beating single-frame EDSR~\cite{lim2017edsr} by $+2.620$\,dB on 30/30 clips, yet trails EDSR ($0.0072$) and TecoGAN ($0.0106$) on formal \tlp{} ($0.0123$).
-Naive unaligned averaging collapses with window size ($-4.55$\,dB for 5 frames), whereas optical-flow alignment with forward-backward occlusion masking recovers $+3.983$\,dB across all metrics.
-Crucially, \emph{formal \tlp{} and Flow-warp LPIPS invert rankings}: 5-frame flow averaging achieves the lowest Flow-warp LPIPS ($0.0236$) by temporal low-pass smoothing ($\dsr{=}0.1867 \ll \dgt{=}0.2304$), incurring a steep formal \tlp{} penalty ($0.0437$).
-Evaluating smoothness without reference dynamics thus risks mistaking temporal blurring for faithful coherence---directly informing our interpretation of $\Ewarp$ vs.\ \tlp{} in \cref{sec:wsi}.
-
-\noindent\textbf{Controlled Diagnostic Audits.}
-Three targeted checks rule out common confounds:
-(1)~After fixing TecoGAN's TF1 grid shift (\texttt{--shift 0.375}, $+2.664$\,dB), Gaussian kernel matching shifts it by only $-0.260$\,dB and domain accounts for $0.554$\,dB, leaving capacity/GAN training as the main $4.5$\,dB gap to EDVR.
-(2)~Classical flow gain scales with motion ($\rho{=}+0.738, p{<}0.001$), whereas \texttt{EDVR$-$EDSR} is motion-invariant ($\rho{=}-0.012, p{=}0.951$) yet drops $-2.762$\,dB when neighboring frames are copied from the center.
-(3)~Matching EDVR weights on Vimeo-90K (7,824 septuplets) creates an $11.71$\,dB swing ($36.201$ vs.\ $24.494$\,dB); on 20 handheld smartphone clips, \texttt{EDVR$-$EDSR} peaks at $+2.67$\,dB on textured low-light motion while TecoGAN trails EDVR on LPIPS across 20/20 clips.
+\label{sec:exploration}
+\label{sec:spectrum}
+\label{sec:clean_ft}
+\label{sec:vae_pilot}
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Empirical comparison across five degradation regimes}, separating paired-GT benchmarks (PSNR / LPIPS) from blind no-GT VideoLQ (MUSIQ). Across tested models, zero-shot diffusion priors hurt under clean or mild degradation and gain traction only under severe $\times 4$ or 2nd-order degradation.}
+\caption{\textbf{Empirical degradation-spectrum audit across five regimes} (full 12-baseline clean REDS-val table in Supplement). Zero-shot diffusion priors hurt under clean/mild inputs and gain traction only under severe $\times 4$ or 2nd-order degradation, where clean EDVR-L falls below Bicubic.}
 \label{tab:spectrum}
-\small
+\scriptsize
 \setlength{\tabcolsep}{4.5pt}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{llccc}
 \toprule
-Dataset (Subset) & Effective Degradation & Best Fidelity (PSNR $\uparrow$) & Best Perceptual (Paired LPIPS $\downarrow$) & Empirical Takeaway \\
+Dataset (Subset) & Degradation Regime & Best Fidelity (PSNR $\uparrow$) & Best Perceptual (LPIPS $\downarrow$ / MUSIQ $\uparrow$) & Key Empirical Finding \\
 \midrule
-\multicolumn{5}{l}{\textbf{(a) Paired-GT Regimes (Full-Reference Evaluation)}} \\
-REDS-val (30$\times$100)~\cite{nah2019reds} & Clean $\times 4$ bicubic & EDVR (30.904) & \ftEdvr{} (0.1402) & Diffusion priors hurt (+152--197\% patch LPIPS) \\
-RealVSR (50$\times$5)~\cite{yang2021realvsr} & Real $\sim 2\times$ (adapted $\times 4$) & EDVR (23.036) & \ftEdvr{} (0.1979) & Regression leads; DOVE (0.2215) narrows gap \\
-MVSR4x (15$\times$5)~\cite{wang2023mvsr4x} & True $\times 4$ dual-camera & Bicubic (23.649) & DOVE (12/15): 0.3670 & Clean EDVR $<$ Bicubic; priors lead LPIPS \\
-REDS-Real (30$\times$9)~\cite{chan2022realbasicvsr} & 2nd-order real degradation & Bicubic (21.004) & OSEDiff (0.4771) / RBV (0.4881) & Clean EDVR $<$ Bicubic; real-world VSR needed \\
-\midrule
-\multicolumn{5}{l}{\textbf{(b) Blind No-GT Regime (No-Reference Quality Only)}} \\
-Dataset (Subset) & Effective Degradation & Best Fidelity (PSNR) & Best No-Ref (MUSIQ $\uparrow$) & Empirical Takeaway \\
-\midrule
-VideoLQ (50$\times$5)~\cite{chan2022realbasicvsr} & Wild internet videos & N/A (no GT) & OSEDiff (66.85) & Generative priors yield high NR sharpness/DOVER \\
+REDS-val (30$\times$100)~\cite{nah2019reds} & Clean $\times 4$ bicubic & EDVR-L (30.904) & \ftEdvr{} (0.1402 LPIPS) & Diffusion hurts (+152--197\% patch LPIPS); \tlp{} inverts Flow-warp \\
+RealVSR (50$\times$5)~\cite{yang2021realvsr} & Real $\sim 2\times$ (adapted $\times 4$) & EDVR-L (23.036) & \ftEdvr{} (0.1979 LPIPS) & Regression leads; DOVE (0.2215) loses 1.3--2.8\,dB PSNR \\
+MVSR4x (15$\times$5)~\cite{wang2023mvsr4x} & Unseen $\times 4$ dual-camera & Bicubic (23.649) & DOVE (12/15): 0.3670 LPIPS & Clean EDVR (23.282) $<$ Bicubic; real-world priors needed \\
+REDS-Real (30$\times$9)~\cite{chan2022realbasicvsr} & 2nd-order real (H.264) & Bicubic (21.461) & OSEDiff (0.4587) / RVF (0.4365) & Clean EDVR (20.916) $<$ Bicubic; 5B/1.3B diff. slow/jittery \\
+VideoLQ (50$\times$5)~\cite{chan2022realbasicvsr} & Wild internet (no GT) & N/A (blind) & OSEDiff (66.85 MUSIQ) & Generative priors score highest NR sharpness at $20$--$44\times$ cost \\
 \bottomrule
 \end{tabular}%
 }
 \end{table*}
+
+\noindent\textbf{Clean-Domain Audit \& Five-Regime Diffusion Split (\cref{tab:spectrum}).}
+Auditing 12 classical and deep baselines on clean REDS-val (30$\times$100 frames; full table in Supplement) confirms no single model wins every axis: EDVR-L~\cite{wang2019edvr} leads PSNR ($30.904$\,dB, $+2.620$\,dB over EDSR on 30/30 clips, FID $6.31$) yet trails EDSR ($0.0072$) and TecoGAN ($0.0106$) on formal \tlp{} ($0.0123$).
+Crucially, \emph{formal \tlp{} and Flow-warp LPIPS invert rankings}: 5-frame flow averaging scores the lowest Flow-warp LPIPS ($0.0236$) by temporal low-pass blurring ($\dsr{=}0.1867 \ll \dgt{=}0.2304$), incurring a steep formal \tlp{} penalty ($0.0437$)---explaining why smoothness must be judged alongside reference dynamics.
+Across five degradation regimes (\cref{tab:spectrum}), zero-shot diffusion priors (OSEDiff~\cite{wu2024osediff}, SUPIR~\cite{yu2024supir}, DOVE~\cite{chen2025dove}) worsen clean/mild LPIPS by $+152\%$--$197\%$ and lose $1.3$--$2.8$\,dB PSNR, gaining traction only under severe $\times 4$ optical (MVSR4x) or 2nd-order compression (REDS-Real, VideoLQ), where clean EDVR-L falls below Bicubic.
+
+\noindent\textbf{Two Instructive Negative Pilots.}
+(1)~\emph{Clean-domain uncertainty routing:} Flip-TTA spread $U_1$ ($\rho{=}0.36$--$0.46$) and blind Laplacian $U_4$ ($\rho{=}+0.399$) calibrate pixel error well (unlike EDVR attention $U_3$, $\rho{=}-0.038$), yet routing high-$U_1$ pixels from BasicVSR++ to Real-ESRGAN degrades every metric ($24.575$ vs.\ $31.418$\,dB), whereas direct 900-step pixel FT (\ftEdvr) cuts LPIPS $-31.2\%$ (30/30) and \tlp{} $-36.6\%$ (29/30) for $-0.381$\,dB PSNR.
+(2)~\emph{Latent LoRA grafting ($8\times$ VAE floor):} On REDS-Real, chaining \rbv{}$\to$OSEDiff drops $-1.24$\,dB PSNR and inflates $\Ewarp$ gap $4.4\times$. Training a zero-initialized SD~2.1 latent LoRA~\cite{hu2022lora} with an uncertainty gate (5 arms) also remained No-Go (best arm \texttt{P4}: $-0.951$\,dB, $+7.3\%$ LPIPS, $\Ewarp$ $6.852$ vs.\ $5.154$): forensics traced this to SD~2.1's $8\times$ VAE round-trip floor ($\approx 11.5/255$, mean $0.045$, max $0.81$) matching RealBasicVSR's entire residual error ($10$--$24/255$).
+Both pilots directly motivate compact pixel-space adaptation without adding inference passes.

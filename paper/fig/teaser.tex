@@ -1,8 +1,8 @@
 \begin{strip}
 \centering
-\includegraphics[width=0.98\linewidth]{fig_teaser_2row.pdf}
+\includegraphics[width=0.95\linewidth]{fig_teaser_2row.pdf}
 \captionsetup{hypcap=false}
-\captionof{figure}{\textbf{Unified single-build visual comparison on REDS-Real (2nd-order real-world $\times 4$ degradation).} On foliage (\texttt{clip 016}, top) and brick/pipes (\texttt{clip 000}, bottom), zero-shot 5B DOVE oversmooths brick mortar into flat plaster ($1.02$\,FPS) and 1.3B OSEDiff injects noisy hallucinations ($E_{\text{warp}}{=}10.78$). Bypassing $8\times$ VAEs, our single-pass \textbf{decoupled WSI} $(0.5, 1.0)$ recovers crisp foliage and brick lattice structure across both bidirectional CNN RealBasicVSR (\textbf{RBV WSI}, 6.29M, $19.1$\,FPS) and unidirectional Transformer RealViformer (\textbf{RVF WSI}, 5.82M, $44.6$\,FPS) with zero extra inference passes (\cref{tab:reds_real,fig:wsi_heatmap}).}
+\captionof{figure}{\textbf{Unified REDS-Real comparison (2nd-order $\times 4$).} Zero-shot 5B DOVE oversmooths brick mortar ($1.02$\,FPS) and 1.3B OSEDiff injects jitter ($\Ewarp{=}10.78$). Bypassing $8\times$ VAEs, single-pass \textbf{decoupled WSI} $(0.5, 1.0)$ recovers crisp foliage and brick lattice across both CNN RealBasicVSR ($6.29\text{M}$, $36.4$\,FPS @ 4090) and Transformer RealViformer ($5.82\text{M}$, $44.6$\,FPS) with zero extra passes (\cref{tab:reds_real,fig:wsi_heatmap}).}
 \captionsetup{hypcap=true}
 \label{fig:teaser}
 \end{strip}

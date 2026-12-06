@@ -1,59 +1,16 @@
-\section{Related Work and Evaluation Setup}
+\section{Related Work and Evaluation Protocol}
 \label{sec:related}
 
-\subsection{Video Super-Resolution Paradigms}
-\noindent\textbf{Classical and Clean-Domain Deep VSR.}
-Early multi-frame restoration combines optical-flow registration~\cite{farneback2003} with temporal averaging, whereas single-image deep baselines such as EDSR~\cite{lim2017edsr} achieve strong spatial reconstruction without inter-frame cues.
-Modern clean-domain VSR architectures leverage learned alignment and temporal aggregation: EDVR~\cite{wang2019edvr} introduces pyramid cascading deformable convolutions (PCD) and temporal-spatial attention (TSA), TecoGAN~\cite{chu2020tecogan} trains a recurrent generator with spatio-temporal adversarial supervision to improve perceptual realism, and BasicVSR++~\cite{chan2022basicvsrpp} combines second-order grid propagation with flow-guided deformable alignment.
+\noindent\textbf{VSR, Generative Priors, and Weight Interpolation.}
+Clean-domain VSR evolved from flow-aligned averaging~\cite{farneback2003} and single-image CNNs (EDSR~\cite{lim2017edsr}) to deformable/recurrent aggregation (EDVR~\cite{wang2019edvr}, TecoGAN~\cite{chu2020tecogan}, BasicVSR++~\cite{chan2022basicvsrpp}).
+Real-world VSR models handle unknown blur, noise, and compression via high-order synthetic pipelines in pixel space---notably bidirectional CNN RealBasicVSR~\cite{chan2022realbasicvsr} and unidirectional Channel-Attention Transformer RealViformer~\cite{zhang2024realviformer}---or via billion-parameter latent diffusion priors~\cite{rombach2022ldm} such as StableSR~\cite{wang2024stablesr}, one-step OSEDiff~\cite{wu2024osediff}, SUPIR~\cite{yu2024supir}, and CogVideoX-based DOVE~\cite{chen2025dove}.
+To navigate perception--distortion trade-offs~\cite{blau2018perception} without retraining, weight/output interpolation (DNI~\cite{wang2019dni}, WiSE-FT~\cite{wortsman2022wiseft}, Model Soups~\cite{wortsman2022soups}) offers a zero-overhead lever. Unlike uniform whole-network interpolation, we exploit \emph{architectural functional decoupling} between recurrent propagation and \texttt{PixelShuffle} upsampling, plus physics-guided input-adaptive routing and multi-endpoint weight soups.
 
-\noindent\textbf{Real-World VSR and Generative Priors.}
-Models trained solely on bicubic downsampling degrade sharply when facing unknown blur, sensor noise, and video compression.
-Real-ESRGAN~\cite{wang2021realesrgan}, RealBasicVSR~\cite{chan2022realbasicvsr} (bidirectional CNN with pre-cleaning), and RealViformer~\cite{zhang2024realviformer} (unidirectional Channel-Attention Transformer U-Net) address this via multi-pass high-order synthetic degradations in pixel space.
-More recently, latent diffusion models~\cite{rombach2022ldm} have been adapted for blind image and video restoration, including StableSR~\cite{wang2024stablesr}, one-step OSEDiff~\cite{wu2024osediff}, large-scale SUPIR~\cite{yu2024supir}, and one-step video diffusion DOVE~\cite{chen2025dove} built on CogVideoX.
-While effective under severe degradations, latent diffusion models incur high parameter counts and pass inputs through lossy $8\times$ VAEs.
-To navigate the perception--distortion trade-off~\cite{blau2018perception} without retraining, weight- and output-space interpolation~\cite{wang2019dni,wortsman2022wiseft,wortsman2022soups} offers a lightweight alternative; we show that \emph{module-decoupled} weight interpolation between temporal propagation and spatial upsampling unlocks single-pass gains unattainable by uniform interpolation across both CNN and Transformer VSR backbones.
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Unified 12-method $\times 4$ clean bicubic benchmark on REDS-val} (30 clips $\times$ 100 frames, audited \texttt{evalkit} protocol), together with our clean-domain perceptually fine-tuned \ftEdvr{} (\cref{sec:clean_ft}, evaluated under the perceptual FT suite tracking PSNR, independent LPIPS, in-loss DISTS $0.0433$ vs.\ EDVR $0.0870$, and formal \tlp{}; ``---'' marks metrics outside that suite). Formal \tlp{} and no-reference Flow-warp LPIPS rank methods in opposite directions because temporal smoothing lowers warp error while diverging from GT dynamics.}
-\label{tab:reds_main}
-\small
-\setlength{\tabcolsep}{5pt}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{llcccccc}
-\toprule
-Method & Category & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & Flow-warp LPIPS $\downarrow$ & Formal \tlp{} $\downarrow$ & FID $\downarrow$ \\
-\midrule
-Bicubic & Interpolation & 26.403 & 0.7384 & 0.4835 & 0.0519 & 0.0270 & 41.41 \\
-Lanczos & Interpolation & 26.546 & 0.7441 & 0.4861 & 0.0507 & 0.0281 & 36.33 \\
-Bicubic + USM & Sharpening & 26.642 & 0.7517 & 0.4398 & 0.0642 & 0.0159 & 35.62 \\
-EDSR $\times 4$ (DIV2K)~\cite{lim2017edsr} & Single-frame CNN & 28.284 & 0.8067 & 0.3087 & 0.0811 & \textbf{0.0072} & 16.56 \\
-\midrule
-3-Frame Avg (unaligned) & Naive multi-frame & 23.203 & 0.6374 & 0.5595 & 0.1017 & 0.0895 & 65.26 \\
-5-Frame Avg (unaligned) & Naive multi-frame & 21.852 & 0.5903 & 0.6052 & 0.0893 & 0.1351 & 97.15 \\
-5-Frame Avg + USM & Naive + sharpen & 21.960 & 0.5983 & 0.5590 & 0.1006 & 0.1274 & 92.15 \\
-3-Frame Flow-Aligned & Optical-flow fusion & 26.132 & 0.7286 & 0.4993 & 0.0281 & 0.0387 & 46.12 \\
-5-Frame Flow-Aligned & Optical-flow fusion & 25.834 & 0.7195 & 0.5096 & \textbf{0.0236} & 0.0437 & 48.67 \\
-5-Frame Flow-Aligned + USM & Flow + sharpen & 26.164 & 0.7364 & 0.4692 & 0.0276 & 0.0349 & 43.62 \\
-\midrule
-EDVR-L $\times 4$ (REDS)~\cite{wang2019edvr} & Deformable VSR & \textbf{30.904} & \textbf{0.8789} & 0.2039 & 0.0647 & 0.0123 & \textbf{6.31} \\
-TecoGAN $\times 4$~\cite{chu2020tecogan} & Recurrent GAN VSR & 25.843 & 0.7187 & 0.3337 & 0.0800 & 0.0106 & 40.65 \\
-\rowcolor{oursrow}
-\ftEdvr{} (DISTS + RaGAN) & Clean-domain FT (\cref{sec:clean_ft}) & 30.523 & --- & \textbf{0.1402} & --- & 0.0077 & --- \\
-\bottomrule
-\end{tabular}%
-}
-\end{table*}
-
-\subsection{Unified Evaluation Protocol and Temporal Metrics}
+\noindent\textbf{Unified Protocol and Three Temporal Metrics.}
 \label{sec:protocol}
-To avoid cross-paper implementation discrepancies, all evaluations use a unified toolkit (\texttt{evalkit}) with strict `(clip, frame)` pairing.
-Clean benchmarks report RGB PSNR and $7\times 7$ Gaussian SSIM (\texttt{float64}), whereas real-world tables consistently report luminance PSNR across every compared method.
-For perceptual and distribution quality, we report AlexNet LPIPS~\cite{zhang2018lpips}, DISTS~\cite{ding2020dists} (never cited as sole independent evidence when optimized during training), and 3,000-frame FID~\cite{heusel2017fid} on REDS-val; for blind VideoLQ without ground truth, we report NIQE~\cite{mittal2013niqe}, MUSIQ~\cite{ke2021musiq}, and DOVER~\cite{wu2023dover}.
-Several subtle engineering pitfalls were audited before freezing results, including MATLAB-style anti-aliased bicubic matching ($89.2\%$ bit-exact vs.\ $11.2\%$ for OpenCV), TecoGAN's \texttt{--shift 0.375} TensorFlow grid compensation, forward-backward occlusion vector-sum checks, and REDS split SHA256 verification.
-
-\noindent\textbf{Three Distinct Temporal Metrics.}
-Because temporal metrics measure fundamentally different properties, we report three definitions explicitly:
-(1)~\emph{Formal reference-based \tlp}~\cite{chu2020tecogan} ($\downarrow$): $\tlp = \frac{1}{T-1}\sum_{t=1}^{T-1}\big|\text{LPIPS}(Y_{t-1},Y_t) - \text{LPIPS}(G_{t-1},G_t)\big|$, testing whether SR frame-to-frame perceptual dynamics ($\dsr$) match GT ($\dgt$);
-(2)~\emph{Flow-warp LPIPS} ($\downarrow$): no-reference $\text{LPIPS}(\mathcal{W}(Y_{t-2},\mathbf{f}_{t\to t-2}), Y_t)$ via $1/4$-scale Farneback flow~\cite{farneback2003}, rewarding smooth output trajectories regardless of GT detail; and
-(3)~\emph{Occlusion-aware warping error} ($\Ewarp \downarrow$): luminance $L_1$ warp residual masked by forward-backward consistency $\|\mathbf{f}_{\text{fwd}}(p)+\mathbf{f}_{\text{bwd}}(p+\mathbf{f}_{\text{fwd}}(p))\|_1 \le 3.0$\,px (8\,px border), interpreted relative to GT self-warping ($\Ewarp(\text{GT}) = 5.757$ on REDS-Real).
+All methods are scored under one audited toolkit (\texttt{evalkit}) with strict \texttt{(clip, frame)} pairing, MATLAB anti-aliased bicubic parity ($89.2\%$ bit-exact), TecoGAN's \texttt{--shift 0.375} TF1 grid fix, and REDS split SHA256 checks.
+Real-world tables report luminance PSNR, SSIM (\texttt{float64}), independent AlexNet LPIPS~\cite{zhang2018lpips}, DISTS~\cite{ding2020dists} (flagged when in-loss), and blind MUSIQ~\cite{ke2021musiq}/NIQE~\cite{mittal2013niqe}/DOVER~\cite{wu2023dover} on VideoLQ.
+Because temporal metrics measure distinct properties, we separate:
+(1)~\emph{Formal \tlp}~\cite{chu2020tecogan} ($\downarrow$): $\frac{1}{T-1}\sum_t |\text{LPIPS}(Y_{t-1},Y_t) - \text{LPIPS}(G_{t-1},G_t)|$ (dynamics match to GT);
+(2)~\emph{Flow-warp LPIPS} ($\downarrow$): no-reference $\text{LPIPS}(\mathcal{W}(Y_{t-2},\mathbf{f}), Y_t)$ (rewards smoothness even when over-blurred); and
+(3)~\emph{Occlusion-aware $\Ewarp$} ($\downarrow$): luminance $L_1$ warp residual under forward-backward consistency $\le 3.0$\,px (interpreted vs.\ GT self-warp $\Ewarp(\text{GT}){=}5.757$ on REDS-Real).
