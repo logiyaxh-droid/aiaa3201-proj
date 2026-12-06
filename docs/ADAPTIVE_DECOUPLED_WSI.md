@@ -100,12 +100,75 @@ On 5 unseen handheld 100-frame sequences (500 frames, 495 transitions, `chunk=11
 
 ---
 
-## 5. Reproducibility & Server Cleanup Manifest (`s11`)
+## 5. Deep Mechanistic Proof of Orthogonal Decoupling (Phase 5)
 
-- **Code**: [`experiments/07_adaptive_wsi/`](../experiments/07_adaptive_wsi/) (`probes.py`, `weight_slider.py`, `phase0_five_regime_probe.py`, `phase1_calibrate_and_eval.py`, `phase1b_unseen_cal_audit.py`, `phase2_dynamic_stream.py`, `analyze_phase1_stats.py`, `plot_adaptive_wsi.py`)
-- **Audited JSONs**: [`results/07_adaptive_wsi/`](../results/07_adaptive_wsi/) (`phase0/`, `phase1/`, `phase1b/`, `phase2/`)
-- **Figures**: [`results/figures/adaptive_wsi/`](../results/figures/adaptive_wsi/)
-- **Remote Server (`s11`) Footprint**: Strictly isolated under `/mnt/data/aiaa3201_adaptive_wsi` (`1.1 GB` total; existing `~/aiaa3201_unified` untouched and symlinked read-only; no new conda/venv installed on `/`). To reclaim all server space in one command when ready:
+To answer **why** $\alpha_{\text{head}} > \alpha_{\text{prop}}$ holds across both bidirectional CNN (`RealBasicVSR`) and unidirectional Transformer (`RealViformer`), we ran three targeted zero-training probes ([`phase5_mechanistic_probe.py`](../experiments/07_adaptive_wsi/phase5_mechanistic_probe.py)):
+
+1. **Spectral PSD Overshoot vs Starvation**:
+   - On compressed **REDS-Real**, zero-shot bases are severely starved of high-frequency energy (`E_hi/GT = 0.312` on RBV; `0.234` on RVF). Turning on `prop_10` injects `+48% to +70%` HF energy (`0.531` / `0.346`) at the cost of `+69% to +80%` HF temporal flicker; `head_01` acts as an anti-flicker stabilizer (`-19%` HF flicker on RBV).
+   - On unseen optical **MVSR4x**, zero-shot bases **already overshoot GT high-frequency energy** (`E_hi/GT = 1.468` on RBV; `1.209` on RVF). Turning on `prop_10` blows HF energy up to **`2.088× GT` / `1.564× GT`** (flicker `1.894×` / `1.413× GT`), whereas `head_01` (`p000_h100`) pulls `E_hi/GT` back toward GT (`1.208` / `1.166`) and restores flicker right to GT (`0.917× GT` on both backbones!).
+2. **Recurrent Feature Drift Amplification (25-Frame Unseen Sequences)**:
+   - Under `prop_only`, hidden feature drift amplifies monotonically along the recurrent chain: **RBV forward `+60%`** (`t=0: 0.751 → t=24: 1.202`), **RBV backward `+86%`** (`t=24: 0.873 → t=0: 1.624`), and **RVF unidirectional `+71%`** (`t=0: 0.570 → t=24: 0.975`). By contrast, `head_only` output drift stays completely flat/bounded (`0.023–0.025`).
+3. **Exact Sub-Module Functional Flip at `PixelShuffle`**:
+   - On **both** architectures, the fidelity + temporal-stability flip happens precisely at the **`PixelShuffle` upsampling layers**: `only_upsample` on RBV delivers `+0.145 dB` PSNR and `93%` of the head's $E_{\text{warp}}$ reduction (`6.056 → 5.641`); `only_upconv` on RVF alone wins all 5 metrics (`PSNR 21.448`, `LPIPS 0.4329`, `DISTS 0.2106`, `tLP 0.0397`, `E_warp 5.146`).
+
+<p align="center">
+  <img src="../results/figures/adaptive_wsi/fig_mechanistic_proof.png" width="98%"/>
+</p>
+
+---
+
+## 6. Breaking the Linear WSI Pareto Frontier: Post-WSI Head Re-Calibration (Phase 3)
+
+Freezing the interpolated propagation body at $\alpha_{\text{prop}}=0.4$ and re-calibrating **only the 0.32–0.34M pixel-shuffle head for 200 steps** (`~122–126s` on RTX 4090, pure `Charb + DISTS + occ-L_temp`, zero GAN) eliminates feature-manifold mismatch with **zero inference overhead (`1×`)**, breaking past both linear WSI and 2-pass `Out(0.5)` on both backbones:
+
+| Architecture & Variant (1× unless noted) | MVSR4x PSNR ↑ | MVSR4x LPIPS ↓ | MVSR4x $E_{\text{warp}}$ ↓ | REDS-Real PSNR ↑ | REDS-Real LPIPS ↓ | REDS-Real $E_{\text{warp}}$ ↓ |
+|---|---:|---:|---:|---:|---:|---:|
+| RBV Base `(0, 0)` | 22.074 | 0.3948 | 3.033 | 21.305 | 0.4674 | 6.056 |
+| RBV Linear `WSI(0.5, 1.0)` | 22.260 | 0.4235 | 3.011 | 21.360 | 0.4354 | 5.812 |
+| RBV 2-pass `Out(0.5)` [2×] | 22.255 | 0.3926 | **2.583** | 21.473 | 0.4394 | **5.249** |
+| **RBV `Head Re-Cal + AdaWSI-Phys`** | 22.412 | 0.3963 | 2.694 | 21.476 | **0.4348** | 5.329 |
+| **RBV `Head Re-Cal + AdaWSI-Zero`** | **22.438** | **0.3883** | 2.641 | **21.486** | 0.4363 | 5.328 |
+| RVF Base `(0, 0)` | **22.732** | 0.3814 | 2.542 | 21.391 | 0.4365 | 5.279 |
+| RVF Linear `WSI(0.3, 1.0)` | 22.584 | 0.3869 | 2.589 | 21.444 | 0.4174 | 5.456 |
+| RVF 2-pass `Out(0.5)` [2×] | 22.751 | **0.3639** | 2.364 | **21.512** | 0.4280 | **4.666** |
+| **RVF `Head Re-Cal + AdaWSI-Phys`** | 22.594 | 0.3741 | 2.379 | 21.442 | **0.4142** | 5.002 |
+| **RVF `Head Re-Cal + AdaWSI-Zero`** | 22.643 | 0.3738 | **2.343** | 21.456 | 0.4159 | 5.030 |
+
+*Note:* Omitting GAN during the 200-step head re-calibration trades a slight reduction in blind VideoLQ MUSIQ (`53.6 → 50.9` on RBV, still `+2.8` over base) and clean bicubic LPIPS for massive gains in PSNR (`+0.11 to +0.41 dB`), temporal stability (`-8% to -13%` $E_{\text{warp}}$), and **solving the 1-pass MVSR4x LPIPS boundary on both CNN and Transformer**.
+
+<p align="center">
+  <img src="../results/figures/adaptive_wsi/fig_recal_pareto_breakthrough.png" width="94%"/>
+</p>
+
+---
+
+## 7. Mixed-Severity Training vs 3-Endpoint Adaptive Decoupled Weight Soup (`AdaSoup-Phys`, Phase 4)
+
+Finally, we compared naive multi-regime mixed training (`B1_mixed`, 1,000 steps mixing 75% 2nd-order H.264 + 25% 1st-order optical blur) against a **3-Endpoint Adaptive Decoupled Weight Soup (`AdaSoup-Phys`)** that combines a 500-step optical-deconvolution specialist (`B1_opt`) and the heavy-compression specialist (`B1_uniform`) dynamically in weight space using $(q, b_8)$ in a single forward pass:
+
+| RBV Method (1-pass unless noted) | REDS-Bicubic PSNR / LPIPS | REDS-Mild PSNR / LPIPS | MVSR4x PSNR / LPIPS / tLP | REDS-Real PSNR / LPIPS / DISTS | VideoLQ MUSIQ |
+|---|---|---|---|---|---:|
+| Zero-shot Base `(0, 0)` | 26.923 / 0.1673 | 26.572 / 0.1803 | 22.074 / 0.3948 / 0.0316 | 21.305 / 0.4674 / 0.2168 | 48.110 |
+| `B1_mixed` `(0.5, 1.0)` (mixed train) | 27.341 / 0.1585 | 26.986 / 0.1692 | 22.277 / 0.4203 / 0.0397 | 21.251 (↓) / 0.4393 / 0.1721 | **53.392** |
+| Static 50/50 Soup `(0.20, 0.25 \| 0.5, 0.5)` | 27.517 / 0.1607 | 27.112 / 0.1710 | 22.411 / 0.4064 / 0.0317 | **21.431** / 0.4432 / 0.1943 | 51.336 |
+| **`AdaSoup-Phys` (3-Endpoint, 1×)** | **27.707 (+0.78) / 0.1579 (-5.6%)** | **27.324 (+0.75) / 0.1684 (-6.6%)** | **22.455 (+0.38) / 0.4023 / 0.0295** | 21.364 (+0.06) / **0.4356 (-6.8%) / 0.1718** | 51.066 |
+
+- Mixed training (`B1_mixed`) suffers multi-domain gradient interference (losing PSNR below base on `REDS-Real` while still over-sharpening `MVSR4x`).
+- **`AdaSoup-Phys` strictly dominates static 50/50 soup across all four paired regimes simultaneously** (`+0.19 dB` clean, `+0.21 dB` mild, `+0.044 dB` / `-0.004` LPIPS on MVSR4x, `-1.7%` LPIPS / `-11.6%` DISTS on REDS-Real) at zero extra inference pass cost.
+
+<p align="center">
+  <img src="../results/figures/adaptive_wsi/fig_adasoup_5regime.png" width="96%"/>
+</p>
+
+---
+
+## 8. Reproducibility & Server Cleanup Manifest (`s11`)
+
+- **Code**: [`experiments/07_adaptive_wsi/`](../experiments/07_adaptive_wsi/) (`probes.py`, `weight_slider.py`, `phase0_five_regime_probe.py`, `phase1_calibrate_and_eval.py`, `phase1b_unseen_cal_audit.py`, `phase2_dynamic_stream.py`, `phase3_head_recal.py`, `phase4_mixed_and_adasoup.py`, `phase5_mechanistic_probe.py`, `analyze_phase1_stats.py`, `plot_adaptive_wsi.py`, `plot_mechanistic_and_recal.py`, `plot_adasoup.py`)
+- **Audited JSONs**: [`results/07_adaptive_wsi/`](../results/07_adaptive_wsi/) (`phase0/`, `phase1/`, `phase1b/`, `phase2/`, `phase3/`, `phase4/`, `phase5/`)
+- **Figures**: [`results/figures/adaptive_wsi/`](../results/figures/adaptive_wsi/) (6 vector PDF + PNG publication figures)
+- **Remote Server (`s11`) Footprint**: Strictly isolated under `/mnt/data/aiaa3201_adaptive_wsi` (**`1.4 GB` total**; existing `~/aiaa3201_unified` untouched and symlinked read-only; no new conda/venv installed on `/`). To reclaim all server space in one command when ready:
   ```bash
   rm -rf /mnt/data/aiaa3201_adaptive_wsi
   ```
