@@ -65,6 +65,7 @@ P3 = {
 P4 = json.load(open("results/07_adaptive_wsi/phase4/phase4_mixed_and_adasoup_rbv.json", encoding="utf-8"))
 P6A = json.load(open("results/07_adaptive_wsi/phase6/phase6a_mild_gan_head_recal.json", encoding="utf-8"))
 P6B = json.load(open("results/07_adaptive_wsi/phase6/phase6b_rvf_adasoup.json", encoding="utf-8"))
+P8A = json.load(open("results/07_adaptive_wsi/phase8a/phase8a_adasoup_recal.json", encoding="utf-8"))
 HOR = json.load(open("results/06_realworld_pixel_ft/metrics/weight_interp/horizon_ablation.json", encoding="utf-8"))
 
 
@@ -112,9 +113,19 @@ def plot_adawsi_and_recal():
 
     # Panels (b) & (c): MVSR4x Pareto breakthrough on RBV & RVF
     ridge_a = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
-    for idx, (arch, title, soup_pt) in enumerate([
-        ("rbv", "(b) RBV (CNN) · Unseen MVSR4x Frontier", P4["soup"]["adasoup_phys"]["datasets"]["mvsr4x"]["mean"]),
-        ("rvf", "(c) RVF (Transf.) · Unseen MVSR4x Frontier", P6B["rvf_adasoup_phys"]["datasets"]["mvsr4x"]["mean"]),
+    for idx, (arch, title, soup_pt, recal_soup_pt) in enumerate([
+        (
+            "rbv",
+            "(b) RBV (CNN) · Unseen MVSR4x Frontier",
+            P4["soup"]["adasoup_phys"]["datasets"]["mvsr4x"]["mean"],
+            P8A["rbv"]["adasoup_recal_zero"]["datasets"]["mvsr4x"]["mean"],
+        ),
+        (
+            "rvf",
+            "(c) RVF (Transf.) · Unseen MVSR4x Frontier",
+            P6B["rvf_adasoup_phys"]["datasets"]["mvsr4x"]["mean"],
+            P8A["rvf"]["adasoup_recal_zero"]["datasets"]["mvsr4x"]["mean"],
+        ),
     ]):
         ax = axes[idx + 1]
         vs = P0[arch]["datasets"]["mvsr4x"]["variants"]
@@ -123,17 +134,16 @@ def plot_adawsi_and_recal():
         ax.plot(xs, ys, "-o", color="#4a5568", lw=1.45, ms=3.4, label=r"Linear Ridge ($\alpha_h{=}1$)")
 
         base_m = vs["base"]["mean"]
-        # Shade Pareto-dominant quadrant (better than Base on BOTH PSNR and LPIPS)
         ax.axvline(base_m["lpips"], color="#718096", ls="--", lw=0.85, alpha=0.65)
         ax.axhline(base_m["psnr"], color="#718096", ls="--", lw=0.85, alpha=0.65)
 
         pts = [
-            ("Zero-shot Base", base_m, "#718096", "s", 48),
-            ("2-pass Out(0.5) [2×]", vs["out50"]["mean"], "#805ad5", "P", 72),
-            ("Linear AdaWSI [1×]", P1[arch]["results"]["adawsi_phys"]["datasets"]["mvsr4x"]["mean"], "#ff7f0e", "^", 56),
-            ("Head Re-Cal (GAN-free) [1×]", P3[arch]["results"]["recal_adawsi_zero"]["datasets"]["mvsr4x"]["mean"], "#2ca02c", "*", 135),
-            ("Head Re-Cal (Mild-GAN) [1×]", P6A[arch]["gan_00015"]["adawsi_zero"]["datasets"]["mvsr4x"]["mean"], "#1f77b4", "D", 54),
-            ("3-Ep. AdaSoup-Phys [1×]", soup_pt, "#d62728", "h", 72),
+            ("Zero-shot Base", base_m, "#718096", "s", 46),
+            ("2-pass Out(0.5) [2×]", vs["out50"]["mean"], "#805ad5", "P", 70),
+            ("Linear AdaWSI [1×]", P1[arch]["results"]["adawsi_phys"]["datasets"]["mvsr4x"]["mean"], "#ff7f0e", "^", 54),
+            ("Head Re-Cal [1×]", P3[arch]["results"]["recal_adawsi_zero"]["datasets"]["mvsr4x"]["mean"], "#2ca02c", "D", 48),
+            ("AdaSoup-Phys [1×]", soup_pt, "#1f77b4", "h", 64),
+            ("AdaSoup-ReCal [1×]", recal_soup_pt, "#d62728", "*", 155),
         ]
         for lbl, m, col_c, mk, sz in pts:
             ax.scatter([m["lpips"]], [m["psnr"]], color=col_c, marker=mk, s=sz, edgecolors="white", linewidths=0.55, zorder=6, label=lbl)
@@ -226,23 +236,29 @@ def plot_horizon_dyn_soup():
             v = P4["mixed"]["mixed_p050_h100"]["datasets"][ds]["mean"]["psnr"]
         elif key == "static":
             v = P4["soup"]["soup_fixed_50_50"]["datasets"][ds]["mean"]["psnr"]
-        else:
+        elif key == "adasoup":
             v = P4["soup"]["adasoup_phys"]["datasets"][ds]["mean"]["psnr"]
+        else:
+            v = P8A["rbv"]["adasoup_recal_zero"]["datasets"][ds]["mean"]["psnr"]
         return v - b
 
     def rvf_dp(key, ds):
         b = P0["rvf"]["datasets"][ds]["variants"]["base"]["mean"]["psnr"]
         if key == "static":
             v = P6B["rvf_soup_fixed_50_50"]["datasets"][ds]["mean"]["psnr"]
-        else:
+        elif key == "adasoup":
             v = P6B["rvf_adasoup_phys"]["datasets"][ds]["mean"]["psnr"]
+        else:
+            v = P8A["rvf"]["adasoup_recal_zero"]["datasets"][ds]["mean"]["psnr"]
         return v - b
 
-    ax.bar(x - 2.0 * bw, [rbv_dp("mixed", d) for d, _ in regimes], width=bw, color="#ff7f0e", label="RBV B1_mixed")
-    ax.bar(x - 1.0 * bw, [rbv_dp("static", d) for d, _ in regimes], width=bw, color="#6baed6", label="RBV Static 50/50")
-    ax.bar(x + 0.0 * bw, [rbv_dp("adasoup", d) for d, _ in regimes], width=bw, color="#1f77b4", label="RBV AdaSoup-Phys")
-    ax.bar(x + 1.0 * bw, [rvf_dp("static", d) for d, _ in regimes], width=bw, color="#fc9272", label="RVF Static 50/50")
-    ax.bar(x + 2.0 * bw, [rvf_dp("adasoup", d) for d, _ in regimes], width=bw, color="#d62728", label="RVF AdaSoup-Phys")
+    bw = 0.132
+    ax.bar(x - 2.5 * bw, [rbv_dp("mixed", d) for d, _ in regimes], width=bw, color="#ff7f0e", label="RBV B1_mixed")
+    ax.bar(x - 1.5 * bw, [rbv_dp("static", d) for d, _ in regimes], width=bw, color="#9ecae1", label="RBV Static 50/50")
+    ax.bar(x - 0.5 * bw, [rbv_dp("adasoup", d) for d, _ in regimes], width=bw, color="#3182bd", label="RBV AdaSoup-Phys")
+    ax.bar(x + 0.5 * bw, [rbv_dp("recal", d) for d, _ in regimes], width=bw, color="#08519c", label="RBV AdaSoup-ReCal")
+    ax.bar(x + 1.5 * bw, [rvf_dp("adasoup", d) for d, _ in regimes], width=bw, color="#fb6a4a", label="RVF AdaSoup-Phys")
+    ax.bar(x + 2.5 * bw, [rvf_dp("recal", d) for d, _ in regimes], width=bw, color="#a50f15", label="RVF AdaSoup-ReCal")
 
     ax.axhline(0.0, color="#222", lw=0.8)
     ax.set_xticks(x)

@@ -47,6 +47,7 @@ P3 = {
     "rvf": json.load(open("results/07_adaptive_wsi/phase3/phase3_head_recal_rvf.json", encoding="utf-8")),
 }
 P5 = json.load(open("results/07_adaptive_wsi/phase5/phase5_mechanistic_probe.json", encoding="utf-8"))
+P8B = json.load(open("results/07_adaptive_wsi/phase8b/phase8b_edvr_nonrecurrent.json", encoding="utf-8"))
 
 
 def plot_mechanistic_proof():
@@ -87,16 +88,18 @@ def plot_mechanistic_proof():
     rvf_prop = P5["rvf"]["recurrent_drift"]["prop_only"]["prop_out"]
     rvf_head = P5["rvf"]["recurrent_drift"]["head_only"]["rgb"]
     rbv_head = P5["rbv"]["recurrent_drift"]["head_only"]["rgb"]
+    edvr_body = P8B["drift_25f_control"]["body_only_rec_feat"]
 
-    ax.plot(t, rbv_fwd, "-o", ms=2.6, lw=1.6, color="#1f77b4", label="RBV Fwd Prop (+60%, t: 0→24)")
-    ax.plot(t, rbv_bwd, "-s", ms=2.6, lw=1.6, color="#d62728", label="RBV Bwd Prop (+86%, t: 24→0)")
-    ax.plot(t, rvf_prop, "-^", ms=2.6, lw=1.6, color="#2ca02c", label="RVF Unidir Prop (+71%, t: 0→24)")
-    ax.plot(t, rbv_head, "--", lw=1.4, color="#7f7f7f", label="RBV Head-Only RGB (~flat 0.03)")
-    ax.plot(t, rvf_head, ":", lw=1.4, color="#333333", label="RVF Head-Only RGB (~flat 0.02)")
+    ax.plot(t, rbv_fwd, "-o", ms=2.4, lw=1.55, color="#1f77b4", label="RBV Fwd Prop (+60%, rec.)")
+    ax.plot(t, rbv_bwd, "-s", ms=2.4, lw=1.55, color="#d62728", label="RBV Bwd Prop (+86%, rec.)")
+    ax.plot(t, rvf_prop, "-^", ms=2.4, lw=1.55, color="#2ca02c", label="RVF Unidir Prop (+71%, rec.)")
+    ax.plot(t, edvr_body, "-d", ms=2.4, lw=1.55, color="#9467bd", label="EDVR-L Body (0.97×, non-rec.)")
+    ax.plot(t, rbv_head, "--", lw=1.35, color="#7f7f7f", label="RBV/RVF Head RGB (~0.02–0.03)")
+    ax.plot(t, rvf_head, ":", lw=1.2, color="#333333")
     ax.set_xlabel("Frame Index $t$ (Unseen 25-Frame Sequence)")
     ax.set_ylabel(r"Relative Feature Drift $\|\Delta\Phi_t\|_2 / \|\Phi_t^{(0)}\|_2$")
-    ax.set_title("(b) Recurrent Drift Amplification vs Flat Head", fontweight="bold")
-    ax.legend(loc="center left", bbox_to_anchor=(0.02, 0.34), frameon=True, framealpha=0.92, fontsize=6.6)
+    ax.set_title("(b) Recurrent Growth vs Non-Rec. & Head", fontweight="bold")
+    ax.legend(loc="lower left", bbox_to_anchor=(0.02, 0.05), frameon=True, framealpha=0.92, fontsize=5.9)
     ax.grid(alpha=0.22, lw=0.5)
 
     # Panel (c): Sub-Module Functional Flip (Delta PSNR vs Delta E_warp on REDS-Real)

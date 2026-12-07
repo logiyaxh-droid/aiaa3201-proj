@@ -201,13 +201,39 @@ Fine-tuning RBV for 1,000 steps strictly on 2nd-order degraded pairs built from 
 
 ---
 
-## 10. Reproducibility, 8-Page CVPR Paper & Server Cleanup Manifest (`s11`)
+## 10. Unified `AdaSoup-ReCal`, Non-Recurrent `EDVR-L` Causal Control & MVSR4x/VideoLQ Visuals (Phase 8)
 
-- **Paper (`8 + 1` CVPR format)**: [`paper/main.pdf`](../paper/main.pdf) — exact **8 pages main body + 1 page references (9 pages total)** with zero warnings and all 9 pages visually verified.
-- **Code**: [`experiments/07_adaptive_wsi/`](../experiments/07_adaptive_wsi/) (`probes.py`, `weight_slider.py`, `phase0_five_regime_probe.py`, `phase1_calibrate_and_eval.py`, `phase1b_unseen_cal_audit.py`, `phase2_dynamic_stream.py`, `phase3_head_recal.py`, `phase4_mixed_and_adasoup.py`, `phase5_mechanistic_probe.py`, `phase6_rvf_adasoup_and_ganrecal.py`, `phase7_generality_and_zeroshot.py`, `analyze_phase1_stats.py`, `plot_adaptive_wsi.py`, `plot_mechanistic_and_recal.py`, `plot_adasoup.py`, `plot_cvpr8_composites.py`)
-- **Audited JSONs**: [`results/07_adaptive_wsi/`](../results/07_adaptive_wsi/) (`phase0/` through `phase7/`)
-- **Figures**: [`results/figures/adaptive_wsi/`](../results/figures/adaptive_wsi/) (8 vector PDF + PNG publication figures, including compact CVPR composites `fig_adawsi_and_recal` and `fig_horizon_dyn_soup`)
-- **Remote Server (`s11`) Footprint**: Strictly isolated under `/mnt/data/aiaa3201_adaptive_wsi` (**`1.6 GB` total** across all 8 phases; existing `~/aiaa3201_unified` untouched and symlinked read-only; no new conda/venv installed on `/`). To reclaim all server space in one command when ready:
+### 10.1 Unified 1-Pass `AdaSoup-ReCal` (Composing 3-Endpoint `AdaSoup-Phys` + Head Re-Calibration)
+Re-calibrating both the optical branch head (200 steps on `opt_blur`, `w_adv=0.0005`) and compression branch head (200 steps on `v0/v1/v2`, `w_adv=0.0015`) and combining them under zero-floor optical throttling (`adasoup_recal_zero`, 1× pass) shatters previous 1-pass records on **both** architectures:
+
+| Arch | Unified 1× Method | REDS-Bicubic PSNR / LPIPS | REDS-Mild PSNR / LPIPS | MVSR4x PSNR / LPIPS / tLP | REDS-Real PSNR / LPIPS / Ew | VideoLQ MUSIQ |
+|---|---|---|---|---|---|---:|
+| RBV | `AdaSoup-Phys` (raw heads) | 27.707 / **0.1579** | 27.324 / **0.1684** | 22.455 / 0.4023 / 0.0295 | 21.364 / 0.4356 / 5.795 | **51.066** |
+| RBV | **`AdaSoup-ReCal` (zero-floor)** | **28.035 (+1.11)** / 0.1740 | **27.636 (+1.06)** / 0.1831 | **22.526 (+0.45) / 0.3861 / 0.0276** | **21.438 / 0.4327 / 5.421** | 48.594 |
+| RBV | `AdaSoup-Hybrid-ReCal` (raw opt head) | 27.723 / 0.1582 | 27.335 / 0.1687 | 22.426 / 0.3991 / 0.0303 | 21.436 / **0.4327** / 5.432 | 50.060 |
+| RVF | `AdaSoup-Phys` (raw heads) | 27.488 / **0.1462** | 27.148 / **0.1611** | 22.752 / 0.3804 / 0.0206 | 21.407 / **0.4103** / 5.394 | **48.587** |
+| RVF | **`AdaSoup-ReCal` (zero-floor)** | **27.695 (+1.03)** / 0.1605 | **27.386 (+1.04)** / 0.1759 | 22.691 / **0.3684 / 0.0193** | **21.408** / 0.4119 / **5.096** | 46.395 |
+| RVF | `AdaSoup-Hybrid-ReCal` (raw opt head) | 27.497 / 0.1466 | 27.153 / 0.1616 | **22.786 (> Out50!)** / 0.3780 / 0.0199 | 21.407 / 0.4119 / 5.101 | 47.92 |
+
+### 10.2 Non-Recurrent Causal Control: Sliding-Window Deformable CNN (`EDVR-L`, 20.6M)
+Fine-tuning official non-recurrent 5-frame **EDVR-L** (`20.6M` params, 600 steps, `Charb + 0.03*DISTS + 0.001*RaGAN`) and auditing 25-frame feature drift + the full `5×5` $(\alpha_{\text{body}}, \alpha_{\text{head}})$ grid on `REDS-Bicubic` provides a direct causal control for our recurrent-amplification mechanism:
+- **25-frame drift control**: Non-recurrent EDVR-L body drift stays **dead flat (`ratio = 0.974×`, `0.5861 → 0.5709`)**, contrasting sharply with recurrent RBV (`+60%` fwd / `+86%` bwd) and RVF (`+71%` unidir).
+- **Causal consequence**: Without recurrent amplification, `Body(1, 0)` no longer suffers catastrophic PSNR collapse (`-0.15 dB` vs `-0.50 dB` on RBV/RVF) or `+35% tLP` blow-up. Yet the `PixelShuffle` head still drifts `1.88×` faster (`1.36%` vs `0.72%`), `Head(0, 1)` strictly beats `Body(1, 0)` on PSNR (`30.338` vs `30.268`), SSIM (`0.8680` vs `0.8639`), LPIPS (`0.2009` vs `0.2026`), and tLP (`0.0133` vs `0.0138`), and head-heavy `(0.25, 1.0)` strictly Pareto-dominates body-heavy `(1.0, 0.25)` (`30.318 / 0.1968 / 0.0134` vs `30.252 / 0.1987 / 0.0137`).
+
+### 10.3 Qualitative Visual Comparison on Unseen MVSR4x & Blind VideoLQ
+<p align="center">
+  <img src="../results/figures/adaptive_wsi/fig_qualitative_mvsr_vlq.png" width="98%"/>
+</p>
+
+---
+
+## 11. Reproducibility, 8-Page CVPR Paper & Server Cleanup Manifest (`s11`)
+
+- **Paper (`8 + 1` CVPR format)**: [`paper/main.pdf`](../paper/main.pdf) — exact **8 pages main body + 1 page references (9 pages total)** with zero warnings and all pages visually verified.
+- **Code**: [`experiments/07_adaptive_wsi/`](../experiments/07_adaptive_wsi/) (`probes.py`, `weight_slider.py`, `phase0`..`phase8b`, plotting scripts including `plot_cvpr8_composites.py` and `plot_qualitative_mvsr_vlq.py`)
+- **Audited JSONs**: [`results/07_adaptive_wsi/`](../results/07_adaptive_wsi/) (`phase0/` through `phase8b/`)
+- **Figures**: [`results/figures/adaptive_wsi/`](../results/figures/adaptive_wsi/) (9 vector PDF + PNG publication figures, including `fig_qualitative_mvsr_vlq`)
+- **Remote Server (`s11`) Footprint**: Strictly isolated under `/mnt/data/aiaa3201_adaptive_wsi` (**`1.9 GB` total** across all 9 phases; existing `~/aiaa3201_unified` untouched and symlinked read-only; no new conda/venv installed on `/`). To reclaim all server space in one command when ready:
   ```bash
   rm -rf /mnt/data/aiaa3201_adaptive_wsi
   ```
