@@ -8,7 +8,7 @@ We instantiate one compact pixel-space framework (\cref{fig:pipeline}) identical
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.86\linewidth]{fig_pipeline.pdf}
-\caption{\textbf{Two-stage pixel-space adaptation and single-pass \texttt{AdaWSI-Phys}.} \textbf{(a)~Stage~1} freezes SpyNet (and \texttt{image\_cleaning} on RBV) and fine-tunes temporal propagation ($\Delta\theta_{\text{prop}}$) and the \texttt{PixelShuffle} head ($\Delta\theta_{\text{head}}$) over 5-frame windows. \textbf{(b)~Stage~2} estimates dimensionless LR probes $(q, b_8)$ ($<2$\,ms), maps them via \cref{eq:adawsi} to $(\alpha_{\text{prop}}, \alpha_{\text{head}}{=}1)$, synthesizes $\theta(\alpha_{\text{prop}}, \alpha_{\text{head}})$ in-place on GPU ($<1$\,ms, \cref{eq:wsi}), and runs a \emph{single} VSR forward pass ($1\times$, vs.\ the $2\times$-latency output-blending baseline shown below), optionally composed with 200-step Head Re-Calibration and 3-Endpoint \texttt{AdaSoup-Phys} (\cref{eq:adasoup}).}
+\caption{\textbf{Two-stage pixel-space adaptation and single-pass \texttt{AdaWSI-Phys}.} \textbf{(a)~Stage~1} freezes SpyNet (and \texttt{image\_cleaning} on RBV) and fine-tunes temporal propagation ($\Delta\theta_{\text{prop}}$) and the \texttt{PixelShuffle} head ($\Delta\theta_{\text{head}}$) over 5-frame windows. \textbf{(b)~Stage~2} estimates dimensionless LR probes $(q, b_8)$ ($\approx 2$\,ms per 9-frame clip), maps them via \cref{eq:adawsi} to $(\alpha_{\text{prop}}, \alpha_{\text{head}}{=}1)$, synthesizes $\theta(\alpha_{\text{prop}}, \alpha_{\text{head}})$ in-place on GPU ($\approx 1$\,ms/clip, \cref{eq:wsi}), and runs a \emph{single} VSR forward pass ($1\times$, vs.\ the $2\times$-latency output-blending baseline shown below), optionally composed with 200-step Head Re-Calibration and 3-Endpoint \texttt{AdaSoup-Phys} (\cref{eq:adasoup}).}
 \label{fig:pipeline}
 \end{figure*}
 
@@ -32,7 +32,7 @@ Because $\theta_0$ and $\theta_{\text{FT}}$ share exact-frozen alignment, BatchN
 \end{equation}
 Holding $\alpha_{\text{head}}{\equiv}1.0$ preserves head fidelity/stability while moderating propagation's recurrent sharpness-vs-jitter drift ($\alpha_{\text{prop}}{\in}[0, 0.5]$) at \textbf{zero extra latency} ($1\times$ pass).
 
-Because no fixed $\alpha_{\text{prop}}$ spans both HF-starved compressed streams and already-sharp optical blur (MVSR4x), \textbf{\texttt{AdaWSI-Phys}} extracts two \emph{dimensionless, resolution-invariant} probes from LR luminance $Y$ ($<2$\,ms):
+Because no fixed $\alpha_{\text{prop}}$ spans both HF-starved compressed streams and already-sharp optical blur (MVSR4x), \textbf{\texttt{AdaWSI-Phys}} extracts two \emph{dimensionless, resolution-invariant} probes from LR luminance $Y$ ($\approx 2$\,ms per 9-frame clip: $2.02$/$2.04$\,ms):
 (i)~$8{\times}8$ compression blockiness $b_8(X)$ (ratio of mean absolute gradients across $8{\times}8$ block boundaries vs.\ interior); and
 (ii)~optical sharpness support $q(X) = \mathbb{E}[|\nabla^2 Y|] / \mathbb{E}[\|\nabla Y\|_2]$.
 A 6-parameter monotonic physical law maps $(q, b_8)$ to $\alpha_{\text{prop}}$:
@@ -44,7 +44,7 @@ A 6-parameter monotonic physical law maps $(q, b_8)$ to $\alpha_{\text{prop}}$:
 \end{aligned}
 \end{equation}
 throttling $\alpha_{\text{prop}}{\to}0$ under optical PSF blur ($q \lesssim q_0$) while boosting it under blocking ($b_8 > b_0$).
-An in-place GPU \texttt{DecoupledWeightSlider} caches $\theta_0$ and $\Delta\theta_{\text{prop}}$ ($25.7$--$33.4$\,MB) and updates weights in \textbf{$0.72$--$0.95$\,ms} ($1.14\%$--$1.28\%$ total overhead at 720p, $36.4$\,FPS on RTX~4090).
+An in-place GPU \texttt{DecoupledWeightSlider} caches $\theta_0$ and $\Delta\theta_{\text{prop}}$ ($25.7$--$33.4$\,MB) and updates weights in \textbf{$0.77$--$1.07$\,ms per 9-frame clip} ($1.14\%$--$1.28\%$ total overhead at 720p, $36.4$\,FPS on RTX~4090).
 
 \subsection{Head Re-Cal and 3-Endpoint \texttt{AdaSoup-Phys}}
 \label{sec:recal_soup_method}

@@ -340,8 +340,8 @@ def make_pipeline_figure() -> None:
     # 2. Top branch: LR Physical Probes (q, b8) -> Adaptive Law -> (alpha_prop, alpha_head)
     _draw_node(
         ax, 0.596, 0.775, 0.130, 0.165,
-        "LR Probes (<2 ms)\n" + r"Sharpness $q$, Block. $b_8$",
-        FC_LOS, EC_LOS, TC_LOS, fs=6.3, lw=0.80,
+        r"LR Probes ($\approx$2 ms/clip)" + "\n" + r"Sharpness $q$, Block. $b_8$",
+        FC_LOS, EC_LOS, TC_LOS, fs=6.1, lw=0.80,
     )
     _draw_node(
         ax, 0.744, 0.775, 0.122, 0.165,
@@ -357,7 +357,7 @@ def make_pipeline_figure() -> None:
         boxstyle="round,pad=0.002,rounding_size=0.012",
         facecolor="#FFFDF7", edgecolor="#B7791F", linewidth=0.85, zorder=3,
     ))
-    ax.text(0.731, 0.702, "In-Place GPU Weight Slider (<1 ms, Eq. 2)", fontsize=6.6,
+    ax.text(0.731, 0.702, r"In-Place GPU Weight Slider ($\approx$1 ms/clip, Eq. 2)", fontsize=6.4,
             ha="center", va="top", color="#744210", fontweight="bold", zorder=4)
     ax.text(0.731, 0.620, r"$\theta(\alpha_{\mathrm{prop}},\alpha_{\mathrm{head}}) = \theta_0 + \alpha_{\mathrm{prop}}\Delta\theta_{\mathrm{prop}} + \alpha_{\mathrm{head}}\Delta\theta_{\mathrm{head}}$",
             fontsize=6.4, ha="center", va="center", color="#111827", zorder=4)

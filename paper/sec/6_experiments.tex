@@ -65,11 +65,11 @@ Consequently, 1-pass 4-axis wins concentrate in $\alpha_{\text{head}} > \alpha_{
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.86\linewidth]{fig_mechanistic_proof.pdf}
-\caption{\textbf{Three-part mechanistic proof across CNN (RBV), Transformer (RVF), and non-recurrent EDVR-L control.} \textbf{(a) Spectral PSD:} Bases are HF-starved on REDS-Real ($0.23$--$0.31\times$ GT) yet \emph{already overshot} on optical MVSR4x ($1.21$--$1.47\times$ GT); \texttt{Prop(1,0)} drives MVSR4x to $1.56$--$2.09\times$ GT while \texttt{Head(0,1)} pulls it toward GT. \textbf{(b) Recurrent growth vs.\ non-recurrent control:} Over 25 unseen frames, recurrent \texttt{Prop(1,0)} drift grows $+60\%$--$86\%$, whereas non-recurrent \textbf{EDVR-L} body stays flat ($0.97\times$) and heads stay $0.02$--$0.03$. \textbf{(c) Sub-module flip:} Fidelity/stability flips precisely at \texttt{PixelShuffle}.}
+\caption{\textbf{Three-part mechanistic analysis across CNN (RBV), Transformer (RVF), and non-recurrent EDVR-L control.} \textbf{(a) Spectral PSD:} Bases are HF-starved on REDS-Real ($0.23$--$0.31\times$ GT) yet \emph{already overshot} on optical MVSR4x ($1.21$--$1.47\times$ GT); \texttt{Prop(1,0)} drives MVSR4x to $1.56$--$2.09\times$ GT while \texttt{Head(0,1)} pulls it toward GT. \textbf{(b) Recurrent growth vs.\ non-recurrent control:} Over 25 unseen frames, recurrent \texttt{Prop(1,0)} drift grows $+60\%$--$86\%$, whereas non-recurrent \textbf{EDVR-L} body stays flat ($0.97\times$) and heads stay $0.02$--$0.03$. \textbf{(c) Sub-module flip:} Fidelity/stability flips precisely at \texttt{PixelShuffle}.}
 \label{fig:mechanism}
 \end{figure*}
 
-\subsection{Mechanistic Proof, Loss-Agnostic \& Zero-Shot Audits}
+\subsection{Mechanistic Analysis, Loss-Agnostic \& Zero-Shot Audits}
 \label{sec:mechanism}
 Three zero-training probes (\cref{fig:mechanism}) explain why $\alpha_{\text{head}} > \alpha_{\text{prop}}$ works and why fixed $\alpha_{\text{prop}} \ge 0.3$ hurts real optical blur:
 (1)~\textbf{Spectral starvation vs.\ overshoot (\cref{fig:mechanism}a):} Compressed REDS-Real bases are HF-starved ($E_{\text{hi}}/\text{GT}{=}0.312$ RBV, $0.234$ RVF), so \texttt{Prop(1,0)} boosts HF $+48\%$--$70\%$ ($0.531$/$0.346$) and flicker $+69\%$--$80\%$, which \texttt{Head(0,1)} damps. Conversely, unseen optical \textbf{MVSR4x} bases \emph{already overshoot GT} ($1.468\times$ RBV, $1.209\times$ RVF); \texttt{Prop(1,0)} blows HF to $2.088\times$/$1.564\times$ GT, whereas \texttt{Head(0,1)} pulls it back to $1.208$/$1.166$ and flicker to $0.917\times$ GT on both models---yielding a 1-pass 4-axis win on RBV MVSR4x ($22.353$\,dB, $0.3886$ LPIPS $< \text{Out(0.5) } 0.3926$).
@@ -80,7 +80,7 @@ Three zero-training probes (\cref{fig:mechanism}) explain why $\alpha_{\text{hea
 Three controlled audits rule out loss, dataset-source, and recurrence confounds:
 (1)~\emph{Pure VGG-19 (zero DISTS, RBV 1k steps):} Replacing $\mathcal{L}_{\text{DISTS}}$ with multi-layer VGG-19 L1 reproduces the exact decoupling law on a $5\times 5$ REDS-Real grid: \textbf{10/10} upper-triangle cells ($\alpha_{\text{head}} > \alpha_{\text{prop}}$) beat Base simultaneously on PSNR, independent LPIPS, and $\Ewarp$ vs.\ \textbf{0/10} lower-triangle (\texttt{WSI(0.5,\,1.0)}: $21.380$\,dB / $0.4346$ LPIPS $-7.0\%$ / $5.981$ $\Ewarp$; \texttt{Head(0,1)} wins 4/4 on MVSR4x).
 (2)~\emph{100\% zero-shot smartphone-trained (zero REDS frames):} Fine-tuning RBV strictly on 5 unseen handheld clips (\texttt{wild\_100f\_gt}, 2 night scenes) beats zero-shot 5B DOVE on REDS-Real LPIPS ($-8.0\%$) and DISTS at $35.7\times$ speed, beats 1.3B OSEDiff on \emph{every} metric ($+1.12$\,dB, $5.923$ vs.\ $10.782$ $\Ewarp$), and cuts MVSR4x LPIPS to $0.3826$ ($-3.1\%$), \tlp{} $-33.5\%$, $\Ewarp$ $-15.9\%$ (slight $-0.15$\,dB brightness shift from 5 dark clips).
-(3)~\emph{Non-recurrent causal control (EDVR-L, 20.6M, 600 steps):} Removing recurrence eliminates 25-frame drift growth (\cref{fig:mechanism}b, ratio $0.974\times$ vs.\ $1.60$--$1.86\times$) and eliminates the catastrophic $-0.50$\,dB/\,$+35\%$ \tlp{} body collapse (\texttt{Body(1,0)} drops only $-0.15$\,dB), causally verifying our recurrent-amplification mechanism; yet \texttt{PixelShuffle} still drifts $1.88\times$ faster ($1.36\%$ vs.\ $0.72\%$) and head-heavy \texttt{(0.25,\,1.0)} still Pareto-dominates body-heavy \texttt{(1.0,\,0.25)} across PSNR ($+0.066$\,dB), SSIM, LPIPS, and \tlp{} (\cref{tab:phase7_generality}).
+(3)~\emph{Non-recurrent control (EDVR-L, 20.6M, 600 steps):} Removing recurrence eliminates 25-frame drift growth (\cref{fig:mechanism}b, ratio $0.974\times$ vs.\ $1.60$--$1.86\times$) and eliminates the catastrophic $-0.50$\,dB/\,$+35\%$ \tlp{} body collapse (\texttt{Body(1,0)} drops only $-0.15$\,dB), consistent with our recurrent-amplification explanation; yet \texttt{PixelShuffle} still drifts $1.88\times$ faster ($1.36\%$ vs.\ $0.72\%$) and head-heavy \texttt{(0.25,\,1.0)} still Pareto-dominates body-heavy \texttt{(1.0,\,0.25)} across PSNR ($+0.066$\,dB), SSIM, LPIPS, and \tlp{} (\cref{tab:phase7_generality}).
 
 \begin{table}[t]
 \centering
@@ -114,7 +114,7 @@ Audit / Eval Set & Variant ($\alpha_p, \alpha_h$) & PSNR $\uparrow$ & LPIPS $\do
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Complete five-regime true 1-pass evaluation across all 155 unseen clips on RTX~4090} ($36.4$\,FPS @ 720p, overhead $1.14\%$--$1.28\%$). Every row reports a single, unmixed configuration across all five regimes (30 Bicubic + 30 Mild + 15 MVSR4x + 30 REDS-Real + 50 VideoLQ = 155 clips; router ablations and pooled $U_{\text{5reg}}$ significance appear in \cref{tab:router_ablation}, VideoLQ HR $\Ewarp$ in Supplement).}
+\caption{\textbf{Complete five-regime true 1-pass evaluation across 155 clip--degradation pairs on RTX~4090} ($36.4$\,FPS @ 720p, overhead $1.14\%$--$1.28\%$). Every row reports a single, unmixed configuration across all five regimes (90 REDS pairs from 30 shared source clips + 15 MVSR4x + 50 VideoLQ = 155 pairs; router ablations and $U_{\text{5reg}}$ tests appear in \cref{tab:router_ablation}, VideoLQ HR $\Ewarp$ in Supplement).}
 \label{tab:adawsi_5reg}
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
@@ -156,7 +156,7 @@ Arch & Method [Passes] & \multicolumn{2}{c}{REDS-Bicubic (30$\times$9)} & \multi
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Single-pass routing ablation on $U_{\text{5reg}}$ (155 unseen clips).} Two-sided paired Wilcoxon $p$-values compare \texttt{AdaWSI-Phys} vs.\ each control (base $\equiv 0$; \texttt{Out(0.5)} $+0.589$/$+0.975$; \texttt{p000} $+0.148$/$+0.670$).}
+\caption{\textbf{Single-pass routing ablation on $U_{\text{5reg}}$ (155 clip--degradation pairs).} Two-sided paired Wilcoxon $p$-values compare \texttt{AdaWSI-Phys} vs.\ each control (base $\equiv 0$; \texttt{Out(0.5)} $+0.589$/$+0.975$; \texttt{p000} $+0.148$/$+0.670$; cluster-stratified bootstrap CIs in Supplement).}
 \label{tab:router_ablation}
 \scriptsize
 \renewcommand{\arraystretch}{0.92}
@@ -191,22 +191,22 @@ Arch & 1-Pass Router / Control & $U_{\text{5reg}}$ $\uparrow$ & $p$ vs.\ Phys & 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.86\linewidth]{fig_adawsi_and_recal.pdf}
-\caption{\textbf{Physical phase space and breaking the linear WSI frontier on unseen MVSR4x ($1\times$ pass).} \textbf{(a)}~Two dimensionless probes $(q, b_8)$ cleanly separate all 5 regimes (155 clips) under zero-fit \texttt{AdaWSI-Phys-Zero}. \textbf{(b, c)}~200-step \texttt{Head Re-Cal (GAN-free)}, 3-Endpoint \texttt{AdaSoup-Phys}, \texttt{AdaSoup-Hybrid-ReCal}, and \textbf{\texttt{AdaSoup-ReCal (zero)}} leap strictly off the linear WSI ridge on both RBV ($22.526$\,dB / $0.3861$ LPIPS, beating 2-pass \texttt{Out(0.5)}) and RVF (\texttt{zero}: $22.691$\,dB / $0.3684$ LPIPS; \texttt{hybrid}: $22.786$\,dB $> \text{2-pass } 22.751$ / $0.3780$ LPIPS). Point labels match \cref{tab:adawsi_5reg}.}
+\caption{\textbf{Physical phase space and breaking the linear WSI frontier on unseen MVSR4x ($1\times$ pass).} \textbf{(a)}~Two dimensionless probes $(q, b_8)$ cleanly separate all 5 regimes (155 clip--degradation pairs) under zero-fit \texttt{AdaWSI-Phys-Zero}. \textbf{(b, c)}~200-step \texttt{Head Re-Cal (GAN-free)}, 3-Endpoint \texttt{AdaSoup-Phys}, \texttt{AdaSoup-Hybrid-ReCal}, and \textbf{\texttt{AdaSoup-ReCal (zero)}} leap strictly off the linear WSI ridge on both RBV ($22.526$\,dB / $0.3861$ LPIPS, beating 2-pass \texttt{Out(0.5)}) and RVF (\texttt{zero}: $22.691$\,dB / $0.3684$ LPIPS; \texttt{hybrid}: $22.786$\,dB $> \text{2-pass } 22.751$ / $0.3780$ LPIPS). Point labels match \cref{tab:adawsi_5reg}.}
 \label{fig:recal_pareto}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\linewidth]{fig_horizon_dyn_soup.pdf}
-\caption{\textbf{Horizon optimum, 100-frame dynamic streaming, and cross-architecture \texttt{AdaSoup-Phys} / \texttt{AdaSoup-ReCal (zero)}.} \textbf{(a)}~5k-step RBV horizon U-curve confirms $500$--$1{,}500$ steps as the structural optimum. \textbf{(b)}~Per-chunk \texttt{AdaWSI-Phys} tracks mid-video regime shifts (clean $\to$ H.264 $\to$ defocus) on 5 unseen 100f handheld streams while lowering boundary $\Ewarp$ below fixed \texttt{p050} ($6.94$ vs.\ $7.29$ RBV; $6.00$ vs.\ $6.07$ RVF). \textbf{(c)}~3-Endpoint \texttt{AdaSoup-Phys} and \texttt{AdaSoup-ReCal (zero)} ($+1.03$--$1.11$\,dB clean/mild) dominate mixed training and static soups across both CNN (RBV) and Transformer (RVF).}
+\caption{\textbf{Horizon optimum, 100-frame dynamic streaming, and cross-architecture \texttt{AdaSoup-Phys} / \texttt{AdaSoup-ReCal (zero)}.} \textbf{(a)}~5k-step RBV horizon U-curve confirms $500$--$1{,}500$ steps as the structural optimum. \textbf{(b)}~Per-chunk \texttt{AdaWSI-Phys} tracks mid-video regime shifts (clean $\to$ H.264 $\to$ defocus) on 5 unseen 100f handheld streams while lowering boundary $\Ewarp$ below fixed \texttt{p050} ($6.94$ vs.\ $7.29$ RBV; $6.00$ vs.\ $6.07$ RVF). \textbf{(c)}~3-Endpoint \texttt{AdaSoup-Phys} and \texttt{AdaSoup-ReCal (zero)} ($+1.03$--$1.11$\,dB clean/mild) raise PSNR over mixed training and static 50/50 soups on Bicubic, Mild, and MVSR4x while trading minor REDS-Real PSNR for sharper LPIPS.}
 \label{fig:horizon_dyn_soup}
 \end{figure*}
 
 \subsection{\texttt{AdaWSI-Phys}, Head Re-Cal, and \texttt{AdaSoup-Phys}}
 \label{sec:adawsi_exp}
 \label{sec:recal_soup_exp}
-We evaluate all 155 unseen clips across 5 regimes under \emph{true 1-pass GPU inference} (\cref{tab:adawsi_5reg,tab:router_ablation}, \cref{fig:recal_pareto}; routers calibrated strictly on 6 synthetic REDS-train regimes).
-To aggregate multi-axis gains, pooled five-regime utility $U_{\text{5reg}}$ averages clip-level normalized improvements over base across all 155 clips: the 105 paired clips (with GT) sum normalized PSNR, LPIPS, DISTS, \tlp, and $\Ewarp$ gains, while the 50 blind VideoLQ clips sum normalized MUSIQ and $\Ewarp$ gains (exact constants in Supplement).
+We evaluate 155 clip--degradation pairs across 5 regimes (90 REDS pairs from 30 shared source clips + 15 MVSR4x + 50 VideoLQ) under \emph{true 1-pass GPU inference} (\cref{tab:adawsi_5reg,tab:router_ablation}, \cref{fig:recal_pareto}; routers calibrated strictly on 6 synthetic REDS-train regimes).
+To aggregate multi-axis gains, pooled five-regime utility $U_{\text{5reg}}$ averages normalized improvements over base across all 155 pairs: the 105 paired evaluations (with GT) sum normalized PSNR, LPIPS, DISTS, \tlp, and $\Ewarp$ gains, while the 50 blind VideoLQ clips sum normalized MUSIQ and $\Ewarp$ gains (exact constants and shared-source cluster bootstrap in Supplement).
 
 \noindent\textbf{Why Physics Beats Learned Routers and \texttt{clean\_l1}.}
 RBV's \texttt{image\_cleaning} reacts more strongly to optical blur (MVSR4x $0.0198$) than to compressed REDS-Real ($0.0191$), misleading \texttt{CleanOnly} ($\alpha{=}0.44$); 10-feature \texttt{Ridge}/\texttt{MLP} likewise overfit to \texttt{nsr} ($\alpha{=}0.51$--$0.54$).
@@ -219,7 +219,7 @@ Calibrating on 5 unseen smartphone clips exposes a \emph{scene-memorization bias
 Mild GAN ($\lambda_{\text{adv}}^{\text{recal}}{=}0.0015$) with \texttt{AdaWSI-Phys} restores VideoLQ MUSIQ $+2.2$--$2.4$ ($51.40$/$49.40$) and sharpens REDS-Real LPIPS ($0.4328$/$0.4122$) while keeping RVF MVSR4x LPIPS below base ($0.3748$); with \texttt{AdaWSI-Zero}, it retains RBV MVSR4x LPIPS ($0.3890$/$0.3744$; $49.45$/$47.72$ MUSIQ).
 
 \noindent\textbf{Cross-Architecture \texttt{AdaSoup-Phys} \& Unified \texttt{AdaSoup-ReCal}.}
-Mixed training (\texttt{B1\_mixed}) suffers gradient interference (REDS-Real PSNR $21.251 < \text{base } 21.305$), whereas 1-pass \texttt{AdaSoup-Phys} (\cref{eq:adasoup}) dominates static 50/50 soups (RBV $27.517$/$27.112$/$22.411$\,dB; RVF $27.242$/$26.924$/$22.651$\,dB) across all four paired regimes (\cref{tab:adawsi_5reg}, \cref{fig:horizon_dyn_soup}c).
+Mixed training (\texttt{B1\_mixed}) suffers gradient interference (REDS-Real PSNR $21.251 < \text{base } 21.305$), whereas 1-pass \texttt{AdaSoup-Phys} (\cref{eq:adasoup}) raises PSNR over static 50/50 soups (RBV $27.517$/$27.112$/$22.411$\,dB; RVF $27.242$/$26.924$/$22.651$\,dB) on Bicubic, Mild, and MVSR4x while sharpening REDS-Real LPIPS ($0.4356$ vs.\ $0.4432$ RBV; $0.4103$ vs.\ $0.4194$ RVF) for a small PSNR trade-off ($-0.067$/$-0.069$\,dB; \cref{tab:adawsi_5reg}, \cref{fig:horizon_dyn_soup}c).
 Composing both extensions yields two clean 1-pass operating points (\cref{tab:adawsi_5reg}, \cref{fig:recal_pareto}b--c):
 (i)~\textbf{\texttt{AdaSoup-ReCal (zero)}} gains $+1.11$/$+1.06$\,dB (RBV) and $+1.03$/$+1.04$\,dB (RVF) on clean/mild video and achieves the sharpest 1-pass MVSR4x LPIPS among our REDS-trained models ($0.3861$ RBV, beating 2-pass $0.3926$; $0.3684$ RVF with $0.0193$ \tlp{} and $2.352$ $\Ewarp$);
 (ii)~\textbf{\texttt{AdaSoup-Hybrid-ReCal}} (retaining the raw optical head) trades slightly softer MVSR4x LPIPS ($0.3991$/$0.3780$) for sharper clean/mild LPIPS ($0.1582$/$0.1466$), higher VideoLQ MUSIQ ($50.06$/$47.46$), and top RVF MVSR4x PSNR ($22.786$\,dB $> \text{2-pass } 22.751$).

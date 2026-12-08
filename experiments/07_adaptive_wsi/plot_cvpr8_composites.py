@@ -208,8 +208,8 @@ def plot_horizon_dyn_soup():
         ax.axvspan(s, e, color=bg, alpha=0.72, zorder=0)
         ax.text((s + e) / 2.0, 0.545, lbl, ha="center", va="top", fontsize=6.7, color="#333", fontweight="bold")
     for arch, col_c, ls, lbl in [
-        ("rbv", "#d62728", "-", "RBV AdaWSI-Phys (per-chunk)"),
-        ("rbv_ema", "#1f77b4", "--", "RBV + EMA (bound. Ew 6.94 < 7.29)"),
+        ("rbv", "#d62728", "-", "RBV AdaWSI-Phys (bound. Ew 6.94 < 7.29)"),
+        ("rbv_ema", "#1f77b4", "--", "RBV + EMA (bound. Ew 6.96)"),
         ("rvf", "#2ca02c", "-", "RVF AdaWSI-Phys (bound. Ew 6.00 < 6.07)"),
     ]:
         if arch == "rbv_ema":

@@ -636,8 +636,8 @@ On blind VideoLQ, \texttt{AdaWSI-Phys} and \texttt{Head Re-Cal (Mild-GAN)} recov
 \label{fig:supp_qual_mvsr_vlq}
 \end{figure*}
 
-\noindent\textbf{Exact Definition of Pooled Five-Regime Utility ($U_{\text{5reg}}$).}
-To aggregate multi-axis performance across all 155 unseen clips (105 paired clips with GT across \texttt{REDS-Bicubic}, \texttt{REDS-Mild}, \texttt{MVSR4x}, \texttt{REDS-Real}, plus 50 blind \texttt{VideoLQ} clips), each clip $i$ receives a normalized utility relative to its zero-shot base $b$:
+\noindent\textbf{Exact Definition of Pooled Five-Regime Utility ($U_{\text{5reg}}$) and Cluster-Stratified Bootstrap.}
+To aggregate multi-axis performance across all 155 clip--degradation pairs (90 REDS evaluations sharing 30 source clips across \texttt{REDS-Bicubic}, \texttt{REDS-Mild}, and \texttt{REDS-Real}, plus 15 independent \texttt{MVSR4x} and 50 independent \texttt{VideoLQ} clips = 95 distinct source clips), each observation $i$ receives a normalized utility relative to its zero-shot base $b$:
 \begin{equation*}
 \begin{aligned}
 u_{\text{pair}}(r, b) &= \frac{\text{PSNR}_r - \text{PSNR}_b}{0.20}
@@ -647,13 +647,17 @@ u_{\text{pair}}(r, b) &= \frac{\text{PSNR}_r - \text{PSNR}_b}{0.20}
   - 0.35\frac{E_{\text{warp},r} - E_{\text{warp},b}}{0.08\,E_{\text{warp},b}},
 \end{aligned}
 \end{equation*}
-for paired clips, and
+for paired evaluations, and
 \begin{equation*}
 u_{\text{blind}}(r, b) = \frac{\text{MUSIQ}_r - \text{MUSIQ}_b}{3.0}
   - 0.35\frac{E_{\text{warp},r} - E_{\text{warp},b}}{0.05\,E_{\text{warp},b}}
 \end{equation*}
 for blind VideoLQ clips, with $U_{\text{5reg}} = \frac{1}{155}\sum_{i=1}^{155} u_i$.
-Note that zero-shot base scores $U_{\text{5reg}} \equiv 0$, and paired two-sided Wilcoxon signed-rank tests (\cref{tab:router_ablation}) compare clip-level $u_i$ vectors directly.
+Zero-shot base scores $U_{\text{5reg}} \equiv 0$, and main \cref{tab:router_ablation} reports two-sided paired Wilcoxon signed-rank tests over the 155 clip--degradation pairs.
+To verify that shared REDS source scenes do not drive significance, we ran a 10,000-resample \textbf{cluster-stratified bootstrap} that resamples the 30 REDS source clips as intact 3-regime blocks alongside the 15 MVSR4x and 50 VideoLQ clips while keeping the exact $1/155$ weights:
+\texttt{AdaWSI-Phys} vs.\ \texttt{Const-Mean} yields mean gain $+0.293$ with 95\% CI \textbf{$[+0.130, +0.476]$} on RBV and $+0.190$ with 95\% CI \textbf{$[+0.056, +0.383]$} on RVF ($P(\le 0){=}10^{-4}$ on both);
+\texttt{AdaWSI-Phys} vs.\ \texttt{Shuffled} yields 95\% CIs \textbf{$[+0.181, +0.490]$} (RBV) and \textbf{$[+0.062, +0.407]$} (RVF).
+All intervals lie strictly above zero, confirming robustness to shared-source correlation.
 
 \noindent\textbf{Full 5-Regime Ridge Curves and Unified \texttt{AdaSoup-ReCal} Breakdown.}
 \cref{fig:supp_ridge_5reg} plots the full 1D decoupled ridge ($\alpha_{\text{head}}{=}1.0, \alpha_{\text{prop}}{\in}[0, 1]$) across both CNN (RealBasicVSR) and Transformer (RealViformer) backbones on four representative regimes, showing how \texttt{AdaWSI-Phys} and zero-fit \texttt{AdaWSI-Phys-Zero} track the optimal regime-dependent trade-off compared against \texttt{Const-Mean} and \texttt{Ridge}.
