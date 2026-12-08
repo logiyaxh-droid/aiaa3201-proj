@@ -3,42 +3,42 @@
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Unified single-build real-world $\times 4$ VSR benchmark on REDS-Real} (30$\times$9 = 270 frames; GT $\Ewarp{=}5.757$). Analytic Bicubic is italicized; bold marks best learned score. ${}^*$In-loss DISTS (AlexNet LPIPS is independent). 720p latency on RTX~5070 (RBV; $36.4$\,FPS on RTX~4090) and ${}^\dagger$RTX~4090 (DOVE, OSEDiff, RVF). ``4-Win'' beats zero-shot base on PSNR, LPIPS, DISTS, and temporal stability ($\Ewarp$ on RBV; \tlp{} on RVF).}
+\caption{\textbf{Unified single-build real-world $\times 4$ VSR benchmark on REDS-Real} (30$\times$9 = 270 frames; GT $\Ewarp{=}5.757$). Analytic Bicubic is italicized; bold marks best learned score. ${}^*$In-loss DISTS (AlexNet LPIPS is independent). 720p latency on RTX~5070 (RBV; $36.4$\,FPS on RTX~4090) and ${}^\dagger$RTX~4090 (DOVE, OSEDiff, RVF). ``4-Win'' beats zero-shot base on PSNR, LPIPS, DISTS, and the listed temporal metric, shown separately for \tlp{} and $\Ewarp$ to reflect their distinct physical roles (\cref{sec:exploration}).}
 \label{tab:reds_real}
 \scriptsize
-\setlength{\tabcolsep}{3.4pt}
+\setlength{\tabcolsep}{3.0pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{llcccccccc}
+\begin{tabular}{llccccccccc}
 \toprule
-Method & Architecture / Params & ms/f (FPS) & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & DISTS$^*$ $\downarrow$ & \tlp{} $\downarrow$ & $\Ewarp$ $\downarrow$ & 4-Win \\
+Method & Architecture / Params & ms/f (FPS) & PSNR $\uparrow$ & SSIM $\uparrow$ & LPIPS $\downarrow$ & DISTS$^*$ $\downarrow$ & \tlp{} $\downarrow$ & $\Ewarp$ $\downarrow$ & 4-Win (\tlp) & 4-Win ($\Ewarp$) \\
 \midrule
-\textit{Bicubic $\times 4$ (ref.)} & \textit{Analytic / ---} & \textit{---} & \textit{21.461} & \textit{0.5120} & \textit{0.7186} & \textit{0.3376} & \textit{0.0622} & \textit{4.781} & \textit{---} \\
+\textit{Bicubic $\times 4$ (ref.)} & \textit{Analytic / ---} & \textit{---} & \textit{21.461} & \textit{0.5120} & \textit{0.7186} & \textit{0.3376} & \textit{0.0622} & \textit{4.781} & \textit{---} & \textit{---} \\
 \midrule
-DOVE~\cite{chen2025dove} & Zero-shot Vid-Diff / $\sim$5B & 978$^\dagger$ (1.02) & 21.328 & \textbf{0.5155} & 0.4977 & 0.2321 & 0.0423 & 5.688 & --- \\
-OSEDiff~\cite{wu2024osediff} & Zero-shot Img-Diff / $\sim$1.3B & 439$^\dagger$ (2.28) & 20.036 & 0.4409 & 0.4587 & 0.2074 & 0.0472 & 10.782 & --- \\
-RBV $\to$ OSEDiff & Zero-shot chain / $\sim$1.3B & 491$^\dagger$ (2.04) & 19.915 & 0.4814 & 0.4814 & 0.2082 & \textbf{0.0329} & 8.289 & --- \\
+DOVE~\cite{chen2025dove} & Zero-shot Vid-Diff / $\sim$5B & 978$^\dagger$ (1.02) & 21.328 & \textbf{0.5155} & 0.4977 & 0.2321 & 0.0423 & 5.688 & --- & --- \\
+OSEDiff~\cite{wu2024osediff} & Zero-shot Img-Diff / $\sim$1.3B & 439$^\dagger$ (2.28) & 20.036 & 0.4409 & 0.4587 & 0.2074 & 0.0472 & 10.782 & --- & --- \\
+RBV $\to$ OSEDiff & Zero-shot chain / $\sim$1.3B & 491$^\dagger$ (2.04) & 19.915 & 0.4814 & 0.4814 & 0.2082 & \textbf{0.0329} & 8.289 & --- & --- \\
 \midrule
-\multicolumn{10}{l}{\textbf{Architecture 1: RealBasicVSR~\cite{chan2022realbasicvsr} (Bidirectional CNN, 6.29M total / 3.37M trainable)}} \\
-RealBasicVSR (0,\,0) & Zero-shot base (1$\times$) & 52.5 (19.1) & 21.305 & 0.5111 & 0.4674 & 0.2167 & 0.0338 & 6.056 & Base \\
-RBV Stage-1 B1 (1,\,1) & In-domain FT (1$\times$) & 52.5 (19.1) & 21.109 & 0.4670 & 0.4359 & 0.1573 & 0.0461 & 6.074 & No \\
-RBV Output blend (0.5) & FT + Out Interp (2$\times$) & 104.9 (9.5) & 21.473 & 0.5066 & 0.4394 & 0.1801 & 0.0456 & 5.248 & Yes (2$\times$) \\
-RBV Uniform WSI (0.5,\,0.5) & FT + Uniform WSI (1$\times$) & 52.5 (19.1) & 21.252 & 0.4918 & 0.4252 & 0.1793 & 0.0394 & 6.002 & No \\
-RBV Prop / Head only & (1,\,0) / (0,\,1) (1$\times$) & 52.5 (19.1) & 20.80 / 21.51 & .457 / .516 & .421 / .479 & .170 / .211 & .047 / .035 & 6.64 / 5.61 & No / No \\
+\multicolumn{11}{l}{\textbf{Architecture 1: RealBasicVSR~\cite{chan2022realbasicvsr} (Bidirectional CNN, 6.29M total / 3.37M trainable)}} \\
+RealBasicVSR (0,\,0) & Zero-shot base (1$\times$) & 52.5 (19.1) & 21.305 & 0.5111 & 0.4674 & 0.2167 & 0.0338 & 6.056 & Base & Base \\
+RBV Stage-1 B1 (1,\,1) & In-domain FT (1$\times$) & 52.5 (19.1) & 21.109 & 0.4670 & 0.4359 & 0.1573 & 0.0461 & 6.074 & No & No \\
+RBV Output blend (0.5) & FT + Out Interp (2$\times$) & 104.9 (9.5) & 21.473 & 0.5066 & 0.4394 & 0.1801 & 0.0456 & 5.248 & No & Yes (2$\times$) \\
+RBV Uniform WSI (0.5,\,0.5) & FT + Uniform WSI (1$\times$) & 52.5 (19.1) & 21.252 & 0.4918 & 0.4252 & 0.1793 & 0.0394 & 6.002 & No & No \\
+RBV Prop / Head only & (1,\,0) / (0,\,1) (1$\times$) & 52.5 (19.1) & 20.80 / 21.51 & .457 / .516 & .421 / .479 & .170 / .211 & .047 / .035 & 6.64 / 5.61 & No / No & No / No \\
 \rowcolor{oursrow}
-\textbf{RBV Decoupled WSI (0.3,\,1.0)} & FT + Decoupled WSI (1$\times$) & 52.5 (19.1) & 21.431 & 0.5038 & 0.4477 & 0.1838 & 0.0355 & 5.723 & \textbf{Yes (1$\times$)} \\
+\textbf{RBV Decoupled WSI (0.3,\,1.0)} & FT + Decoupled WSI (1$\times$) & 52.5 (19.1) & 21.431 & 0.5038 & 0.4477 & 0.1838 & 0.0355 & 5.723 & No & \textbf{Yes (1$\times$)} \\
 \rowcolor{oursrow}
-\textbf{RBV Decoupled WSI (0.5,\,1.0)} & FT + Decoupled WSI (1$\times$) & 52.5 (19.1) & 21.359 & 0.4937 & 0.4354 & 0.1710 & 0.0387 & 5.812 & \textbf{Yes (1$\times$)} \\
+\textbf{RBV Decoupled WSI (0.5,\,1.0)} & FT + Decoupled WSI (1$\times$) & 52.5 (19.1) & 21.359 & 0.4937 & 0.4354 & 0.1710 & 0.0387 & 5.812 & No & \textbf{Yes (1$\times$)} \\
 \midrule
-\multicolumn{10}{l}{\textbf{Architecture 2: RealViformer~\cite{zhang2024realviformer} (Unidirectional Channel-Attention Transformer U-Net, 5.82M total / 4.38M trainable)}} \\
-RealViformer (0,\,0) & Zero-shot base (1$\times$) & 22.4$^\dagger$ (44.6) & 21.391 & 0.5089 & 0.4365 & 0.2271 & 0.0405 & 5.279 & Base \\
-RVF Stage-1 FT (1,\,1) & In-domain FT (1$\times$) & 22.4$^\dagger$ (44.6) & 20.959 & 0.4748 & 0.4132 & \textbf{0.1437} & 0.0470 & 5.387 & No \\
-RVF Output blend (0.5) & FT + Out Interp (2$\times$) & 44.9$^\dagger$ (22.3) & \textbf{21.512} & 0.5097 & 0.4280 & 0.1829 & 0.0516 & \textbf{4.666} & $\Ewarp$ only \\
-RVF Uniform WSI (0.5,\,0.5) & FT + Uniform WSI (1$\times$) & 22.4$^\dagger$ (44.6) & 21.406 & 0.5005 & \textbf{0.4049} & 0.1656 & 0.0422 & 5.283 & No \\
-RVF Prop / Head only & (1,\,0) / (0,\,1) (1$\times$) & 22.4$^\dagger$ (44.6) & 20.90 / 21.43 & .481 / .505 & .407 / .437 & .160 / .201 & .051 / .036 & 5.27 / 5.33 & No / No \\
+\multicolumn{11}{l}{\textbf{Architecture 2: RealViformer~\cite{zhang2024realviformer} (Unidirectional Channel-Attention Transformer U-Net, 5.82M total / 4.38M trainable)}} \\
+RealViformer (0,\,0) & Zero-shot base (1$\times$) & 22.4$^\dagger$ (44.6) & 21.391 & 0.5089 & 0.4365 & 0.2271 & 0.0405 & 5.279 & Base & Base \\
+RVF Stage-1 FT (1,\,1) & In-domain FT (1$\times$) & 22.4$^\dagger$ (44.6) & 20.959 & 0.4748 & 0.4132 & \textbf{0.1437} & 0.0470 & 5.387 & No & No \\
+RVF Output blend (0.5) & FT + Out Interp (2$\times$) & 44.9$^\dagger$ (22.3) & \textbf{21.512} & 0.5097 & 0.4280 & 0.1829 & 0.0516 & \textbf{4.666} & No & Yes (2$\times$) \\
+RVF Uniform WSI (0.5,\,0.5) & FT + Uniform WSI (1$\times$) & 22.4$^\dagger$ (44.6) & 21.406 & 0.5005 & \textbf{0.4049} & 0.1656 & 0.0422 & 5.283 & No & No \\
+RVF Prop / Head only & (1,\,0) / (0,\,1) (1$\times$) & 22.4$^\dagger$ (44.6) & 20.90 / 21.43 & .481 / .505 & .407 / .437 & .160 / .201 & .051 / .036 & 5.27 / 5.33 & No / No & No / No \\
 \rowcolor{oursrow}
-\textbf{RVF Decoupled WSI (0.3,\,1.0)} & FT + Decoupled WSI (1$\times$) & \textbf{22.4$^\dagger$ (44.6)} & 21.444 & 0.5000 & 0.4174 & 0.1685 & 0.0364 & 5.456 & \textbf{Yes (1$\times$, \tlp)} \\
+\textbf{RVF Decoupled WSI (0.3,\,1.0)} & FT + Decoupled WSI (1$\times$) & \textbf{22.4$^\dagger$ (44.6)} & 21.444 & 0.5000 & 0.4174 & 0.1685 & 0.0364 & 5.456 & \textbf{Yes (1$\times$)} & No \\
 \rowcolor{oursrow}
-\textbf{RVF Decoupled WSI (0.5,\,1.0)} & FT + Decoupled WSI (1$\times$) & \textbf{22.4$^\dagger$ (44.6)} & 21.404 & 0.4958 & 0.4099 & 0.1540 & 0.0390 & 5.411 & \textbf{Yes (1$\times$, \tlp)} \\
+\textbf{RVF Decoupled WSI (0.5,\,1.0)} & FT + Decoupled WSI (1$\times$) & \textbf{22.4$^\dagger$ (44.6)} & 21.404 & 0.4958 & 0.4099 & 0.1540 & 0.0390 & 5.411 & \textbf{Yes (1$\times$)} & No \\
 \bottomrule
 \end{tabular}%
 }
@@ -46,7 +46,7 @@ RVF Prop / Head only & (1,\,0) / (0,\,1) (1$\times$) & 22.4$^\dagger$ (44.6) & 2
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.80\linewidth]{fig_wsi_2d_heatmap.pdf}
+\includegraphics[width=0.76\linewidth]{fig_wsi_2d_heatmap.pdf}
 \caption{\textbf{Cross-architecture $5\times 5$ functional decoupling grids ($\alpha_{\text{prop}} \times \alpha_{\text{head}}$, 1-pass WSI, 30$\times$9 REDS-Real).} \textbf{Top:} RealBasicVSR (CNN). \textbf{Bottom:} RealViformer (Transformer). Both exhibit the identical gradient: $\alpha_{\text{prop}}$ cuts LPIPS while dropping PSNR/stability, whereas $\alpha_{\text{head}}$ restores PSNR and stability ($\Ewarp$ on RBV; \tlp{} on RVF). Green-boxed 4-axis wins concentrate in $\alpha_{\text{head}} > \alpha_{\text{prop}}$: diagonal scores \textbf{0/5} under $\Ewarp$ on both; \textbf{7/8} off-diagonal under \tlp{} on RVF.}
 \label{fig:wsi_heatmap}
 \end{figure*}
@@ -64,7 +64,7 @@ Consequently, 1-pass 4-axis wins concentrate in $\alpha_{\text{head}} > \alpha_{
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.92\linewidth]{fig_mechanistic_proof.pdf}
+\includegraphics[width=0.86\linewidth]{fig_mechanistic_proof.pdf}
 \caption{\textbf{Three-part mechanistic proof across CNN (RBV), Transformer (RVF), and non-recurrent EDVR-L control.} \textbf{(a) Spectral PSD:} Bases are HF-starved on REDS-Real ($0.23$--$0.31\times$ GT) yet \emph{already overshot} on optical MVSR4x ($1.21$--$1.47\times$ GT); \texttt{Prop(1,0)} drives MVSR4x to $1.56$--$2.09\times$ GT while \texttt{Head(0,1)} pulls it toward GT. \textbf{(b) Recurrent growth vs.\ non-recurrent control:} Over 25 unseen frames, recurrent \texttt{Prop(1,0)} drift grows $+60\%$--$86\%$, whereas non-recurrent \textbf{EDVR-L} body stays flat ($0.97\times$) and heads stay $0.02$--$0.03$. \textbf{(c) Sub-module flip:} Fidelity/stability flips precisely at \texttt{PixelShuffle}.}
 \label{fig:mechanism}
 \end{figure*}
@@ -114,84 +114,121 @@ Audit / Eval Set & Variant ($\alpha_p, \alpha_h$) & PSNR $\uparrow$ & LPIPS $\do
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Unified 5-regime true 1-pass evaluation across 155 unseen clips on RTX~4090} ($36.4$\,FPS @ 720p, overhead $1.14\%$--$1.28\%$). \texttt{AdaWSI-Phys} beats \texttt{Const-Mean}, \texttt{Shuffled}, \texttt{CleanOnly}, \texttt{Ridge}, and \texttt{MLP} on pooled $U_{\text{5reg}}$; \texttt{Head Re-Cal} solves the 1-pass MVSR4x LPIPS barrier on both backbones (mild GAN $\lambda_{\text{adv}}{=}0.0015$ recovers VideoLQ MUSIQ); 3-Endpoint \texttt{AdaSoup-Phys} dominates static 50/50 soups across all paired regimes on \emph{both} CNN and Transformer.}
+\caption{\textbf{Complete five-regime true 1-pass evaluation across all 155 unseen clips on RTX~4090} ($36.4$\,FPS @ 720p, overhead $1.14\%$--$1.28\%$). Every row reports a single, unmixed configuration across all five regimes (30 Bicubic + 30 Mild + 15 MVSR4x + 30 REDS-Real + 50 VideoLQ = 155 clips; router ablations and pooled $U_{\text{5reg}}$ significance appear in \cref{tab:router_ablation}, VideoLQ HR $\Ewarp$ in Supplement).}
 \label{tab:adawsi_5reg}
 \scriptsize
-\setlength{\tabcolsep}{2.9pt}
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{llccccccccccc}
+\begin{tabular}{llcccccccccc}
 \toprule
-Arch & Method (Passes) & $U_{\text{5reg}}$ $\uparrow$ & \multicolumn{2}{c}{REDS-Bicubic (30$\times$9)} & \multicolumn{2}{c}{MVSR4x (15$\times$5)} & \multicolumn{3}{c}{REDS-Real (30$\times$9)} & \multicolumn{2}{c}{VideoLQ (50$\times$5)} \\
-\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}
- & & & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & $\Ewarp$ $\downarrow$ & MUSIQ $\uparrow$ & HR $\Ewarp$ $\downarrow$ \\
+Arch & Method [Passes] & \multicolumn{2}{c}{REDS-Bicubic (30$\times$9)} & \multicolumn{2}{c}{REDS-Mild (30$\times$9)} & \multicolumn{2}{c}{MVSR4x (15$\times$5)} & \multicolumn{3}{c}{REDS-Real (30$\times$9)} & VideoLQ (50$\times$5) \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-11}\cmidrule(lr){12-12}
+ & & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & $\Ewarp$ $\downarrow$ & MUSIQ $\uparrow$ \\
 \midrule
 \multirow{10}{*}{\rotatebox{90}{\textbf{RealBasicVSR (CNN)}}}
- & Zero-shot Base (0,0) [1$\times$] & $+0.000$ & 26.923 & 0.1673 & 22.074 & 0.3948 & 21.305 & 0.4674 & 6.056 & 48.110 & 25.550 \\
- & Fixed \texttt{p000} / \texttt{p030} / \texttt{p050} [1$\times$] & $+.15$/$1.61$/$1.19$ & 27.14 & 0.168 & 22.35/22.30 & .389/.413 & 21.43/21.36 & .448/.435 & 5.72/5.81 & 51.7/54.5 & 24.53 \\
- & 2-pass \texttt{Out(0.5)} [2$\times$] & $+0.589$ & 27.315 & 0.1774 & 22.255 & 0.3926 & 21.473 & 0.4394 & \textbf{5.249} & 52.464 & 24.616 \\
- & \texttt{CleanOnly} / \texttt{Ridge} / \texttt{MLP} [1$\times$] & $+1.50$--$1.57$ & 27.12 & 0.169 & 22.26 & 0.424 & 21.38 & 0.438 & 5.79 & \textbf{54.62} & 24.54 \\
- & \texttt{Const-Mean} / \texttt{Shuffled} [1$\times$] & $+1.47$/$+1.43$ & 27.122 & 0.1685 & 22.274 & 0.4190 & 21.392 & 0.4397 & 5.775 & 53.299 & 24.543 \\
- & \cellcolor{oursrow}\textbf{\texttt{AdaWSI-Phys} [TrainCal, 1$\times$]} & \cellcolor{oursrow}\textbf{$+1.765$} & \cellcolor{oursrow}27.125 & \cellcolor{oursrow}0.1687 & \cellcolor{oursrow}22.304 & \cellcolor{oursrow}0.4083 & \cellcolor{oursrow}21.368 & \cellcolor{oursrow}0.4363 & \cellcolor{oursrow}5.805 & \cellcolor{oursrow}53.617 & \cellcolor{oursrow}24.551 \\
- & \cellcolor{oursrow}\textbf{\texttt{Head Re-Cal} (GAN-free/Mild) [1$\times$]} & \cellcolor{oursrow}--- & \cellcolor{oursrow}27.34/27.31 & \cellcolor{oursrow}.185/.185 & \cellcolor{oursrow}22.44/22.40 & \cellcolor{oursrow}.388/.389 & \cellcolor{oursrow}\textbf{21.49}/21.45 & \cellcolor{oursrow}.436/.433 & \cellcolor{oursrow}5.33/5.41 & \cellcolor{oursrow}49.0/51.4 & \cellcolor{oursrow}\textbf{24.25} \\
- & Static 50/50 Soup / \texttt{B1\_mixed} [1$\times$] & --- & 27.52/27.34 & .161/.166 & 22.41/22.28 & .410/.420 & 21.43/21.25 & .448/.439 & 5.71/5.97 & 51.1/52.1 & 24.56 \\
- & \cellcolor{oursrow}\textbf{3-Endpoint \texttt{AdaSoup-Phys} [1$\times$]} & \cellcolor{oursrow}--- & \cellcolor{oursrow}27.707 & \cellcolor{oursrow}\textbf{0.1579} & \cellcolor{oursrow}22.455 & \cellcolor{oursrow}0.4023 & \cellcolor{oursrow}21.364 & \cellcolor{oursrow}0.4356 & \cellcolor{oursrow}5.795 & \cellcolor{oursrow}51.066 & \cellcolor{oursrow}24.644 \\
- & \cellcolor{oursrow}\textbf{Unified \texttt{AdaSoup-ReCal} [1$\times$]} & \cellcolor{oursrow}--- & \cellcolor{oursrow}\textbf{28.035} & \cellcolor{oursrow}0.1740 & \cellcolor{oursrow}\textbf{22.526} & \cellcolor{oursrow}\textbf{0.3861} & \cellcolor{oursrow}21.438 & \cellcolor{oursrow}\textbf{0.4327} & \cellcolor{oursrow}5.421 & \cellcolor{oursrow}50.06$^\ddagger$ & \cellcolor{oursrow}24.465 \\
+ & Zero-shot Base (0,0) [1$\times$] & 26.923 & 0.1673 & 26.572 & 0.1803 & 22.074 & 0.3948 & 21.305 & 0.4674 & 6.056 & 48.11 \\
+ & Fixed WSI (0.3,\,1.0) [1$\times$] & 27.144 & 0.1682 & 26.755 & 0.1797 & 22.295 & 0.4125 & 21.431 & 0.4477 & 5.723 & 51.68 \\
+ & Fixed WSI (0.5,\,1.0) [1$\times$] & 27.089 & 0.1698 & 26.690 & 0.1800 & 22.260 & 0.4235 & 21.360 & 0.4354 & 5.812 & \textbf{54.51} \\
+ & 2-pass \texttt{Out(0.5)} [2$\times$] & 27.315 & 0.1774 & 26.928 & 0.1863 & 22.255 & 0.3926 & 21.473 & 0.4394 & \textbf{5.249} & 52.46 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaWSI-Phys} [1$\times$]} & \cellcolor{oursrow}27.125 & \cellcolor{oursrow}0.1687 & \cellcolor{oursrow}26.736 & \cellcolor{oursrow}0.1793 & \cellcolor{oursrow}22.304 & \cellcolor{oursrow}0.4083 & \cellcolor{oursrow}21.368 & \cellcolor{oursrow}0.4363 & \cellcolor{oursrow}5.805 & \cellcolor{oursrow}53.62 \\
+ & \cellcolor{oursrow}\texttt{Head Re-Cal (GAN-free, zero)} [1$\times$] & \cellcolor{oursrow}27.337 & \cellcolor{oursrow}0.1854 & \cellcolor{oursrow}26.968 & \cellcolor{oursrow}0.1974 & \cellcolor{oursrow}22.438 & \cellcolor{oursrow}0.3883 & \cellcolor{oursrow}\textbf{21.486} & \cellcolor{oursrow}0.4363 & \cellcolor{oursrow}5.328 & \cellcolor{oursrow}49.00 \\
+ & \cellcolor{oursrow}\texttt{Head Re-Cal (Mild-GAN, phys)} [1$\times$] & \cellcolor{oursrow}27.307 & \cellcolor{oursrow}0.1845 & \cellcolor{oursrow}26.934 & \cellcolor{oursrow}0.1943 & \cellcolor{oursrow}22.374 & \cellcolor{oursrow}0.3972 & \cellcolor{oursrow}21.445 & \cellcolor{oursrow}0.4328 & \cellcolor{oursrow}5.414 & \cellcolor{oursrow}51.40 \\
+ & \cellcolor{oursrow}\textbf{3-Endpoint \texttt{AdaSoup-Phys} [1$\times$]} & \cellcolor{oursrow}27.707 & \cellcolor{oursrow}\textbf{0.1579} & \cellcolor{oursrow}27.324 & \cellcolor{oursrow}\textbf{0.1684} & \cellcolor{oursrow}22.455 & \cellcolor{oursrow}0.4023 & \cellcolor{oursrow}21.364 & \cellcolor{oursrow}0.4356 & \cellcolor{oursrow}5.795 & \cellcolor{oursrow}51.07 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaSoup-ReCal (zero)} [1$\times$]} & \cellcolor{oursrow}\textbf{28.035} & \cellcolor{oursrow}0.1740 & \cellcolor{oursrow}\textbf{27.636} & \cellcolor{oursrow}0.1831 & \cellcolor{oursrow}\textbf{22.526} & \cellcolor{oursrow}\textbf{0.3861} & \cellcolor{oursrow}21.438 & \cellcolor{oursrow}\textbf{0.4327} & \cellcolor{oursrow}5.421 & \cellcolor{oursrow}48.59 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaSoup-Hybrid-ReCal} [1$\times$]} & \cellcolor{oursrow}27.723 & \cellcolor{oursrow}0.1582 & \cellcolor{oursrow}27.335 & \cellcolor{oursrow}0.1687 & \cellcolor{oursrow}22.426 & \cellcolor{oursrow}0.3991 & \cellcolor{oursrow}21.436 & \cellcolor{oursrow}\textbf{0.4327} & \cellcolor{oursrow}5.432 & \cellcolor{oursrow}50.06 \\
 \midrule
 \multirow{10}{*}{\rotatebox{90}{\textbf{RealViformer (Transf.)}}}
- & Zero-shot Base (0,0) [1$\times$] & $+0.000$ & 26.666 & 0.1494 & 22.732 & 0.3814 & 21.391 & 0.4365 & 5.279 & 46.054 & \textbf{23.569} \\
- & Fixed \texttt{p000} / \texttt{p030} / \texttt{p050} [1$\times$] & $+.67$/$1.73$/$1.93$ & 26.85 & 0.148 & 22.58/22.51 & .387/.388 & 21.44/21.40 & .417/\textbf{.410} & 5.46/5.41 & 50.3/\textbf{52.5} & 24.04 \\
- & 2-pass \texttt{Out(0.5)} [2$\times$] & $+0.975$ & 27.088 & 0.1607 & 22.751 & \textbf{0.3639} & \textbf{21.512} & 0.4280 & \textbf{4.666} & 50.615 & 23.947 \\
- & \texttt{CleanOnly} / \texttt{Ridge} / \texttt{MLP} [1$\times$] & $+1.92$--$1.96$ & 26.82 & 0.149 & 22.54 & 0.387 & 21.42 & 0.411 & 5.42 & 51.95 & 24.27 \\
- & \texttt{Const-Mean} / \texttt{Shuffled} [1$\times$] & $+1.91$/$+1.88$ & 26.822 & 0.1491 & 22.537 & 0.3874 & 21.426 & 0.4121 & 5.435 & 51.646 & 24.228 \\
- & \cellcolor{oursrow}\textbf{\texttt{AdaWSI-Phys} [TrainCal, 1$\times$]} & \cellcolor{oursrow}\textbf{$+2.097$} & \cellcolor{oursrow}26.817 & \cellcolor{oursrow}0.1491 & \cellcolor{oursrow}22.628 & \cellcolor{oursrow}0.3855 & \cellcolor{oursrow}21.406 & \cellcolor{oursrow}0.4104 & \cellcolor{oursrow}5.409 & \cellcolor{oursrow}51.997 & \cellcolor{oursrow}24.264 \\
- & \cellcolor{oursrow}\textbf{\texttt{Head Re-Cal} (GAN-free/Mild) [1$\times$]} & \cellcolor{oursrow}--- & \cellcolor{oursrow}26.87/26.96 & \cellcolor{oursrow}.167/.166 & \cellcolor{oursrow}22.64/22.61 & \cellcolor{oursrow}.374/.374 & \cellcolor{oursrow}21.46/21.41 & \cellcolor{oursrow}.416/.412 & \cellcolor{oursrow}5.03/5.09 & \cellcolor{oursrow}47.2/49.4 & \cellcolor{oursrow}23.91 \\
- & Static 50/50 Soup [1$\times$] & --- & 27.242 & \textbf{0.1460} & 22.651 & 0.3807 & 21.476 & 0.4194 & 5.341 & 48.836 & 24.213 \\
- & \cellcolor{oursrow}\textbf{3-Endpoint \texttt{AdaSoup-Phys} [1$\times$]} & \cellcolor{oursrow}--- & \cellcolor{oursrow}27.488 & \cellcolor{oursrow}0.1462 & \cellcolor{oursrow}22.752 & \cellcolor{oursrow}0.3804 & \cellcolor{oursrow}21.407 & \cellcolor{oursrow}0.4103 & \cellcolor{oursrow}5.394 & \cellcolor{oursrow}48.587 & \cellcolor{oursrow}24.300 \\
- & \cellcolor{oursrow}\textbf{Unified \texttt{AdaSoup-ReCal} [1$\times$]} & \cellcolor{oursrow}--- & \cellcolor{oursrow}\textbf{27.695} & \cellcolor{oursrow}0.1605 & \cellcolor{oursrow}\textbf{22.786}$^\ddagger$ & \cellcolor{oursrow}\textbf{0.3684} & \cellcolor{oursrow}21.408 & \cellcolor{oursrow}0.4119 & \cellcolor{oursrow}5.096 & \cellcolor{oursrow}46.40 & \cellcolor{oursrow}24.438 \\
+ & Zero-shot Base (0,0) [1$\times$] & 26.666 & 0.1494 & 26.350 & 0.1620 & 22.732 & 0.3814 & 21.391 & 0.4365 & 5.279 & 46.05 \\
+ & Fixed WSI (0.3,\,1.0) [1$\times$] & 26.771 & 0.1483 & 26.488 & 0.1614 & 22.584 & 0.3869 & 21.444 & 0.4174 & 5.456 & 50.30 \\
+ & Fixed WSI (0.5,\,1.0) [1$\times$] & 26.849 & 0.1500 & 26.584 & 0.1629 & 22.507 & 0.3879 & 21.404 & \textbf{0.4099} & 5.411 & \textbf{52.53} \\
+ & 2-pass \texttt{Out(0.5)} [2$\times$] & 27.088 & 0.1607 & 26.803 & 0.1732 & 22.751 & \textbf{0.3639} & \textbf{21.512} & 0.4280 & \textbf{4.666} & 50.62 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaWSI-Phys} [1$\times$]} & \cellcolor{oursrow}26.817 & \cellcolor{oursrow}0.1491 & \cellcolor{oursrow}26.544 & \cellcolor{oursrow}0.1620 & \cellcolor{oursrow}22.628 & \cellcolor{oursrow}0.3855 & \cellcolor{oursrow}21.406 & \cellcolor{oursrow}0.4104 & \cellcolor{oursrow}5.409 & \cellcolor{oursrow}52.00 \\
+ & \cellcolor{oursrow}\texttt{Head Re-Cal (GAN-free, zero)} [1$\times$] & \cellcolor{oursrow}26.865 & \cellcolor{oursrow}0.1666 & \cellcolor{oursrow}26.598 & \cellcolor{oursrow}0.1799 & \cellcolor{oursrow}22.643 & \cellcolor{oursrow}0.3738 & \cellcolor{oursrow}21.456 & \cellcolor{oursrow}0.4159 & \cellcolor{oursrow}5.030 & \cellcolor{oursrow}47.23 \\
+ & \cellcolor{oursrow}\texttt{Head Re-Cal (Mild-GAN, phys)} [1$\times$] & \cellcolor{oursrow}26.957 & \cellcolor{oursrow}0.1659 & \cellcolor{oursrow}26.713 & \cellcolor{oursrow}0.1793 & \cellcolor{oursrow}22.557 & \cellcolor{oursrow}0.3748 & \cellcolor{oursrow}21.413 & \cellcolor{oursrow}0.4122 & \cellcolor{oursrow}5.092 & \cellcolor{oursrow}49.40 \\
+ & \cellcolor{oursrow}\textbf{3-Endpoint \texttt{AdaSoup-Phys} [1$\times$]} & \cellcolor{oursrow}27.488 & \cellcolor{oursrow}\textbf{0.1462} & \cellcolor{oursrow}27.148 & \cellcolor{oursrow}\textbf{0.1611} & \cellcolor{oursrow}22.752 & \cellcolor{oursrow}0.3804 & \cellcolor{oursrow}21.407 & \cellcolor{oursrow}0.4103 & \cellcolor{oursrow}5.394 & \cellcolor{oursrow}48.59 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaSoup-ReCal (zero)} [1$\times$]} & \cellcolor{oursrow}\textbf{27.695} & \cellcolor{oursrow}0.1605 & \cellcolor{oursrow}\textbf{27.386} & \cellcolor{oursrow}0.1759 & \cellcolor{oursrow}22.691 & \cellcolor{oursrow}0.3684 & \cellcolor{oursrow}21.408 & \cellcolor{oursrow}0.4119 & \cellcolor{oursrow}5.096 & \cellcolor{oursrow}46.40 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaSoup-Hybrid-ReCal} [1$\times$]} & \cellcolor{oursrow}27.497 & \cellcolor{oursrow}0.1466 & \cellcolor{oursrow}27.153 & \cellcolor{oursrow}0.1616 & \cellcolor{oursrow}\textbf{22.786} & \cellcolor{oursrow}0.3780 & \cellcolor{oursrow}21.407 & \cellcolor{oursrow}0.4119 & \cellcolor{oursrow}5.101 & \cellcolor{oursrow}47.46 \\
 \bottomrule
 \end{tabular}%
 }
 \end{table*}
 
+\begin{table}[t]
+\centering
+\caption{\textbf{Single-pass routing ablation on $U_{\text{5reg}}$ (155 unseen clips).} Two-sided paired Wilcoxon $p$-values compare \texttt{AdaWSI-Phys} vs.\ each control (base $\equiv 0$; \texttt{Out(0.5)} $+0.589$/$+0.975$; \texttt{p000} $+0.148$/$+0.670$).}
+\label{tab:router_ablation}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+Arch & 1-Pass Router / Control & $U_{\text{5reg}}$ $\uparrow$ & $p$ vs.\ Phys & MVSR LP $\downarrow$ & RR LP $\downarrow$ & VLQ MUSIQ $\uparrow$ \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\textbf{RBV}}}
+ & Best Fixed \texttt{p030} & $+1.606$ & $0.0060$ & 0.4125 & 0.4477 & 51.68 \\
+ & \texttt{CleanOnly} & $+1.543$ & $0.075$ & 0.4203 & 0.4383 & 53.43 \\
+ & \texttt{Ridge} (10-feat) & $+1.502$ & $0.146$ & 0.4255 & 0.4378 & 54.62 \\
+ & \texttt{MLP} (10-feat) & $+1.567$ & $0.0089$ & 0.4242 & 0.4385 & \textbf{54.62} \\
+ & \texttt{Const-Mean} & $+1.471$ & $0.0021$ & 0.4190 & 0.4397 & 53.30 \\
+ & \texttt{Shuffled} & $+1.432$ & $0.0031$ & 0.4170 & 0.4409 & 53.09 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaWSI-Phys}} & \cellcolor{oursrow}\textbf{$+1.765$} & \cellcolor{oursrow}--- & \cellcolor{oursrow}\textbf{0.4083} & \cellcolor{oursrow}\textbf{0.4363} & \cellcolor{oursrow}53.62 \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\textbf{RVF}}}
+ & Best Fixed \texttt{p050} & $+1.933$ & $0.091$ & 0.3879 & \textbf{0.4099} & \textbf{52.53} \\
+ & \texttt{CleanOnly} & $+1.923$ & $0.026$ & 0.3876 & 0.4115 & 51.85 \\
+ & \texttt{Ridge} (10-feat) & $+1.931$ & $0.492$ & 0.3876 & 0.4110 & 51.95 \\
+ & \texttt{MLP} (10-feat) & $+1.956$ & $0.116$ & 0.3868 & 0.4107 & 51.82 \\
+ & \texttt{Const-Mean} & $+1.907$ & $8.0{\times}10^{-4}$ & 0.3874 & 0.4121 & 51.65 \\
+ & \texttt{Shuffled} & $+1.884$ & $0.013$ & 0.3873 & 0.4124 & 51.68 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaWSI-Phys}} & \cellcolor{oursrow}\textbf{$+2.097$} & \cellcolor{oursrow}--- & \cellcolor{oursrow}\textbf{0.3855} & \cellcolor{oursrow}0.4104 & \cellcolor{oursrow}52.00 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\linewidth]{fig_adawsi_and_recal.pdf}
-\caption{\textbf{Physical phase space and breaking the linear WSI frontier on unseen MVSR4x ($1\times$ pass).} \textbf{(a)}~Two dimensionless probes $(q, b_8)$ cleanly separate all 5 regimes (155 clips) under zero-fit \texttt{AdaWSI-Phys-Zero}. \textbf{(b, c)}~200-step Head Re-Cal, 3-Endpoint \texttt{AdaSoup-Phys}, and unified \textbf{\texttt{AdaSoup-ReCal}} leap strictly off the linear WSI ridge into the Pareto-better quadrant on both RBV ($22.526$\,dB / $0.3861$ LPIPS, beating 2-pass \texttt{Out(0.5)}) and RVF ($0.3684$ LPIPS $< \text{base } 0.3814$).}
+\includegraphics[width=0.86\linewidth]{fig_adawsi_and_recal.pdf}
+\caption{\textbf{Physical phase space and breaking the linear WSI frontier on unseen MVSR4x ($1\times$ pass).} \textbf{(a)}~Two dimensionless probes $(q, b_8)$ cleanly separate all 5 regimes (155 clips) under zero-fit \texttt{AdaWSI-Phys-Zero}. \textbf{(b, c)}~200-step \texttt{Head Re-Cal (GAN-free)}, 3-Endpoint \texttt{AdaSoup-Phys}, \texttt{AdaSoup-Hybrid-ReCal}, and \textbf{\texttt{AdaSoup-ReCal (zero)}} leap strictly off the linear WSI ridge on both RBV ($22.526$\,dB / $0.3861$ LPIPS, beating 2-pass \texttt{Out(0.5)}) and RVF (\texttt{zero}: $22.691$\,dB / $0.3684$ LPIPS; \texttt{hybrid}: $22.786$\,dB $> \text{2-pass } 22.751$ / $0.3780$ LPIPS). Point labels match \cref{tab:adawsi_5reg}.}
 \label{fig:recal_pareto}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\linewidth]{fig_horizon_dyn_soup.pdf}
+\caption{\textbf{Horizon optimum, 100-frame dynamic streaming, and cross-architecture \texttt{AdaSoup-Phys} / \texttt{AdaSoup-ReCal (zero)}.} \textbf{(a)}~5k-step RBV horizon U-curve confirms $500$--$1{,}500$ steps as the structural optimum. \textbf{(b)}~Per-chunk \texttt{AdaWSI-Phys} tracks mid-video regime shifts (clean $\to$ H.264 $\to$ defocus) on 5 unseen 100f handheld streams while lowering boundary $\Ewarp$ below fixed \texttt{p050} ($6.94$ vs.\ $7.29$ RBV; $6.00$ vs.\ $6.07$ RVF). \textbf{(c)}~3-Endpoint \texttt{AdaSoup-Phys} and \texttt{AdaSoup-ReCal (zero)} ($+1.03$--$1.11$\,dB clean/mild) dominate mixed training and static soups across both CNN (RBV) and Transformer (RVF).}
+\label{fig:horizon_dyn_soup}
 \end{figure*}
 
 \subsection{\texttt{AdaWSI-Phys}, Head Re-Cal, and \texttt{AdaSoup-Phys}}
 \label{sec:adawsi_exp}
 \label{sec:recal_soup_exp}
-We evaluate all 155 unseen clips spanning 5 regimes (\texttt{REDS-Bicubic}, \texttt{REDS-Mild}, \texttt{MVSR4x}, \texttt{REDS-Real}, \texttt{VideoLQ}) under \emph{true 1-pass GPU inference} (\cref{tab:adawsi_5reg}, \cref{fig:recal_pareto}; routers calibrated strictly on 6 synthetic REDS-train regimes with zero test leakage).
+We evaluate all 155 unseen clips across 5 regimes under \emph{true 1-pass GPU inference} (\cref{tab:adawsi_5reg,tab:router_ablation}, \cref{fig:recal_pareto}; routers calibrated strictly on 6 synthetic REDS-train regimes).
+To aggregate multi-axis gains, pooled five-regime utility $U_{\text{5reg}}$ averages clip-level normalized improvements over base across all 155 clips: the 105 paired clips (with GT) sum normalized PSNR, LPIPS, DISTS, \tlp, and $\Ewarp$ gains, while the 50 blind VideoLQ clips sum normalized MUSIQ and $\Ewarp$ gains (exact constants in Supplement).
 
 \noindent\textbf{Why Physics Beats Learned Routers and \texttt{clean\_l1}.}
-RBV's \texttt{image\_cleaning} reacts \emph{more} strongly to optical blur (MVSR4x \texttt{clean\_l1} $0.0198$) than to compressed REDS-Real ($0.0191$), misleading \texttt{CleanOnly} ($\alpha{=}0.44$ on MVSR4x); similarly, 10-feature \texttt{Ridge}/\texttt{MLP} overfit to \texttt{nsr} and assign MVSR4x $\alpha{=}0.51$--$0.54$.
-By contrast, two-probe \texttt{AdaWSI-Phys} ($b_8$ vs.\ oracle $\rho{=}+0.418, p{=}9.2{\times}10^{-6}$ RBV; $\rho{=}+0.363, p{=}1.4{\times}10^{-4}$ RVF) achieves top pooled $U_{\text{5reg}}$ on \emph{both} backbones ($+1.765$ RBV; $+2.097$ RVF) at $36.4$\,FPS @ 720p ($1.14\%$--$1.28\%$ overhead), strictly beating its exact global mean-matched \texttt{Const-Mean} control ($p{=}2.13{\times}10^{-3}$ RBV, winning simultaneously on MVSR4x LPIPS $p{=}0.013$, REDS-Real LPIPS $p{=}6.9{\times}10^{-6}$, and VideoLQ MUSIQ $p{=}3.1{\times}10^{-3}$; $p{=}8.04{\times}10^{-4}$ RVF, $93/155$ clips), \texttt{Shuffled} ($p{\le}0.013$), and fixed points.
-Calibrating on 5 \emph{unseen} smartphone clips exposes a \emph{scene-memorization bias} (REDS-train optical oracle $0.35$--$0.46$ vs.\ unseen $0.08$--$0.10$), which first-principles zero-fit \texttt{AdaWSI-Phys-Zero} eliminates completely ($\alpha{=}0.084$ on MVSR4x).
+RBV's \texttt{image\_cleaning} reacts more strongly to optical blur (MVSR4x $0.0198$) than to compressed REDS-Real ($0.0191$), misleading \texttt{CleanOnly} ($\alpha{=}0.44$); 10-feature \texttt{Ridge}/\texttt{MLP} likewise overfit to \texttt{nsr} ($\alpha{=}0.51$--$0.54$).
+Two-probe \texttt{AdaWSI-Phys} ($b_8$ vs.\ oracle $\rho{=}+0.418, p{=}9.2{\times}10^{-6}$ RBV; $\rho{=}+0.363, p{=}1.4{\times}10^{-4}$ RVF) achieves top mean $U_{\text{5reg}}$ on both backbones ($+1.765$ RBV; $+2.097$ RVF) at $36.4$\,FPS @ 720p ($1.14\%$--$1.28\%$ overhead), with significant paired Wilcoxon gains (\cref{tab:router_ablation}) over \texttt{Const-Mean} ($p{=}2.13{\times}10^{-3}$ RBV, winning MVSR4x LPIPS $p{=}0.013$, REDS-Real LPIPS $p{=}6.9{\times}10^{-6}$, VideoLQ MUSIQ $p{=}3.1{\times}10^{-3}$; $p{=}8.04{\times}10^{-4}$ RVF, $93/155$) and \texttt{Shuffled} ($p{\le}0.013$), while leading \texttt{Ridge} in mean $U_{\text{5reg}}$ ($p{=}0.146$/$0.492$) and cutting RBV MVSR4x LPIPS ($0.4083$ vs.\ $0.4255$, $p{=}0.0043$).
+Calibrating on 5 unseen smartphone clips exposes a \emph{scene-memorization bias} (train optical oracle $0.35$--$0.46$ vs.\ unseen $0.08$--$0.10$), removed by zero-fit \texttt{AdaWSI-Phys-Zero} ($\alpha{=}0.084$ on MVSR4x).
 
 \noindent\textbf{Post-WSI Head Re-Cal (GAN-Free \& Mild-GAN).}
-200-step head recalibration ($\approx 2$\,min, $1\times$ pass) breaks the linear frontier on both backbones (\cref{fig:recal_pareto}b--c, \cref{tab:adawsi_5reg}):
-GAN-free \texttt{Head Re-Cal + AdaWSI-Zero} wins 5/5 metrics on RBV MVSR4x ($22.438$\,dB, $0.3883$ LPIPS $< \text{2-pass } 0.3926$, $\Ewarp$ $2.641$) \emph{and} beats 2-pass \texttt{Out(0.5)} on REDS-Real ($21.486$\,dB, $0.4363$ LPIPS, $5.328$ $\Ewarp$), while solving the RVF 1-pass MVSR4x LPIPS barrier ($0.3738 < \text{base } 0.3814$, $\Ewarp$ $2.343 < \text{2-pass } 2.364$).
-Adding a mild adversarial term ($\lambda_{\text{adv}}^{\text{recal}}{=}0.0015$) directly resolves GAN-free VideoLQ softening, recovering MUSIQ $+0.5$--$2.2$ ($51.40$ RBV, $49.40$ RVF) while pushing REDS-Real LPIPS even sharper ($0.4328$ RBV, $0.4122$ RVF) and preserving the 1-pass MVSR4x LPIPS win ($0.3890$ RBV, $0.3744$ RVF).
+200-step head recalibration ($\approx 2$\,min, $1\times$ pass) leaps off the linear ridge (\cref{fig:recal_pareto}b--c, \cref{tab:adawsi_5reg}):
+\texttt{Head Re-Cal (GAN-free, zero)} wins 5/5 metrics on RBV MVSR4x ($22.438$\,dB, $0.3883$ LPIPS $< \text{2-pass } 0.3926$, $\Ewarp$ $2.641$), beats 2-pass \texttt{Out(0.5)} on REDS-Real, and breaks the RVF 1-pass MVSR4x LPIPS barrier ($0.3738 < \text{base } 0.3814$, $\Ewarp$ $2.343 < \text{2-pass } 2.364$).
+Mild GAN ($\lambda_{\text{adv}}^{\text{recal}}{=}0.0015$) with \texttt{AdaWSI-Phys} restores VideoLQ MUSIQ $+2.2$--$2.4$ ($51.40$/$49.40$) and sharpens REDS-Real LPIPS ($0.4328$/$0.4122$) while keeping RVF MVSR4x LPIPS below base ($0.3748$); with \texttt{AdaWSI-Zero}, it retains RBV MVSR4x LPIPS ($0.3890$/$0.3744$; $49.45$/$47.72$ MUSIQ).
 
 \noindent\textbf{Cross-Architecture \texttt{AdaSoup-Phys} \& Unified \texttt{AdaSoup-ReCal}.}
-Single-checkpoint mixed training (\texttt{B1\_mixed}) suffers gradient interference (REDS-Real PSNR $21.251 < \text{base } 21.305$).
-Dynamically merging a 500-step optical specialist with $\theta_{\text{heavy}}$ via \texttt{AdaSoup-Phys} (\cref{eq:adasoup}, $1\times$ pass) dominates static 50/50 soups across all four paired regimes on both backbones (\cref{tab:adawsi_5reg}, \cref{fig:horizon_dyn_soup}c).
-Composing \emph{both} extensions into unified 1-pass \textbf{\texttt{AdaSoup-ReCal}} (200-step optical + mild-GAN compression head recalibration + zero-floor optical throttling) achieves new all-time 1-pass records (\cref{fig:recal_pareto}b--c; MVSR4x/VideoLQ qualitative crops in Supplement): on \textbf{RBV}, \textbf{$+1.11$\,dB} clean ($28.035$), \textbf{$+1.06$\,dB} mild ($27.636$), \textbf{$22.526$\,dB / $0.3861$ LPIPS} on MVSR4x (crushing 2-pass \texttt{Out(0.5)} $22.255 / 0.3926$), and \textbf{$21.438$\,dB / $0.4327$ LPIPS} on REDS-Real ($^\ddagger$hybrid opt-head hits $50.06$ MUSIQ and $0.1582$ clean LPIPS); on \textbf{RVF}, \textbf{$+1.03$\,dB} clean ($27.695$), \textbf{$+1.04$\,dB} mild ($27.386$), \textbf{$0.3684$ LPIPS / $0.0193$ \tlp{} / $2.352$ $\Ewarp$} on MVSR4x ($^\ddagger$hybrid reaches $22.786$\,dB $> \text{2-pass } 22.751$), and $21.408$\,dB / $0.4119$ LPIPS on REDS-Real.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.95\linewidth]{fig_horizon_dyn_soup.pdf}
-\caption{\textbf{Horizon optimum, 100-frame dynamic streaming, and cross-architecture \texttt{AdaSoup-Phys} / \texttt{AdaSoup-ReCal}.} \textbf{(a)}~5k-step RBV horizon U-curve confirms $500$--$1{,}500$ steps as the structural optimum. \textbf{(b)}~Per-chunk \texttt{AdaWSI-Phys} tracks mid-video regime shifts (clean $\to$ H.264 $\to$ defocus) on 5 unseen 100f handheld streams with zero switching flicker. \textbf{(c)}~3-Endpoint \texttt{AdaSoup-Phys} and unified \texttt{AdaSoup-ReCal} ($+1.03$--$1.11$\,dB clean/mild) dominate mixed training and static soups across both CNN (RBV) and Transformer (RVF).}
-\label{fig:horizon_dyn_soup}
-\end{figure*}
+Mixed training (\texttt{B1\_mixed}) suffers gradient interference (REDS-Real PSNR $21.251 < \text{base } 21.305$), whereas 1-pass \texttt{AdaSoup-Phys} (\cref{eq:adasoup}) dominates static 50/50 soups (RBV $27.517$/$27.112$/$22.411$\,dB; RVF $27.242$/$26.924$/$22.651$\,dB) across all four paired regimes (\cref{tab:adawsi_5reg}, \cref{fig:horizon_dyn_soup}c).
+Composing both extensions yields two clean 1-pass operating points (\cref{tab:adawsi_5reg}, \cref{fig:recal_pareto}b--c):
+(i)~\textbf{\texttt{AdaSoup-ReCal (zero)}} gains $+1.11$/$+1.06$\,dB (RBV) and $+1.03$/$+1.04$\,dB (RVF) on clean/mild video and achieves the sharpest 1-pass MVSR4x LPIPS among our REDS-trained models ($0.3861$ RBV, beating 2-pass $0.3926$; $0.3684$ RVF with $0.0193$ \tlp{} and $2.352$ $\Ewarp$);
+(ii)~\textbf{\texttt{AdaSoup-Hybrid-ReCal}} (retaining the raw optical head) trades slightly softer MVSR4x LPIPS ($0.3991$/$0.3780$) for sharper clean/mild LPIPS ($0.1582$/$0.1466$), higher VideoLQ MUSIQ ($50.06$/$47.46$), and top RVF MVSR4x PSNR ($22.786$\,dB $> \text{2-pass } 22.751$).
 
 \subsection{Horizon Optimum, 100f Streams, and Honest Ablations}
 \label{sec:ablation}
 \noindent\textbf{5,000-Step Horizon \& 100-Frame Stability (\cref{fig:horizon_dyn_soup}a--b).}
 Extending RBV training ($500{\to}5{,}000$ steps, drift $1.72\%{\to}4.45\%$) erodes \texttt{WSI(0.5,\,1.0)} PSNR ($21.418{\to}21.305$\,dB), rebounds REDS LPIPS after 1,500 steps ($0.4324{\to}0.4504$), and flips MVSR4x \texttt{Out(0.5)} worse than base ($0.3828{\to}0.4026$).
-On 5 unseen 100-frame handheld streams under mid-video regime shifts (\texttt{chunk=11}, \cref{fig:horizon_dyn_soup}b), \texttt{AdaWSI-Phys} tracks transitions smoothly with \textbf{zero boundary flicker} (boundary $\Ewarp$ $6.943 < \text{p050 } 7.285$ and $< \text{base } 7.105$ on RBV; $5.996 < \text{p050 } 6.069$ on RVF); under stationary 100f 2nd-order streams (\texttt{chunk=25}), 1-pass \texttt{WSI(0.3,\,1.0)} shows zero drift, beats 2-pass \texttt{Out(0.5)} on PSNR/LPIPS/DISTS, and cuts B1 boundary spikes $-35\%$.
+On 5 unseen 100-frame handheld streams under mid-video regime shifts (\texttt{chunk=11}, \cref{fig:horizon_dyn_soup}b), \texttt{AdaWSI-Phys} tracks transitions smoothly without adding switching-flicker spikes (boundary $\Ewarp$ drops from fixed \texttt{p050}'s $7.285$ to $6.943$ on RBV, below base $7.105$, and from $6.069$ to $5.996$ on RVF); under stationary 100f 2nd-order streams (\texttt{chunk=25}), 1-pass \texttt{WSI(0.3,\,1.0)} shows negligible cumulative drift (within $0.0005$ LPIPS of base), beats 2-pass \texttt{Out(0.5)} on PSNR/LPIPS/DISTS, and cuts B1 boundary spikes $-35\%$.
 
 \noindent\textbf{Honest Attribution: Uniform Blend vs.\ Uncertainty Routing.}
 Controlled ablations on cluster REDS-Real (full table in Supplement) verify \emph{interpolation itself---not spatial $U_1$ routing---drives output-space gains}: training-time $U_1$-weighting (\bTwo, $20.546$\,dB / $0.4614$ LPIPS) trails uniform \bOne{} ($20.583$ / $0.4573$); at inference, spatial \blendSqrt{} ($20.835$ / $0.4644$) loses to its exact per-frame mean-matched uniform control \constSqrt{} ($20.943$ / $0.4594$) on 30/30 clips in PSNR and 26/30 in LPIPS.

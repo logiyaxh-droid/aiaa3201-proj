@@ -113,18 +113,20 @@ def plot_adawsi_and_recal():
 
     # Panels (b) & (c): MVSR4x Pareto breakthrough on RBV & RVF
     ridge_a = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
-    for idx, (arch, title, soup_pt, recal_soup_pt) in enumerate([
+    for idx, (arch, title, soup_pt, recal_zero_pt, recal_hyb_pt) in enumerate([
         (
             "rbv",
             "(b) RBV (CNN) · Unseen MVSR4x Frontier",
             P4["soup"]["adasoup_phys"]["datasets"]["mvsr4x"]["mean"],
             P8A["rbv"]["adasoup_recal_zero"]["datasets"]["mvsr4x"]["mean"],
+            P8A["rbv"]["adasoup_hybrid_recal"]["datasets"]["mvsr4x"]["mean"],
         ),
         (
             "rvf",
             "(c) RVF (Transf.) · Unseen MVSR4x Frontier",
             P6B["rvf_adasoup_phys"]["datasets"]["mvsr4x"]["mean"],
             P8A["rvf"]["adasoup_recal_zero"]["datasets"]["mvsr4x"]["mean"],
+            P8A["rvf"]["adasoup_hybrid_recal"]["datasets"]["mvsr4x"]["mean"],
         ),
     ]):
         ax = axes[idx + 1]
@@ -140,10 +142,11 @@ def plot_adawsi_and_recal():
         pts = [
             ("Zero-shot Base", base_m, "#718096", "s", 46),
             ("2-pass Out(0.5) [2×]", vs["out50"]["mean"], "#805ad5", "P", 70),
-            ("Linear AdaWSI [1×]", P1[arch]["results"]["adawsi_phys"]["datasets"]["mvsr4x"]["mean"], "#ff7f0e", "^", 54),
-            ("Head Re-Cal [1×]", P3[arch]["results"]["recal_adawsi_zero"]["datasets"]["mvsr4x"]["mean"], "#2ca02c", "D", 48),
+            ("AdaWSI-Phys [1×]", P1[arch]["results"]["adawsi_phys"]["datasets"]["mvsr4x"]["mean"], "#ff7f0e", "^", 54),
+            ("Head Re-Cal (GAN-free) [1×]", P3[arch]["results"]["recal_adawsi_zero"]["datasets"]["mvsr4x"]["mean"], "#2ca02c", "D", 48),
             ("AdaSoup-Phys [1×]", soup_pt, "#1f77b4", "h", 64),
-            ("AdaSoup-ReCal [1×]", recal_soup_pt, "#d62728", "*", 155),
+            ("AdaSoup-Hybrid-ReCal [1×]", recal_hyb_pt, "#e67e22", "p", 74),
+            ("AdaSoup-ReCal (zero) [1×]", recal_zero_pt, "#d62728", "*", 155),
         ]
         for lbl, m, col_c, mk, sz in pts:
             ax.scatter([m["lpips"]], [m["psnr"]], color=col_c, marker=mk, s=sz, edgecolors="white", linewidths=0.55, zorder=6, label=lbl)
@@ -158,8 +161,8 @@ def plot_adawsi_and_recal():
                 bbox=dict(boxstyle="round,pad=0.22", facecolor="#eefaf0", edgecolor="#8cc89a", lw=0.6))
 
     handles, labels = axes[1].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=7, frameon=False, bbox_to_anchor=(0.55, -0.045), columnspacing=0.9, handletextpad=0.35)
-    plt.tight_layout(rect=[0, 0.055, 1, 1])
+    fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.55, -0.075), columnspacing=1.0, handletextpad=0.35)
+    plt.tight_layout(rect=[0, 0.085, 1, 1])
     for ext in ("pdf", "png"):
         dst = os.path.join(OUT_DIR, f"fig_adawsi_and_recal.{ext}")
         fig.savefig(dst, bbox_inches="tight")
@@ -220,7 +223,7 @@ def plot_horizon_dyn_soup():
     ax.set_xlim(0, 99)
     ax.set_xlabel("Frame Index $t$ (5 Unseen 100f Streams, chunk=11)")
     ax.set_ylabel(r"Active $\alpha_{\mathrm{prop}}(t)$")
-    ax.set_title("(b) Dynamic 100f Stream: Zero Switch Flicker", fontweight="bold")
+    ax.set_title("(b) Dynamic 100f Stream: Smooth Regime Tracking", fontweight="bold")
     ax.legend(loc="lower left", frameon=True, framealpha=0.90, fontsize=6.1)
     ax.grid(alpha=0.22, lw=0.5)
 
@@ -256,9 +259,9 @@ def plot_horizon_dyn_soup():
     ax.bar(x - 2.5 * bw, [rbv_dp("mixed", d) for d, _ in regimes], width=bw, color="#ff7f0e", label="RBV B1_mixed")
     ax.bar(x - 1.5 * bw, [rbv_dp("static", d) for d, _ in regimes], width=bw, color="#9ecae1", label="RBV Static 50/50")
     ax.bar(x - 0.5 * bw, [rbv_dp("adasoup", d) for d, _ in regimes], width=bw, color="#3182bd", label="RBV AdaSoup-Phys")
-    ax.bar(x + 0.5 * bw, [rbv_dp("recal", d) for d, _ in regimes], width=bw, color="#08519c", label="RBV AdaSoup-ReCal")
+    ax.bar(x + 0.5 * bw, [rbv_dp("recal", d) for d, _ in regimes], width=bw, color="#08519c", label="RBV AdaSoup-ReCal (zero)")
     ax.bar(x + 1.5 * bw, [rvf_dp("adasoup", d) for d, _ in regimes], width=bw, color="#fb6a4a", label="RVF AdaSoup-Phys")
-    ax.bar(x + 2.5 * bw, [rvf_dp("recal", d) for d, _ in regimes], width=bw, color="#a50f15", label="RVF AdaSoup-ReCal")
+    ax.bar(x + 2.5 * bw, [rvf_dp("recal", d) for d, _ in regimes], width=bw, color="#a50f15", label="RVF AdaSoup-ReCal (zero)")
 
     ax.axhline(0.0, color="#222", lw=0.8)
     ax.set_xticks(x)

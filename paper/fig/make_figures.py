@@ -220,159 +220,190 @@ def _bi_arrow(ax, x0: float, y0: float, x1: float, y1: float,
 
 def make_pipeline_figure() -> None:
     """Authentic CVPR-style schematic: white background, Times/STIX math, real frame thumbnails,
-    unrolled temporal propagation chain, and minimal iconic modules."""
+    Stage 1 with decoupled Propagation + PixelShuffle Head, and Stage 2 showing true 1-pass
+    AdaWSI-Phys weight synthesis vs. 2-pass output-blending baseline."""
     set_cvpr_serif_style()
     patches = extract_real_patches()
 
-    # Aspect ~ 3.2 : 1 (classic CVPR 2-column method overview)
-    fig, ax = plt.subplots(figsize=(174 * MM_TO_INCH, 54 * MM_TO_INCH))
+    # Aspect ~ 2.9 : 1 (crisp CVPR 2-column method overview)
+    fig, ax = plt.subplots(figsize=(174 * MM_TO_INCH, 60 * MM_TO_INCH))
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 1.0)
     ax.axis("off")
 
-    # Subtle CVPR-style dashed separation containers (pure white fill!)
+    # Subtle CVPR-style dashed separation containers (pure white fill)
     ax.add_patch(FancyBboxPatch(
-        (0.004, 0.115), 0.596, 0.855,
+        (0.004, 0.105), 0.492, 0.875,
         boxstyle="round,pad=0.002,rounding_size=0.014",
         facecolor="#FFFFFF", edgecolor="#CBD5E1", linewidth=0.75, linestyle="--", zorder=1,
     ))
     ax.add_patch(FancyBboxPatch(
-        (0.618, 0.115), 0.378, 0.855,
+        (0.512, 0.105), 0.484, 0.875,
         boxstyle="round,pad=0.002,rounding_size=0.014",
         facecolor="#FFFFFF", edgecolor="#CBD5E1", linewidth=0.75, linestyle="--", zorder=1,
     ))
 
     # CVPR-style serif sub-captions cleanly BELOW each panel
-    ax.text(0.302, 0.045, "(a) Stage 1: Pixel-Space Multi-Frame Fine-Tuning (3.37M trainable / 6.29M total)",
-            fontsize=8.3, ha="center", va="center", color="#111827")
-    ax.text(0.807, 0.045, "(b) Stage 2: Zero-Training Output Interpolation",
-            fontsize=8.3, ha="center", va="center", color="#111827")
+    ax.text(0.250, 0.042, "(a) Stage 1: Pixel-Space Fine-Tuning (Frozen Flow, Split Prop. & Head)",
+            fontsize=8.0, ha="center", va="center", color="#111827")
+    ax.text(0.754, 0.042, "(b) Stage 2: Single-Pass Adaptive Decoupled WSI (AdaWSI-Phys, 1$\\times$ Pass)",
+            fontsize=8.0, ha="center", va="center", color="#111827")
 
-    # Palette: ultra-clean CVPR pastel tint (cool ice-blue = Frozen, warm peach = Trainable, soft sage = Loss)
+    # Palette: Frozen = ice-blue, Prop = warm peach, Head = soft teal, Probes/Loss = soft sage
     FC_FRZ, EC_FRZ, TC_FRZ = "#EEF3F8", "#5B7C99", "#1E3A5F"
-    FC_TRN, EC_TRN, TC_TRN = "#FDF0E8", "#C86D3B", "#7B341E"
+    FC_PRP, EC_PRP, TC_PRP = "#FDF0E8", "#C86D3B", "#7B341E"
+    FC_HED, EC_HED, TC_HED = "#EAF6F6", "#2B7A78", "#154D4B"
     FC_LOS, EC_LOS, TC_LOS = "#F3F7F2", "#4F7A5B", "#224B30"
 
     # ==================== (a) STAGE 1 ====================
+    # Compact legend inside top-left of Stage 1
+    ax.add_patch(Rectangle((0.014, 0.905), 0.013, 0.036, facecolor=FC_FRZ, edgecolor=EC_FRZ, lw=0.65, zorder=5))
+    ax.text(0.031, 0.923, "Frozen", fontsize=6.4, ha="left", va="center", color="#334155")
+    ax.add_patch(Rectangle((0.075, 0.905), 0.013, 0.036, facecolor=FC_PRP, edgecolor=EC_PRP, lw=0.65, zorder=5))
+    ax.text(0.092, 0.923, r"Prop. ($\Delta\theta_{\mathrm{prop}}$)", fontsize=6.4, ha="left", va="center", color=TC_PRP)
+    ax.add_patch(Rectangle((0.184, 0.905), 0.013, 0.036, facecolor=FC_HED, edgecolor=EC_HED, lw=0.65, zorder=5))
+    ax.text(0.201, 0.923, r"Head ($\Delta\theta_{\mathrm{head}}$)", fontsize=6.4, ha="left", va="center", color=TC_HED)
+
     # 1. Input 5-frame LR thumbnail stack
-    _place_stack(ax, patches["lr"], x=0.018, y=0.45, w=0.068, h=0.22, n=3, dx=0.006, dy=0.032, ec="#475569")
-    ax.text(0.058, 0.39, r"LR clip $\{I_t\}_{t=1}^{5}$", fontsize=7.6, ha="center", va="top", color="#111827")
+    _place_stack(ax, patches["lr"], x=0.015, y=0.45, w=0.056, h=0.20, n=3, dx=0.005, dy=0.028, ec="#475569")
+    ax.text(0.048, 0.405, r"LR $\{I_t\}_{t=1}^{5}$", fontsize=7.2, ha="center", va="top", color="#111827")
 
-    # 2. Frozen front-end: Image Cleaning + SpyNet
-    _draw_node(ax, 0.125, 0.64, 0.088, 0.18, "Image\nCleaning", FC_FRZ, EC_FRZ, TC_FRZ, fs=7.5)
-    _draw_node(ax, 0.125, 0.38, 0.088, 0.18, "SpyNet\nFlow", FC_FRZ, EC_FRZ, TC_FRZ, fs=7.5)
-    # Tiny subtle parameter tags underneath
-    ax.text(0.169, 0.84, "1.48M", fontsize=6.6, ha="center", va="bottom", color="#5B7C99", style="italic")
-    ax.text(0.169, 0.355, "1.44M", fontsize=6.6, ha="center", va="top", color="#5B7C99", style="italic")
+    # 2. Frozen front-end: SpyNet (+ Image Cleaning on RBV)
+    _draw_node(ax, 0.096, 0.62, 0.076, 0.19, "SpyNet\nFlow\n" + r"$\it{(1.44\mathrm{M})}$", FC_FRZ, EC_FRZ, TC_FRZ, fs=6.7)
+    _draw_node(ax, 0.096, 0.37, 0.076, 0.19, "RBV Clean\n" + r"$\it{(1.48\mathrm{M})}$" + "\nRVF: none", FC_FRZ, EC_FRZ, TC_FRZ, fs=6.3)
 
-    _arrow(ax, 0.098, 0.65, 0.124, 0.72)
-    _arrow(ax, 0.098, 0.53, 0.124, 0.47)
+    _arrow(ax, 0.082, 0.64, 0.095, 0.70)
+    _arrow(ax, 0.082, 0.52, 0.095, 0.47)
 
-    # 3. Unrolled 5-frame Bidirectional Propagation + Pixel Upsampling (Trainable)
-    # Outer soft highlight for trainable propagation block
+    # 3a. Trainable Temporal Propagation block (5 unrolled frames)
     ax.add_patch(FancyBboxPatch(
-        (0.242, 0.34), 0.238, 0.54,
+        (0.190, 0.35), 0.150, 0.50,
         boxstyle="round,pad=0.002,rounding_size=0.012",
-        facecolor="#FFF9F5", edgecolor=EC_TRN, linewidth=0.75, zorder=2,
+        facecolor="#FFF9F5", edgecolor=EC_PRP, linewidth=0.80, zorder=2,
     ))
-    ax.text(0.361, 0.855, "Bidirectional Prop. & Upsampling", fontsize=7.5,
-            ha="center", va="top", color=TC_TRN, fontweight="bold", zorder=4)
-    ax.text(0.361, 0.360, "3.37M trainable (pixel space, no 8$\\times$ VAE)", fontsize=6.7,
-            ha="center", va="bottom", color=TC_TRN, style="italic", zorder=4)
+    ax.text(0.265, 0.830, "Temporal Propagation", fontsize=7.0,
+            ha="center", va="top", color=TC_PRP, fontweight="bold", zorder=4)
+    ax.text(0.265, 0.365, r"$\Delta\theta_{\mathrm{prop}}$ (3.04/4.06M)", fontsize=6.4,
+            ha="center", va="bottom", color=TC_PRP, style="italic", zorder=4)
 
-    # 5 temporal step cells (t=1..5) with crisp forward & backward arrows
-    cell_xs = [0.250, 0.297, 0.344, 0.391, 0.438]
-    cell_w, cell_h = 0.026, 0.16
+    cell_xs = [0.197, 0.225, 0.253, 0.281, 0.309]
+    cell_w, cell_h = 0.022, 0.155
     cell_y = 0.54
     for idx, cx in enumerate(cell_xs):
         is_mid = idx in (1, 2, 3)
-        fc_c = FC_TRN if is_mid else "#F6ECE6"
-        lw_c = 0.9 if is_mid else 0.55
+        fc_c = FC_PRP if is_mid else "#F6ECE6"
+        lw_c = 0.85 if is_mid else 0.55
         _draw_node(ax, cx, cell_y, cell_w, cell_h, f"$t_{idx+1}$",
-                   fc_c, EC_TRN, TC_TRN, fs=7.3, lw=lw_c, rad=0.006, z=4)
+                   fc_c, EC_PRP, TC_PRP, fs=6.8, lw=lw_c, rad=0.005, z=4)
         if idx < 4:
-            _arrow(ax, cx + cell_w + 0.001, cell_y + cell_h * 0.72, cell_xs[idx + 1] - 0.001, cell_y + cell_h * 0.72,
-                   color=EC_TRN, lw=0.75)
-            _arrow(ax, cell_xs[idx + 1] - 0.001, cell_y + cell_h * 0.28, cx + cell_w + 0.001, cell_y + cell_h * 0.28,
-                   color=EC_TRN, lw=0.75)
+            _arrow(ax, cx + cell_w + 0.0005, cell_y + cell_h * 0.72, cell_xs[idx + 1] - 0.0005, cell_y + cell_h * 0.72,
+                   color=EC_PRP, lw=0.65)
+            _arrow(ax, cell_xs[idx + 1] - 0.0005, cell_y + cell_h * 0.28, cx + cell_w + 0.0005, cell_y + cell_h * 0.28,
+                   color=EC_PRP, lw=0.65)
 
-    # Bracket indicating middle 3 supervised frames
-    ax.plot([0.298, 0.298, 0.416, 0.416], [0.515, 0.485, 0.485, 0.515], color=EC_TRN, lw=0.75, zorder=4)
-    ax.text(0.357, 0.468, "middle-3 supervised", fontsize=6.5, ha="center", va="top", color=TC_TRN)
+    # Bracket for middle 3 supervised frames
+    ax.plot([0.226, 0.226, 0.302, 0.302], [0.515, 0.488, 0.488, 0.515], color=EC_PRP, lw=0.70, zorder=4)
+    ax.text(0.264, 0.474, "mid-3 supervised", fontsize=6.0, ha="center", va="top", color=TC_PRP)
 
-    # Arrows into trainable block
-    _arrow(ax, 0.213, 0.73, 0.242, 0.67)
-    _arrow(ax, 0.213, 0.47, 0.242, 0.55)
+    _arrow(ax, 0.173, 0.70, 0.190, 0.66)
+    _arrow(ax, 0.173, 0.47, 0.190, 0.54)
 
-    # 4. HR output thumbnail stack (3 middle frames)
-    _place_stack(ax, patches["b1"], x=0.506, y=0.47, w=0.068, h=0.22, n=3, dx=0.006, dy=0.032, ec=EC_TRN, lw=0.7)
-    ax.text(0.546, 0.41, r"$\{\hat{Y}_t\}_{t=2}^{4}$", fontsize=7.6, ha="center", va="top", color="#111827")
-    _arrow(ax, 0.480, 0.62, 0.504, 0.62)
-
-    # 5. Clean single-line loss box at bottom of Stage 1
+    # 3b. Separate Trainable PixelShuffle Head block
     _draw_node(
-        ax, 0.145, 0.145, 0.435, 0.135,
-        r"$\mathcal{L}_G = \lambda_{\mathrm{pix}}\mathcal{L}_{\mathrm{Charb}} + \lambda_{\mathrm{dists}}\mathcal{L}_{\mathrm{DISTS}} + \lambda_{\mathrm{temp}}\mathcal{L}_{\mathrm{temp}}^{\mathrm{occ}} + \lambda_{\mathrm{adv}}\mathcal{L}_{\mathrm{RaGAN}}$",
-        FC_LOS, EC_LOS, TC_LOS, fs=7.7, lw=0.75, rad=0.010,
+        ax, 0.354, 0.42, 0.068, 0.36,
+        "PixelShuffle\nHead\n" + r"$\Delta\theta_{\mathrm{head}}$" + "\n" + r"$\it{(0.34/0.32\mathrm{M})}$",
+        FC_HED, EC_HED, TC_HED, fs=6.5, lw=0.85, rad=0.010,
     )
-    _arrow(ax, 0.540, 0.345, 0.540, 0.282, color=EC_LOS, lw=0.8)
-    _arrow(ax, 0.361, 0.282, 0.361, 0.340, color=EC_TRN, lw=0.8, ls="--")
-    ax.text(0.368, 0.308, "grad", fontsize=6.4, ha="left", va="center", color=TC_TRN, style="italic")
+    _arrow(ax, 0.341, 0.60, 0.353, 0.60, color=EC_PRP, lw=0.80)
 
-    # Compact minimal legend inside top-left of Stage 1 (clear of 1.48M label)
-    ax.add_patch(Rectangle((0.016, 0.885), 0.016, 0.042, facecolor=FC_FRZ, edgecolor=EC_FRZ, lw=0.65, zorder=5))
-    ax.text(0.037, 0.906, "Frozen", fontsize=6.7, ha="left", va="center", color="#334155")
-    ax.add_patch(Rectangle((0.080, 0.885), 0.016, 0.042, facecolor=FC_TRN, edgecolor=EC_TRN, lw=0.65, zorder=5))
-    ax.text(0.101, 0.906, "Trainable", fontsize=6.7, ha="left", va="center", color="#334155")
+    # 4. HR output thumbnail stack
+    _place_stack(ax, patches["b1"], x=0.435, y=0.46, w=0.046, h=0.19, n=3, dx=0.004, dy=0.025, ec=EC_HED, lw=0.7)
+    ax.text(0.462, 0.415, r"$\{\hat{Y}_t\}_{t=2}^{4}$", fontsize=7.0, ha="center", va="top", color="#111827")
+    _arrow(ax, 0.423, 0.60, 0.434, 0.60, color=EC_HED, lw=0.80)
 
-    # ==================== (b) STAGE 2 ====================
-    # Left: Two parallel same-domain branches
-    _draw_node(ax, 0.634, 0.70, 0.088, 0.18, "Baseline\n" + r"$\theta_{\mathrm{RBV}}$",
-               FC_FRZ, EC_FRZ, TC_FRZ, fs=7.5)
-    _draw_node(ax, 0.634, 0.36, 0.088, 0.18, "Stage-1\n" + r"$\theta_{\mathrm{B1}}$",
-               FC_TRN, EC_TRN, TC_TRN, fs=7.5)
+    # 5. Single-line loss box at bottom of Stage 1
+    _draw_node(
+        ax, 0.096, 0.135, 0.386, 0.135,
+        r"$\mathcal{L}_G = \lambda_{\mathrm{pix}}\mathcal{L}_{\mathrm{Charb}} + \lambda_{\mathrm{perc}}\mathcal{L}_{\mathrm{perc}} + \lambda_{\mathrm{temp}}\mathcal{L}_{\mathrm{temp}}^{\mathrm{occ}} + \lambda_{\mathrm{adv}}\mathcal{L}_{\mathrm{RaGAN}}$",
+        FC_LOS, EC_LOS, TC_LOS, fs=7.1, lw=0.75, rad=0.010,
+    )
+    _arrow(ax, 0.462, 0.355, 0.462, 0.273, color=EC_LOS, lw=0.75)
+    _arrow(ax, 0.265, 0.273, 0.265, 0.348, color=EC_PRP, lw=0.75, ls="--")
+    _arrow(ax, 0.388, 0.273, 0.388, 0.418, color=EC_HED, lw=0.75, ls="--")
+    ax.text(0.272, 0.305, "grad", fontsize=6.1, ha="left", va="center", color=TC_PRP, style="italic")
 
-    # Real output thumbnails Y_RBV and Y_B1
-    _place_thumb(ax, patches["rbv"], x=0.742, y=0.68, w=0.068, h=0.225, ec=EC_FRZ, lw=0.75)
-    ax.text(0.776, 0.658, r"$Y_{\mathrm{RBV}}$", fontsize=7.5, ha="center", va="top", color="#111827")
+    # ==================== (b) STAGE 2 (1-PASS ADAWSI-PHYS) ====================
+    # 1. Input LR clip on lower-left of Stage 2 (leaves top corridor clean for weight handoff)
+    _place_stack(ax, patches["lr"], x=0.522, y=0.41, w=0.048, h=0.185, n=3, dx=0.004, dy=0.022, ec="#475569")
+    ax.text(0.550, 0.375, r"Unseen LR $X$", fontsize=6.8, ha="center", va="top", color="#111827")
 
-    _place_thumb(ax, patches["b1"], x=0.742, y=0.335, w=0.068, h=0.225, ec=EC_TRN, lw=0.75)
-    ax.text(0.776, 0.313, r"$Y_{\mathrm{B1}}$", fontsize=7.5, ha="center", va="top", color="#111827")
+    # 2. Top branch: LR Physical Probes (q, b8) -> Adaptive Law -> (alpha_prop, alpha_head)
+    _draw_node(
+        ax, 0.596, 0.775, 0.130, 0.165,
+        "LR Probes (<2 ms)\n" + r"Sharpness $q$, Block. $b_8$",
+        FC_LOS, EC_LOS, TC_LOS, fs=6.3, lw=0.80,
+    )
+    _draw_node(
+        ax, 0.744, 0.775, 0.122, 0.165,
+        "Physics Law Eq. (3)\n" + r"$\alpha_{\mathrm{prop}}(q,b_8),\;\alpha_{\mathrm{head}}{=}1$",
+        FC_LOS, EC_LOS, TC_LOS, fs=6.3, lw=0.80,
+    )
+    _arrow(ax, 0.556, 0.648, 0.595, 0.835, color=EC_LOS, lw=0.85, rad=-0.12)
+    _arrow(ax, 0.727, 0.857, 0.743, 0.857, color=EC_LOS, lw=0.85)
 
-    _arrow(ax, 0.722, 0.79, 0.741, 0.79, color=EC_FRZ)
-    _arrow(ax, 0.722, 0.45, 0.741, 0.45, color=EC_TRN)
+    # 3. Middle: In-Place GPU Weight Synthesis (Eq. 2, <1 ms)
+    ax.add_patch(FancyBboxPatch(
+        (0.596, 0.525), 0.270, 0.195,
+        boxstyle="round,pad=0.002,rounding_size=0.012",
+        facecolor="#FFFDF7", edgecolor="#B7791F", linewidth=0.85, zorder=3,
+    ))
+    ax.text(0.731, 0.702, "In-Place GPU Weight Slider (<1 ms, Eq. 2)", fontsize=6.6,
+            ha="center", va="top", color="#744210", fontweight="bold", zorder=4)
+    ax.text(0.731, 0.620, r"$\theta(\alpha_{\mathrm{prop}},\alpha_{\mathrm{head}}) = \theta_0 + \alpha_{\mathrm{prop}}\Delta\theta_{\mathrm{prop}} + \alpha_{\mathrm{head}}\Delta\theta_{\mathrm{head}}$",
+            fontsize=6.4, ha="center", va="center", color="#111827", zorder=4)
+    ax.text(0.731, 0.542, "+ opt. 200-step Head Re-Cal / 3-Endpoint AdaSoup (Eq. 4)",
+            fontsize=5.6, ha="center", va="bottom", color="#744210", style="italic", zorder=4)
 
-    # Weighting / blending operators (clean circular CVPR math nodes)
-    _draw_op(ax, 0.848, 0.78, 0.015, r"$\times$", fc="#FFFFFF", ec="#475569", fs=8.0)
-    _draw_op(ax, 0.848, 0.445, 0.015, r"$\times$", fc="#FFFFFF", ec="#475569", fs=8.0)
-    _draw_op(ax, 0.886, 0.612, 0.016, r"$+$", fc="#F3F7F2", ec="#4F7A5B", fs=8.5)
+    # Arrow from Physics Law down into Weight Slider
+    _arrow(ax, 0.805, 0.773, 0.805, 0.722, color=EC_LOS, lw=0.85)
+    # Clean weight handoff arrow from Stage 1 -> Stage 2 Weight Slider through open corridor
+    _arrow(ax, 0.497, 0.70, 0.594, 0.675, color=EC_PRP, lw=0.80, ls="--", rad=-0.06)
+    ax.text(0.542, 0.710, r"$\theta_0,\Delta\theta$", fontsize=6.2, ha="center", va="bottom", color=TC_PRP)
 
-    ax.text(0.848, 0.865, r"$1 - W$", fontsize=7.2, ha="center", va="bottom", color="#334155")
-    ax.text(0.848, 0.355, r"$W$", fontsize=7.2, ha="center", va="top", color="#334155")
-    _arrow(ax, 0.810, 0.78, 0.832, 0.78, color=EC_FRZ)
-    _arrow(ax, 0.810, 0.445, 0.832, 0.445, color=EC_TRN)
-    _arrow(ax, 0.861, 0.74, 0.878, 0.655, color="#475569")
-    _arrow(ax, 0.861, 0.485, 0.878, 0.57, color="#475569")
+    # 4. Single VSR Forward Pass (1x) -> Output HR
+    _draw_node(
+        ax, 0.634, 0.310, 0.206, 0.155,
+        "Single VSR Forward Pass (1$\\times$)\n" + r"$\hat{Y} = f_{\theta(\alpha_{\mathrm{prop}},\alpha_{\mathrm{head}})}(X)$  (36.4 FPS)",
+        "#EEF6FF", "#2B6CB0", "#1A365D", fs=6.6, lw=0.95,
+    )
+    # LR X goes directly into single forward pass
+    _arrow(ax, 0.580, 0.460, 0.632, 0.390, color="#334155", lw=0.90)
+    # Synthesized weights loaded into single forward pass
+    _arrow(ax, 0.731, 0.523, 0.731, 0.468, color="#B7791F", lw=0.90)
 
-    # Final blended output thumbnail Y
-    _place_thumb(ax, patches["blend"], x=0.916, y=0.50, w=0.068, h=0.225, ec="#4F7A5B", lw=0.85)
-    ax.text(0.950, 0.478, r"$Y$", fontsize=7.8, ha="center", va="top", color="#111827", fontweight="bold")
-    _arrow(ax, 0.903, 0.612, 0.915, 0.612, color="#4F7A5B", lw=0.9)
+    # Final HR Output thumbnail
+    _place_thumb(ax, patches["blend"], x=0.892, y=0.335, w=0.086, h=0.250, ec="#2B6CB0", lw=0.95)
+    ax.text(0.935, 0.315, r"1-Pass HR $\hat{Y}$", fontsize=7.0, ha="center", va="top", color="#1A365D", fontweight="bold")
+    _arrow(ax, 0.842, 0.388, 0.890, 0.440, color="#2B6CB0", lw=0.95)
 
-    # Clean minimal equation strip with generous bottom margin
-    ax.text(0.807, 0.195,
-            r"$Y = (1 - W)\odot Y_{\mathrm{RBV}} + W\odot Y_{\mathrm{B1}}$" + "\n"
-            + r"$W = \alpha$ (uniform)   vs.   $W = \sqrt{U_1}$ (spatial)",
-            fontsize=7.2, ha="center", va="center", color="#334155", linespacing=1.35)
-
-    # Subtle handoff arrow from Stage 1 -> Stage 2
-    _arrow(ax, 0.600, 0.45, 0.633, 0.45, color=EC_TRN, lw=0.95)
+    # 5. Compact bottom contrast box: 2-pass Output Interpolation Baseline
+    ax.add_patch(FancyBboxPatch(
+        (0.525, 0.130), 0.456, 0.120,
+        boxstyle="round,pad=0.002,rounding_size=0.009",
+        facecolor="#F8FAFC", edgecolor="#94A3B8", linewidth=0.65, linestyle="--", zorder=2,
+    ))
+    ax.text(
+        0.753, 0.190,
+        r"$\mathbf{2\text{-}pass\;baseline\;(2\times\;latency):}\;\;Y = (1{-}W)\odot f_{\theta_0}(X) + W\odot f_{\theta_{\mathrm{FT}}}(X)$"
+        + "\nruns two full VSR passes per frame; our Stage 2 merges weights before one pass.",
+        fontsize=6.2, ha="center", va="center", color="#475569", linespacing=1.30, zorder=3,
+    )
 
     fig.subplots_adjust(left=0.002, right=0.998, bottom=0.01, top=0.99)
     fig.savefig(OUT_DIR / "fig_pipeline.pdf", bbox_inches="tight", pad_inches=0.02)
     fig.savefig(OUT_DIR / "fig_pipeline.png", dpi=300, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
-    print("Saved CVPR-style fig_pipeline.{pdf,png}")
+    print("Saved updated 1-pass CVPR-style fig_pipeline.{pdf,png}")
 
 
 def make_pareto_figure() -> None:

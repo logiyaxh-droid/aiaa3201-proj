@@ -1,0 +1,49 @@
+% Standalone Full Paper + Appendix Wrapper (does NOT overwrite 8+1 page main.pdf)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[pagenumbers]{cvpr}
+\input{preamble}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\confName{AIAA3201}
+\def\confYear{2026}
+
+\title{Physics-Guided Adaptive Decoupled Weight-Space Interpolation\\
+for Real-World Video Super-Resolution}
+
+\author{Guance He\\
+HKUST (Guangzhou) $\cdot$ AIAA3201\\
+Student ID: 50025945\\
+{\tt\small ghe270@connect.hkust-gz.edu.cn}
+\and
+Liuhang Zhang\\
+HKUST (Guangzhou) $\cdot$ AIAA3201\\
+Student ID: 50027735\\
+{\tt\small lzhang883@connect.hkust-gz.edu.cn}
+}
+
+\begin{document}
+\maketitle
+\input{fig/teaser}
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related}
+\input{sec/3_benchmark}
+\input{sec/4_exploration}
+\input{sec/5_method}
+\input{sec/6_experiments}
+\input{sec/7_conclusion}
+
+\clearpage
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+% Append full Supplementary Material / Appendix
+\input{sec/X_suppl}
+
+\end{document}

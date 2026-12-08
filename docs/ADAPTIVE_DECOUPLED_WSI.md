@@ -213,7 +213,7 @@ Re-calibrating both the optical branch head (200 steps on `opt_blur`, `w_adv=0.0
 | RBV | `AdaSoup-Hybrid-ReCal` (raw opt head) | 27.723 / 0.1582 | 27.335 / 0.1687 | 22.426 / 0.3991 / 0.0303 | 21.436 / **0.4327** / 5.432 | 50.060 |
 | RVF | `AdaSoup-Phys` (raw heads) | 27.488 / **0.1462** | 27.148 / **0.1611** | 22.752 / 0.3804 / 0.0206 | 21.407 / **0.4103** / 5.394 | **48.587** |
 | RVF | **`AdaSoup-ReCal` (zero-floor)** | **27.695 (+1.03)** / 0.1605 | **27.386 (+1.04)** / 0.1759 | 22.691 / **0.3684 / 0.0193** | **21.408** / 0.4119 / **5.096** | 46.395 |
-| RVF | `AdaSoup-Hybrid-ReCal` (raw opt head) | 27.497 / 0.1466 | 27.153 / 0.1616 | **22.786 (> Out50!)** / 0.3780 / 0.0199 | 21.407 / 0.4119 / 5.101 | 47.92 |
+| RVF | `AdaSoup-Hybrid-ReCal` (raw opt head) | 27.497 / 0.1466 | 27.153 / 0.1616 | **22.786 (> Out50!)** / 0.3780 / 0.0199 | 21.407 / 0.4119 / 5.101 | 47.459 |
 
 ### 10.2 Non-Recurrent Causal Control: Sliding-Window Deformable CNN (`EDVR-L`, 20.6M)
 Fine-tuning official non-recurrent 5-frame **EDVR-L** (`20.6M` params, 600 steps, `Charb + 0.03*DISTS + 0.001*RaGAN`) and auditing 25-frame feature drift + the full `5×5` $(\alpha_{\text{body}}, \alpha_{\text{head}})$ grid on `REDS-Bicubic` provides a direct causal control for our recurrent-amplification mechanism:
