@@ -18,7 +18,7 @@ This supplementary material provides complete evaluation audits and the full 12-
 \subsection{Implementation Conventions and Engineering Safeguards}
 All clean-domain experiments share a unified evaluation toolkit (\texttt{evalkit}) with strict \texttt{(clip\_id, frame\_id)} frame pairing rather than positional directory sorting:
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-    \item \textbf{Spatial fidelity:} Clean benchmarks compute RGB PSNR on $[0, 255]$ (\texttt{float64} reference; streaming \texttt{float32} verified within $1.8\times 10^{-6}$\,dB) and $7\times 7$ Gaussian SSIM (\texttt{float64}). Real-world tables (\cref{tab:reds_real,tab:adawsi_5reg,tab:supp_ablation}) compute luminance PSNR consistently across every row within each table. Crucially, \texttt{torch.backends.cudnn.benchmark} is kept \texttt{False}: enabling it triggers a 126\,s autotuning stall per clip on \texttt{float64} $7\times 7$ convolutions, whereas disabling it produces bit-identical output in 0.4\,s.
+    \item \textbf{Spatial fidelity:} Clean benchmarks compute luminance PSNR on the Y channel of \texttt{cv2.COLOR\_RGB2YCrCb} ($[0, 255]$, uint8-clipped predictions, \texttt{float64} reference; streaming \texttt{float32} verified within $1.8\times 10^{-6}$\,dB) and $7\times 7$ uniform box-window SSIM (\texttt{gaussian\_weights=False}, \texttt{use\_sample\_covariance=True}, \texttt{float64}, matching \texttt{skimage.metrics.structural\_similarity} to $\le 10^{-10}$). Real-world tables (\cref{tab:reds_real,tab:adawsi_5reg,tab:supp_ablation}) compute luminance PSNR (\texttt{cv2.COLOR\_RGB2GRAY}, \texttt{float64}) consistently across every row within each table. Crucially, \texttt{torch.backends.cudnn.benchmark} is kept \texttt{False}: enabling it triggers a 126\,s autotuning stall per clip on \texttt{float64} $7\times 7$ convolutions, whereas disabling it produces bit-identical output in 0.4\,s.
     \item \textbf{Perceptual and distribution metrics:} LPIPS uses official \texttt{lpips==0.1.4} (AlexNet trunk, $[-1,1]$ inputs); DISTS~\cite{ding2020dists} is never cited as sole independent evidence when included in a training loss (\ftEdvr, \bOne). FID~\cite{heusel2017fid} uses \texttt{pytorch-fid==0.3.0} over all 3,000 REDS-val frames using symmetric eigendecomposition (\texttt{eigh}, agreeing with \texttt{scipy.linalg.sqrtm} within $1.4\times 10^{-14}$). Because 3,000 frames from 30 clips are temporally correlated, FID values should only be compared within this exact protocol.
     \item \textbf{No-reference boundaries:} On blind VideoLQ, NIQE~\cite{mittal2013niqe}, MUSIQ~\cite{ke2021musiq}, and DOVER~\cite{wu2023dover} measure perceived sharpness/naturalness rather than faithfulness to ground truth. We avoid \texttt{selfPSNR} (where Bicubic scores higher simply by staying near the degraded input) and never divide $4\times$ HR $\Ewarp$ by $1\times$ LR $\Ewarp$, since Farneback pixel scale and occlusion tolerance ($3.0$\,px) are not scale-invariant; only same-resolution horizontal comparisons across methods are valid.
 \end{itemize}
@@ -326,7 +326,7 @@ Each negative result directly pruned an unpromising design and guided our final 
 2 & Uncertainty routing to Real-ESRGAN helps clean VSR & REDS bicubic & Hard route $q{=}0.90$: $24.575$ vs.\ $31.418$\,dB & Ruled out; target branch is dominated even in textures \\
 3 & Small-budget pixel residual diffusion (U-TRD, 4-step) & REDS bicubic & $-4.38$ to $-5.69$\,dB vs.\ frozen EDVR (1.5k steps) & Negative under small budget; deterministic residual wins \\
 4 & Output-level fusion with frozen StableSR~\cite{wang2024stablesr} & REDS bicubic & Best fixed $+0.00045$\,dB; pixel oracle $+0.020$\,dB & Terminated immediately \\
-5 & Zero-shot chaining \rbv{} $\to$ OSEDiff & REDS-Real & PSNR $-1.24$\,dB; $\Ewarp{-}\text{GT}$ inflated $4.4\times$ & Destroys temporal stability; motivates joint adaptation \\
+5 & Zero-shot chaining \rbv{} $\to$ OSEDiff & REDS-Real & $-1.39$\,dB / $8.5\times$ $\Ewarp$ gap (unified); $-1.24$\,dB / $4.4\times$ (cluster) & Destroys temporal stability; motivates joint adaptation \\
 6 & Zero-init SD~2.1 latent LoRA + gate (M2 Stage~A) & REDS-Real & 5/5 arms No-Go even after fixing 7 bugs (\cref{tab:supp_m2a}) & 8$\times$ VAE floor ($\sim 11.5/255$) $\Rightarrow$ pivot to pixel space \\
 7 & Training-time $U_1$ spatial loss weighting (\bTwo) & REDS-Real & Trails \bOne{} on PSNR, LPIPS, and $\Ewarp$ & Mean alignment pushes textured GAN weight too high \\
 8 & Spatial structure in \blendSqrt{} drives 4-metric win & REDS-Real / MVSR & Uniform $\alpha \in [0.3,0.7]$ beats \blendSqrt{} on PSNR/LPIPS & Same-domain interpolation---not routing---is primary driver \\
@@ -433,7 +433,7 @@ Prior to training, an automated 8-point self-check verifies: exact step-0 equiva
 All upstream checkpoints (EDSR, EDVR-L REDS/Vimeo, TecoGAN TF1, RealBasicVSR) and dataset manifests are SHA256-verified in \texttt{docs/DATASETS\_AND\_REPRODUCIBILITY.md}.
 
 \noindent\textbf{Deliverable 2$\times$2 Comparison Videos.}
-To complement quantitative metrics, we deliver 28 curated comparison videos encoded uniformly at $1920\times 1080$ / 24\,fps / H.264 \texttt{yuv420p} / CRF~18 (\texttt{+faststart}) in both full-frame and $2\times$ magnified loupe-inset variants (\cref{tab:supp_demos}).
+To complement quantitative metrics, we deliver 29 curated comparison videos encoded uniformly at $1920\times 1080$ / 24\,fps / H.264 \texttt{yuv420p} / CRF~18 (\texttt{+faststart}) in both full-frame and $2\times$ magnified loupe-inset variants (\cref{tab:supp_demos}).
 
 \begin{table}[t]
 \centering
@@ -641,10 +641,10 @@ To aggregate multi-axis performance across all 155 clip--degradation pairs (90 R
 \begin{equation*}
 \begin{aligned}
 u_{\text{pair}}(r, b) &= \frac{\text{PSNR}_r - \text{PSNR}_b}{0.20}
-  - \frac{\text{LPIPS}_r - \text{LPIPS}_b}{0.03\,\text{LPIPS}_b}
-  - 0.35\frac{\text{DISTS}_r - \text{DISTS}_b}{0.05\,\text{DISTS}_b} \\
-  &\quad - 0.35\frac{\text{tLP}_r - \text{tLP}_b}{0.10\,\text{tLP}_b}
-  - 0.35\frac{E_{\text{warp},r} - E_{\text{warp},b}}{0.08\,E_{\text{warp},b}},
+  - \frac{\text{LPIPS}_r - \text{LPIPS}_b}{0.03\,\text{LPIPS}_b} \\
+  &\quad - 0.35\frac{\text{DISTS}_r - \text{DISTS}_b}{0.05\,\text{DISTS}_b}
+  - 0.35\frac{\text{tLP}_r - \text{tLP}_b}{0.10\,\text{tLP}_b} \\
+  &\quad - 0.35\frac{E_{\text{warp},r} - E_{\text{warp},b}}{0.08\,E_{\text{warp},b}},
 \end{aligned}
 \end{equation*}
 for paired evaluations, and
@@ -659,9 +659,9 @@ To verify that shared REDS source scenes do not drive significance, we ran a 10,
 \texttt{AdaWSI-Phys} vs.\ \texttt{Shuffled} yields 95\% CIs \textbf{$[+0.181, +0.490]$} (RBV) and \textbf{$[+0.062, +0.407]$} (RVF).
 All intervals lie strictly above zero, confirming robustness to shared-source correlation.
 
-\noindent\textbf{Full 5-Regime Ridge Curves and Unified \texttt{AdaSoup-ReCal} Breakdown.}
+\noindent\textbf{Full 5-Regime Ridge Curves, VideoLQ HR $\Ewarp$, and Unified \texttt{AdaSoup-ReCal} Breakdown.}
 \cref{fig:supp_ridge_5reg} plots the full 1D decoupled ridge ($\alpha_{\text{head}}{=}1.0, \alpha_{\text{prop}}{\in}[0, 1]$) across both CNN (RealBasicVSR) and Transformer (RealViformer) backbones on four representative regimes, showing how \texttt{AdaWSI-Phys} and zero-fit \texttt{AdaWSI-Phys-Zero} track the optimal regime-dependent trade-off compared against \texttt{Const-Mean} and \texttt{Ridge}.
-\cref{tab:supp_adasoup_full} compares all three \texttt{AdaSoup-ReCal} variants (\texttt{std}, \texttt{zero}-floor optical throttling, and \texttt{hybrid} keeping the raw optical head for clean/VideoLQ sharpness) across all five regimes on both architectures.
+\cref{tab:supp_adasoup_full} reports all unified \texttt{AdaSoup-ReCal} variants (\texttt{std}, \texttt{zero}-floor optical throttling, and \texttt{hybrid}) alongside the complete VideoLQ HR $\Ewarp$ breakdown for main \cref{tab:adawsi_5reg}: on RBV, every adapted variant lowers blind VideoLQ HR $\Ewarp$ below Zero-shot Base ($25.55$)---Fixed WSI $(0.3,1.0)$ $24.56$, $(0.5,1.0)$ $24.53$, 2-pass \texttt{Out(0.5)} $24.62$, \texttt{AdaWSI-Phys} $24.55$, \texttt{Head Re-Cal (GAN-free, zero)} \textbf{$24.25$}, \texttt{Head Re-Cal (Mild-GAN, phys)} $24.30$---while on RVF (Base $23.57$), Fixed WSI $(0.3/0.5,1.0)$ scores $24.04/24.34$, 2-pass \texttt{Out(0.5)} $23.95$, \texttt{AdaWSI-Phys} $24.26$, \texttt{Head Re-Cal (GAN-free, zero)} \textbf{$23.91$}, and \texttt{Head Re-Cal (Mild-GAN, phys)} $24.28$.
 
 \begin{figure*}[t]
 \centering
@@ -677,23 +677,23 @@ All intervals lie strictly above zero, confirming robustness to shared-source co
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{llccccccccccc}
+\begin{tabular}{llcccccccccccc}
 \toprule
-Arch & 1-Pass Variant & \multicolumn{2}{c}{REDS-Bicubic} & \multicolumn{2}{c}{REDS-Mild} & \multicolumn{3}{c}{MVSR4x (Unseen)} & \multicolumn{2}{c}{REDS-Real} & VideoLQ \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}\cmidrule(lr){12-12}
- & & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & \tlp{} $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & MUSIQ $\uparrow$ \\
+Arch & 1-Pass Variant & \multicolumn{2}{c}{REDS-Bicubic} & \multicolumn{2}{c}{REDS-Mild} & \multicolumn{3}{c}{MVSR4x (Unseen)} & \multicolumn{2}{c}{REDS-Real} & \multicolumn{2}{c}{VideoLQ} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+ & & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & \tlp{} $\downarrow$ & PSNR $\uparrow$ & LPIPS $\downarrow$ & MUSIQ $\uparrow$ & HR $\Ewarp$ $\downarrow$ \\
 \midrule
 \multirow{4}{*}{RBV}
- & \texttt{AdaSoup-Phys} (raw heads) & 27.707 & \textbf{0.1579} & 27.324 & \textbf{0.1684} & 22.455 & 0.4023 & 0.0295 & 21.364 & 0.4356 & \textbf{51.066} \\
- & \texttt{AdaSoup-ReCal (std)} & 28.034 & 0.1740 & \textbf{27.637} & 0.1831 & \textbf{22.564} & 0.3868 & \textbf{0.0267} & \textbf{21.438} & \textbf{0.4327} & 48.645 \\
- & \cellcolor{oursrow}\textbf{\texttt{AdaSoup-ReCal (zero)}} & \cellcolor{oursrow}\textbf{28.035} & \cellcolor{oursrow}0.1740 & \cellcolor{oursrow}27.636 & \cellcolor{oursrow}0.1831 & \cellcolor{oursrow}22.526 & \cellcolor{oursrow}\textbf{0.3861} & \cellcolor{oursrow}0.0276 & \cellcolor{oursrow}\textbf{21.438} & \cellcolor{oursrow}\textbf{0.4327} & \cellcolor{oursrow}48.594 \\
- & \texttt{AdaSoup-Hybrid-ReCal} & 27.723 & 0.1582 & 27.335 & 0.1687 & 22.426 & 0.3991 & 0.0303 & 21.436 & \textbf{0.4327} & 50.060 \\
+ & \texttt{AdaSoup-Phys} (raw heads) & 27.707 & \textbf{0.1579} & 27.324 & \textbf{0.1684} & 22.455 & 0.4023 & 0.0295 & 21.364 & 0.4356 & \textbf{51.066} & 24.64 \\
+ & \texttt{AdaSoup-ReCal (std)} & 28.034 & 0.1740 & \textbf{27.637} & 0.1831 & \textbf{22.564} & 0.3868 & \textbf{0.0267} & \textbf{21.438} & \textbf{0.4327} & 48.645 & \textbf{24.46} \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaSoup-ReCal (zero)}} & \cellcolor{oursrow}\textbf{28.035} & \cellcolor{oursrow}0.1740 & \cellcolor{oursrow}27.636 & \cellcolor{oursrow}0.1831 & \cellcolor{oursrow}22.526 & \cellcolor{oursrow}\textbf{0.3861} & \cellcolor{oursrow}0.0276 & \cellcolor{oursrow}\textbf{21.438} & \cellcolor{oursrow}\textbf{0.4327} & \cellcolor{oursrow}48.594 & \cellcolor{oursrow}\textbf{24.46} \\
+ & \texttt{AdaSoup-Hybrid-ReCal} & 27.723 & 0.1582 & 27.335 & 0.1687 & 22.426 & 0.3991 & 0.0303 & 21.436 & \textbf{0.4327} & 50.060 & 24.58 \\
 \midrule
 \multirow{4}{*}{RVF}
- & \texttt{AdaSoup-Phys} (raw heads) & 27.488 & \textbf{0.1462} & 27.148 & \textbf{0.1611} & 22.752 & 0.3804 & 0.0206 & 21.407 & \textbf{0.4103} & \textbf{48.587} \\
- & \texttt{AdaSoup-ReCal (std)} & 27.694 & 0.1605 & \textbf{27.387} & 0.1759 & 22.639 & 0.3698 & 0.0199 & \textbf{21.408} & 0.4120 & 46.408 \\
- & \cellcolor{oursrow}\textbf{\texttt{AdaSoup-ReCal (zero)}} & \cellcolor{oursrow}\textbf{27.695} & \cellcolor{oursrow}0.1605 & \cellcolor{oursrow}27.386 & \cellcolor{oursrow}0.1759 & \cellcolor{oursrow}22.691 & \cellcolor{oursrow}\textbf{0.3684} & \cellcolor{oursrow}\textbf{0.0193} & \cellcolor{oursrow}\textbf{21.408} & \cellcolor{oursrow}0.4119 & \cellcolor{oursrow}46.395 \\
- & \texttt{AdaSoup-Hybrid-ReCal} & 27.497 & 0.1466 & 27.153 & 0.1616 & \textbf{22.786} & 0.3780 & 0.0199 & 21.407 & 0.4119 & 47.459 \\
+ & \texttt{AdaSoup-Phys} (raw heads) & 27.488 & \textbf{0.1462} & 27.148 & \textbf{0.1611} & 22.752 & 0.3804 & 0.0206 & 21.407 & \textbf{0.4103} & \textbf{48.587} & 24.30 \\
+ & \texttt{AdaSoup-ReCal (std)} & 27.694 & 0.1605 & \textbf{27.387} & 0.1759 & 22.639 & 0.3698 & 0.0199 & \textbf{21.408} & 0.4120 & 46.408 & 24.46 \\
+ & \cellcolor{oursrow}\textbf{\texttt{AdaSoup-ReCal (zero)}} & \cellcolor{oursrow}\textbf{27.695} & \cellcolor{oursrow}0.1605 & \cellcolor{oursrow}27.386 & \cellcolor{oursrow}0.1759 & \cellcolor{oursrow}22.691 & \cellcolor{oursrow}\textbf{0.3684} & \cellcolor{oursrow}\textbf{0.0193} & \cellcolor{oursrow}\textbf{21.408} & \cellcolor{oursrow}0.4119 & \cellcolor{oursrow}46.395 & \cellcolor{oursrow}24.44 \\
+ & \texttt{AdaSoup-Hybrid-ReCal} & 27.497 & 0.1466 & 27.153 & 0.1616 & \textbf{22.786} & 0.3780 & 0.0199 & 21.407 & 0.4119 & 47.459 & \textbf{24.28} \\
 \bottomrule
 \end{tabular}%
 }

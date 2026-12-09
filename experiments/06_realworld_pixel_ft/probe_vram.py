@@ -18,14 +18,14 @@ import time
 
 import torch
 
-HERE = '/data/disk1/home/ghe270/p3/m2b_rbv_ft/scripts'
-sys.path.insert(0, HERE)
-M2B = os.path.dirname(HERE)
-sys.path.insert(0, M2B)
-sys.path.insert(0, os.path.join(M2B, 'scripts'))
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+for _p in (REPO_ROOT, HERE):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-import warp as W  # noqa: E402
-from model_rbv_ft import UARBVSR  # noqa: E402
+from models import warp as W  # noqa: E402
+from models.ua_realbasicvsr import UARBVSR  # noqa: E402
 from train_rbv_ft import Window5, collate  # noqa: E402
 
 

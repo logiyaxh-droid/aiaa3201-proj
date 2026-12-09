@@ -147,14 +147,21 @@ def recalibrate_head(
 
 
 def main():
+    default_work = os.environ.get("ADAWSI_WORK_ROOT", os.path.join(REPO_ROOT, "runs", "adaptive_wsi"))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-root", default="/mnt/data/aiaa3201_adaptive_wsi")
-    ap.add_argument("--phase0-dir", default="/mnt/data/aiaa3201_adaptive_wsi/runs/phase0")
-    ap.add_argument("--phase1-dir", default="/mnt/data/aiaa3201_adaptive_wsi/runs/phase1")
-    ap.add_argument("--out-dir", default="/mnt/data/aiaa3201_adaptive_wsi/runs/phase3")
+    ap.add_argument("--work-root", default=default_work)
+    ap.add_argument("--phase0-dir", default=None)
+    ap.add_argument("--phase1-dir", default=None)
+    ap.add_argument("--out-dir", default=None)
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--anchor-alpha", type=float, default=0.4)
     args = ap.parse_args()
+    if args.phase0_dir is None:
+        args.phase0_dir = os.path.join(args.work_root, "runs", "phase0")
+    if args.phase1_dir is None:
+        args.phase1_dir = os.path.join(args.work_root, "runs", "phase1")
+    if args.out_dir is None:
+        args.out_dir = os.path.join(args.work_root, "runs", "phase3")
 
     os.makedirs(args.out_dir, exist_ok=True)
     torch.backends.cudnn.benchmark = False

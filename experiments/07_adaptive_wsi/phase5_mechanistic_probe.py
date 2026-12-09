@@ -215,10 +215,13 @@ def apply_custom_group_sd(sd_base: dict, sd_ft: dict, active_prefixes: tuple[str
 
 
 def main():
+    default_work = os.environ.get("ADAWSI_WORK_ROOT", os.path.join(REPO_ROOT, "runs", "adaptive_wsi"))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-root", default="/mnt/data/aiaa3201_adaptive_wsi")
-    ap.add_argument("--out-dir", default="/mnt/data/aiaa3201_adaptive_wsi/runs/phase5")
+    ap.add_argument("--work-root", default=default_work)
+    ap.add_argument("--out-dir", default=None)
     args = ap.parse_args()
+    if args.out_dir is None:
+        args.out_dir = os.path.join(args.work_root, "runs", "phase5")
 
     os.makedirs(args.out_dir, exist_ok=True)
     torch.backends.cudnn.benchmark = False

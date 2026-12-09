@@ -98,6 +98,8 @@ Here the conclusion **reverses**: clean-domain EDVR falls below bicubic (`−0.3
 
 Constructed by applying RealBasicVSR's two-pass degradation pipeline (blur → random resize → Gaussian/Poisson noise → JPEG → video compression) to clean REDS-val GT and downsampling to `GT/4` (frozen manifest SHA256 `8ab95add…`; LR Laplacian energy `15.11` vs `25.64` for clean bicubic LR).
 
+> **Build Note (§3.4–§5 vs. §7–§8):** Sections 3.4, 4.2, and 5.1 report controlled comparisons on the **initial cluster REDS-Real build** (where baseline RealBasicVSR scores `20.822 dB / 0.4881 LPIPS`). Sections 7–8 and our main paper tables (`tab:reds_real`, `tab:adawsi_5reg`) evaluate all methods (including DOVE, OSEDiff, RBV, and RVF) on a **unified single-build local `reds_real_c9` regeneration** (where baseline RealBasicVSR scores `21.305 dB / 0.4674 LPIPS`). All comparisons remain strictly within-build.
+
 | Method | PSNR ↑ | SSIM ↑ | LPIPS ↓ | DISTS ↓ | tLP ↓ | $E_{\text{warp}}$ ↓ | $E_{\text{warp}} - \text{GT}$ |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Bicubic ×4 | **21.004** | 0.5019 | 0.7271 | 0.3463 | 0.0744 | **4.994** | −0.763 |
@@ -225,19 +227,19 @@ Because RealBasicVSR has **no BatchNorm layers**, frozen modules (`image_cleanin
 |---|---:|---:|---:|---:|---:|---:|---:|:---:|
 | RealBasicVSR `(0, 0)` | 52.5 ms/f (19.1 FPS) | 21.305 | 0.5111 | 0.4674 | 0.2167 | **0.0338** | 6.056 | Baseline |
 | Stage-1 `B1_uniform` `(1, 1)` | 52.5 ms/f (19.1 FPS) | 21.109 | 0.4670 | 0.4359 | **0.1573** | 0.0461 | 6.074 | No |
-| Output blend ($\alpha=0.5$, 2-pass) | 104.9 ms/f (9.5 FPS) | **21.473** | 0.5066 | 0.4394 | 0.1801 | 0.0456 | **5.248** | Yes |
+| Output blend ($\alpha=0.5$, 2-pass) | 104.9 ms/f (9.5 FPS) | **21.473** | 0.5066 | 0.4394 | 0.1801 | 0.0456 | **5.249** | Yes |
 | Spatial `blend_sqrt` (3-pass) | 157.7 ms/f (6.3 FPS) | 21.357 | 0.5057 | 0.4442 | 0.1720 | 0.0442 | 5.268 | Yes |
 | Uniform WSI `(0.5, 0.5)` (1-pass) | **52.5 ms/f (19.1 FPS)** | 21.252 | 0.4918 | 0.4252 | 0.1793 | 0.0394 | 6.002 | No |
 | Uniform WSI `(0.6, 0.6)` (1-pass) | **52.5 ms/f (19.1 FPS)** | 21.234 | 0.4873 | **0.4241** | 0.1727 | 0.0410 | 5.991 | No |
 | Prop only `(1.0, 0.0)` (1-pass) | 52.5 ms/f | 20.797 | 0.4573 | 0.4209 | 0.1695 | 0.0471 | 6.636 | No |
 | Head only `(0.0, 1.0)` (1-pass) | 52.5 ms/f | **21.505** | **0.5159** | 0.4794 | 0.2105 | 0.0351 | 5.612 | No |
 | **Decoupled WSI `(0.3, 1.0)` (1-pass)** | **52.5 ms/f (19.1 FPS)** | **21.431** | 0.5038 | 0.4477 | 0.1838 | 0.0355 | **5.723** (<GT) | **Yes (1-pass!)** |
-| **Decoupled WSI `(0.5, 1.0)` (1-pass)** | **52.5 ms/f (19.1 FPS)** | **21.359** | 0.4937 | **0.4354** | **0.1710** | 0.0387 | **5.812** | **Yes (1-pass!)** |
+| **Decoupled WSI `(0.5, 1.0)` (1-pass)** | **52.5 ms/f (19.1 FPS)** | **21.360** | 0.4937 | **0.4354** | **0.1710** | 0.0387 | **5.812** | **Yes (1-pass!)** |
 
 ### 7.2 Key Findings
 1. **Ensemble Variance vs. Phase Coherence:** 2-pass output blending drops textured Laplacian energy by `−17.3%` (`82.5 → 68.2` vs GT `99.0`), boosting PSNR (`30/30` clips) and suppressing $E_{\text{warp}}$ (`30/30` clips) via pixel-level variance reduction, whereas 1-pass uniform WSI retains sharp phase-coherent textures (`86.2`), winning `24/30` clips on LPIPS, `18/30` on DISTS, and `26/30` on formal tLP.
 2. **Functional Decoupling → Zero-Overhead 4-Axis Win:** Keeping 100% of the fine-tuned upsampling head (`0.34M`, fidelity & warp stability) while interpolating bidirectional propagation (`3.04M`, perceptual sharpness) to $\alpha_{\text{prop}} \in [0.3, 0.6]$ achieves a **1-pass 4-axis Pareto win at exact `2.00×` speedup (`19.06 FPS`, `1.29 GB` peak VRAM)**.
-3. **Cross-Domain Behavior:** On blind **VideoLQ** (50 clips), 1-pass decoupled `WSI(0.5, 1.0)` strictly dominates 2-pass output blending on **both** MUSIQ (`54.52` vs `52.47`, `42/50`, $p=5.0\times 10^{-8}$) and HR $E_{\text{warp}}$ (`33.11` vs `33.23`, `36/50`, $p=1.2\times 10^{-3}$). On mild-blur **MVSR4x** (15 clips), 1-pass decoupled `WSI(0.4, 1.0)` achieves the highest PSNR (`22.276 dB`, `+0.203 dB`, `13/15`, $p=4.3\times 10^{-4}$) and improves DISTS/$E_{\text{warp}}$, while 2-pass output blending remains the only variant turning LPIPS positive (`0.3928`).
+3. **Cross-Domain Behavior:** On blind **VideoLQ** (50 clips), 1-pass decoupled `WSI(0.5, 1.0)` strictly dominates 2-pass output blending on **both** MUSIQ (`54.52` vs `52.47`, `42/50`, $p=5.0\times 10^{-8}$) and HR $E_{\text{warp}}$ (`33.11` vs `33.23`, `36/50`, $p=1.2\times 10^{-3}$). On mild-blur **MVSR4x** (15 clips), static 1-pass `WSI(0.4, 1.0)` achieves higher PSNR (`22.276 dB`, `+0.203 dB`, `13/15`, $p=4.3\times 10^{-4}$) and improves DISTS/$E_{\text{warp}}$ while trailing 2-pass `Out(0.5)` on LPIPS (`0.3928`); as shown in [`ADAPTIVE_DECOUPLED_WSI.md`](ADAPTIVE_DECOUPLED_WSI.md), throttling $\alpha_{\text{prop}}\!\to\!0$ (`p000_h100`, `0.3886`) and adding 200-step **`Head Re-Cal`** (`0.3883`) or **`AdaSoup-ReCal (zero)`** (`0.3861`) subsequently break this 1-pass MVSR4x LPIPS barrier.
 
 ---
 

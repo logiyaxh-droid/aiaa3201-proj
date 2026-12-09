@@ -1,6 +1,6 @@
 \begin{strip}
 \centering
-\includegraphics[width=0.90\linewidth]{fig_teaser_2row.pdf}
+\includegraphics[width=0.88\linewidth]{fig_teaser_2row.pdf}
 \captionsetup{hypcap=false}
 \captionof{figure}{\textbf{Why single-pass decoupled WSI needs input adaptation.} \textbf{Top (Compressed REDS-Real, HF-starved):} Zero-shot 5B DOVE oversmooths brick mortar ($1.02$\,FPS) and 1.3B OSEDiff injects jitter ($\Ewarp{=}10.78$), whereas 1-pass \textbf{decoupled WSI} $(0.5, 1.0)$ recovers crisp mortar and pipes on both CNN RealBasicVSR ($36.4$\,FPS @ 4090) and Transformer RealViformer ($44.6$\,FPS). \textbf{Bottom (Optical MVSR4x \#263, HF-overshot):} The same \textbf{Fixed WSI} $(0.5, 1.0)$ produces harsh ringing cracks on smooth walls (LPIPS $0.447$), whereas input-adaptive \texttt{AdaWSI-Phys}, \texttt{Head Re-Cal}, and \textbf{\texttt{AdaSoup-ReCal (zero)}} suppress ringing and sharpen mullions in one pass (LPIPS $0.385$).}
 \captionsetup{hypcap=true}

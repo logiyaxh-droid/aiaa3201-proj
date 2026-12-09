@@ -27,7 +27,7 @@ weight-scale comparison.
 
 Checkpoint policy
 -----------------
-Only the trainable propagation branch + discriminator, ~30M + 4.4M params. The
+Only the trainable propagation/head branch + discriminator, 3.37M + 4.4M params. The
 frozen cleaning/spynet weights and the reference model are never written.
 """
 from __future__ import annotations

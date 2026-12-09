@@ -18,15 +18,16 @@ import cv2
 import numpy as np
 import torch
 
-HERE = '/data/disk1/home/ghe270/p3/m2b_rbv_ft/scripts'
-sys.path.insert(0, HERE)
-M2B = os.path.dirname(HERE)
-sys.path.insert(0, M2B)
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+for _p in (REPO_ROOT, HERE):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-from model_rbv_ft import UARBVSR, load_frozen_rbvsr  # noqa: E402
+from models.ua_realbasicvsr import UARBVSR, load_frozen_rbvsr  # noqa: E402
 
-DATA = "/data/disk1/home/ghe270/p3/prior_qualification/data/reds_real_c9"
-RBV_OUT = "/data/disk1/home/ghe270/p3/prior_qualification/outputs/reds_real_c9"
+DATA = os.environ.get("RBVSR_DATA", os.path.join(REPO_ROOT, "data", "reds_real_c9"))
+RBV_OUT = os.environ.get("RBVSR_REF_OUT", os.path.join(REPO_ROOT, "outputs", "reds_real_c9"))
 
 
 def rd(p):

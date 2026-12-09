@@ -63,7 +63,7 @@ Each row evaluates a single unmixed configuration across 5 regimes (`90` REDS pa
 <p align="center">
   <img src="results/figures/adaptive_wsi/fig_adawsi_and_recal.png" alt="Physical phase space and breaking the linear WSI frontier on unseen MVSR4x" width="96%"/>
   <br/>
-  <em><strong>(a)</strong> Dimensionless probes $(q, b_8)$ separate all 5 regimes under zero-fit <code>AdaWSI-Phys-Zero</code>. <strong>(b, c)</strong> <code>Head Re-Cal</code> and <code>AdaSoup-ReCal</code> leap off the linear WSI ridge on unseen MVSR4x across both CNN and Transformer.</em>
+  <em><strong>(a)</strong> Dimensionless probes (<i>q</i>, <i>b</i><sub>8</sub>) separate all 5 regimes under zero-fit <code>AdaWSI-Phys-Zero</code>. <strong>(b, c)</strong> <code>Head Re-Cal</code> and <code>AdaSoup-ReCal</code> leap off the linear WSI ridge on unseen MVSR4x across both CNN and Transformer.</em>
 </p>
 
 <p align="center">
@@ -87,13 +87,15 @@ Each row evaluates a single unmixed configuration across 5 regimes (`90` REDS pa
 | DOVE (CogVideoX-5B) | ~5B | 978$^\dagger$ (1.02) | 21.328 | **0.5155** | 0.4977 | 0.2321 | 0.0423 | 5.688 | — | — |
 | OSEDiff (SD 2.1) | ~1.3B | 439$^\dagger$ (2.28) | 20.036 | 0.4409 | 0.4587 | 0.2074 | 0.0472 | 10.782 | — | — |
 | RBV Base `(0, 0)` | 6.29M | 52.5 (19.1) | 21.305 | 0.5111 | 0.4674 | 0.2167 | 0.0338 | 6.056 | Base | Base |
-| RBV Output blend `(0.5)` [2×] | 6.29M | 104.9 (9.5) | 21.473 | 0.5066 | 0.4394 | 0.1801 | 0.0456 | 5.248 | No | Yes (2×) |
+| RBV Output blend `(0.5)` [2×] | 6.29M | 104.9 (9.5) | 21.473 | 0.5066 | 0.4394 | 0.1801 | 0.0456 | 5.249 | No | Yes (2×) |
 | **RBV Decoupled WSI `(0.3, 1.0)` [1×]** | **6.29M** | **52.5 (19.1)** | 21.431 | 0.5038 | 0.4477 | 0.1838 | 0.0355 | 5.723 | No | **Yes (1×)** |
-| **RBV Decoupled WSI `(0.5, 1.0)` [1×]** | **6.29M** | **52.5 (19.1)** | 21.359 | 0.4937 | 0.4354 | 0.1710 | 0.0387 | 5.812 | No | **Yes (1×)** |
+| **RBV Decoupled WSI `(0.5, 1.0)` [1×]** | **6.29M** | **52.5 (19.1)** | 21.360 | 0.4937 | 0.4354 | 0.1710 | 0.0387 | 5.812 | No | **Yes (1×)** |
 | RVF Base `(0, 0)` | 5.82M | 22.4$^\dagger$ (44.6) | 21.391 | 0.5089 | 0.4365 | 0.2271 | 0.0405 | 5.279 | Base | Base |
 | RVF Output blend `(0.5)` [2×] | 5.82M | 44.9$^\dagger$ (22.3) | **21.512** | 0.5097 | 0.4280 | 0.1829 | 0.0516 | **4.666** | No | Yes (2×) |
 | **RVF Decoupled WSI `(0.3, 1.0)` [1×]** | **5.82M** | **22.4$^\dagger$ (44.6)** | 21.444 | 0.5000 | 0.4174 | 0.1685 | **0.0364** | 5.456 | **Yes (1×)** | No |
 | **RVF Decoupled WSI `(0.5, 1.0)` [1×]** | **5.82M** | **22.4$^\dagger$ (44.6)** | 21.404 | 0.4958 | **0.4099** | **0.1540** | 0.0390 | 5.411 | **Yes (1×)** | No |
+
+<sub>*In-loss DISTS (AlexNet LPIPS is fully independent). <sup>†</sup>Measured at 720p on RTX 4090 (standalone RVF reaches 44.6 FPS; 9-frame end-to-end <code>AdaWSI-Phys</code> runs at 36.4 FPS on both RBV and RVF). Unmarked RBV latencies are measured on RTX 5070 (19.1 FPS; 36.4 FPS on RTX 4090).</sub>
 
 <p align="center">
   <img src="results/figures/realworld_vsr/wsi_2d_heatmap.png" alt="Cross-architecture 5x5 functional decoupling grids" width="92%"/>
@@ -117,7 +119,7 @@ Each row evaluates a single unmixed configuration across 5 regimes (`90` REDS pa
 - **Part 1 (§5.1 Baselines):** Bicubic/Lanczos/EDSR/multi-frame/flow-aligned (+ FB occlusion mask) → `experiments/01_baselines/`, [`docs/BENCHMARKS_AND_DIAGNOSTICS.md`](docs/BENCHMARKS_AND_DIAGNOSTICS.md)
 - **Part 2 (§5.2 SOTA):** EDVR-L (REDS & Vimeo) + TF1 TecoGAN (`--shift 0.375`) → `experiments/02_sota_benchmarks/`
 - **Part 3 (§5.3 Exploration):** Uncertainty audit (`U1–U4`), `FT-EDVR`, 5-regime diffusion spectrum, $8\times$ VAE floor proof, cross-architecture decoupled WSI, `AdaWSI-Phys`, `Head Re-Cal`, and `AdaSoup-ReCal` → `models/`, `experiments/04_*`–`07_*`
-- **Datasets & Deliverables (§6.1–6.2):** Wild Video (20 clips) + REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ; CVPR paper ([`main.pdf`](paper/main.pdf) & [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)) + 28 curated 1080p 2×2 demo videos in [`demos/`](demos/).
+- **Datasets & Deliverables (§6.1–6.2):** Wild Video (20 clips) + REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ; CVPR paper ([`main.pdf`](paper/main.pdf) & [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)) + 29 curated 1080p 2×2 demo videos in [`demos/`](demos/).
 
 </details>
 
@@ -134,6 +136,7 @@ export VSR_DATA_ROOT=/path/to/project1_video_sr
 export VSR_CKPT_ROOT=/path/to/checkpoints
 export RBVSR_CKPT=$VSR_CKPT_ROOT/RealBasicVSR_x4.pth
 export RBVSR_DATA=/path/to/reds_real_c9
+export ADAWSI_WORK_ROOT=/path/to/adawsi_work   # contains assets/{data,ckpts}
 
 # Stage 1: Pixel-space multi-frame fine-tuning (~5.8 GB VRAM, 1,500 steps)
 python experiments/06_realworld_pixel_ft/selfcheck_rbv.py
@@ -160,7 +163,7 @@ aiaa3201-proj/
 ├── models/          # Standalone RealBasicVSR, UA-RealBasicVSR, occlusion-aware warp
 ├── experiments/     # 01_baselines ... 06_realworld_pixel_ft, 07_adaptive_wsi, demo_generation
 ├── results/         # Audited JSON metrics, tables, and publication figures
-├── demos/           # 28 curated 1080p/24fps 2×2 comparison videos + 5 raw handheld sources
+├── demos/           # 29 curated 1080p/24fps 2×2 comparison videos + 5 raw handheld sources
 ├── docs/            # 7 detailed academic technical reports
 └── archive/         # Terminated negative pilots preserved for provenance
 ```

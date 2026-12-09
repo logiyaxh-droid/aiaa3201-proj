@@ -4,7 +4,7 @@
  1 step-0 equivalence   the trainable branch at init reproduces the M1
                         RealBasicVSR output bit-for-bit on clip 000
  2 freeze audit         cleaning / spynet / reference / DISTS carry no grad;
-                        ~30M trainable
+                        3.37M trainable (out of 6.29M total)
  3 U_1 normalisation    mean in 0.15-0.45 and q95 == 1.0 on 000/002/009
  4 warp direction       warped frame difference < unwarped (the M2 Stage A fix)
  5 mean alignment       uniform arm's weights equal the uncertain arm's means
@@ -24,18 +24,23 @@ import numpy as np
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-M2B = os.path.dirname(HERE)
-sys.path.insert(0, M2B)
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+for _p in (REPO_ROOT, HERE):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-import warp as W                                        # noqa: E402
-from model_rbv_ft import UARBVSR                        # noqa: E402
+from models import warp as W                            # noqa: E402
+from models.ua_realbasicvsr import UARBVSR, load_frozen_rbvsr  # noqa: E402
 from train_rbv_ft import (Window5, collate, DistsLoss, charbonnier,  # noqa: E402
                           sn_discriminator, ra_map_g, ra_loss_d, save_ckpt,
                           load_ckpt, TEMP_PAIRS)
 
-DATA = "/data/disk1/home/ghe270/p3/prior_qualification/data/reds_real_c9"
-RBV_OUT = "/data/disk1/home/ghe270/p3/prior_qualification/outputs/reds_real_c9"
+DATA = os.environ.get("RBVSR_DATA", os.path.join(REPO_ROOT, "data", "reds_real_c9"))
+RBV_OUT = os.environ.get("RBVSR_REF_OUT", "")
+OUT_DIR = os.environ.get(
+    "RBVSR_SELFCHECK_DIR",
+    os.path.join(REPO_ROOT, "outputs", "realworld_pixel_ft", "selfcheck"),
+)
 RESULTS = []
 
 
@@ -70,20 +75,23 @@ def main():
     # 1/255 = 3.9e-3 and produced a spurious 3.6e-3 "failure"; measured properly
     # the two paths are bit-identical (max|d| = 0.0000e+00), and after rounding
     # 99.44% of pixels match the PNG exactly with a max difference of 1 level.
-    ref_dir = os.path.join(RBV_OUT, "gen_thres255_generator", "000")
-    ref_png = np.stack([rd(os.path.join(ref_dir, "%08d.png" % i)) for i in ids])
-    ref_png_t = torch.from_numpy(ref_png).permute(0, 3, 1, 2).float().cuda() / 255.
     with torch.no_grad():
-        from model_rbv_ft import load_frozen_rbvsr
         fresh = load_frozen_rbvsr()(t.float()).clamp(0, 1)
     d = (ours - fresh).abs().max().item()
-    lvl = ((ours.clamp(0, 1) * 255).round()
-           - (ref_png_t * 255).round()).abs()
-    same_pct = float((lvl == 0).float().mean()) * 100
-    ok1 = d < 1e-5 and same_pct > 99.0
-    rec("step0_equivalence", ok1,
-        "float max|d| vs original module = %.3e; vs M1 PNG %.2f%% pixels "
-        "identical, max %d level" % (d, same_pct, int(lvl.max())), d)
+    ref_dir = os.path.join(RBV_OUT, "gen_thres255_generator", "000") if RBV_OUT else ""
+    if ref_dir and os.path.isdir(ref_dir):
+        ref_png = np.stack([rd(os.path.join(ref_dir, "%08d.png" % i)) for i in ids])
+        ref_png_t = torch.from_numpy(ref_png).permute(0, 3, 1, 2).float().cuda() / 255.
+        lvl = ((ours.clamp(0, 1) * 255).round()
+               - (ref_png_t * 255).round()).abs()
+        same_pct = float((lvl == 0).float().mean()) * 100
+        ok1 = d < 1e-5 and same_pct > 99.0
+        detail1 = ("float max|d| vs original module = %.3e; vs M1 PNG %.2f%% pixels "
+                   "identical, max %d level" % (d, same_pct, int(lvl.max())))
+    else:
+        ok1 = d < 1e-5
+        detail1 = "float max|d| vs fresh frozen module = %.3e (optional PNG ref skipped)" % d
+    rec("step0_equivalence", ok1, detail1, d)
 
     # ---- 2 freeze audit ------------------------------------------------
     grp = model.frozen_report()
@@ -243,7 +251,8 @@ def main():
         "peak %.2f GB with micro_batch=2 (need < 6.0)" % peak, peak)
 
     # ---- 8 resume + one-batch overfit ---------------------------------
-    path = os.path.join(M2B, "selfcheck", "_probe.pth")
+    os.makedirs(OUT_DIR, exist_ok=True)
+    path = os.path.join(OUT_DIR, "_probe.pth")
     save_ckpt(path, model, opt, 7, {"probe": True}, disc, opt_d)
     mb = os.path.getsize(path) / 2 ** 20
     before = {k: v.clone() for k, v in model.net.state_dict().items()
@@ -285,7 +294,7 @@ def main():
            "elapsed_sec": time.time() - t0, "passed": npass,
            "total": len(RESULTS), "all_pass": npass == len(RESULTS),
            "items": RESULTS}
-    p = os.path.join(M2B, "selfcheck", "selfcheck_rbv.json")
+    p = os.path.join(OUT_DIR, "selfcheck_rbv.json")
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 
 import matplotlib
 matplotlib.use("Agg")
@@ -131,15 +132,19 @@ def plot_mechanistic_proof():
     ax2.plot(xs + 0.18, dlpips, "D-", color="#1b9e77", ms=4.5, lw=1.3, label=r"$\Delta$LPIPS (%, ↓ better)")
     ax2.set_ylabel(r"$\Delta$LPIPS vs Base (%)", color="#1b9e77")
     ax2.tick_params(axis="y", colors="#1b9e77")
+    ax.set_ylim(-0.26, 0.17)
     ax.set_title("(c) Exact Flip at PixelShuffle Upsampling", fontweight="bold")
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="lower left", frameon=True, framealpha=0.85, fontsize=6.7)
+    ax.legend(h1 + h2, l1 + l2, loc="upper left", frameon=True, framealpha=0.90, fontsize=6.7)
     ax.grid(axis="y", alpha=0.22, lw=0.5)
 
     plt.tight_layout()
     for ext in ("pdf", "png"):
-        fig.savefig(os.path.join(OUT_DIR, f"fig_mechanistic_proof.{ext}"), bbox_inches="tight")
+        dst = os.path.join(OUT_DIR, f"fig_mechanistic_proof.{ext}")
+        fig.savefig(dst, bbox_inches="tight")
+        if ext == "pdf" and os.path.isdir("paper/fig"):
+            shutil.copyfile(dst, os.path.join("paper/fig", "fig_mechanistic_proof.pdf"))
     plt.close(fig)
 
 

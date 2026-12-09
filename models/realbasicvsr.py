@@ -17,8 +17,8 @@ Graph (from the key names in `RealBasicVSR_x4.pth`):
     upsample1/2         pixel-shuffle x4, 64 -> 256 -> 64
     conv_hr, conv_last  3x3 refine, 64 -> 3
 
-Weights: 37.0M parameters in total (the roadmap's "6.3M" referred to a different
-counting of the propagation body only; the checkpoint is the authority).
+Weights: 6.29M parameters in total (image_cleaning 1.48M + spynet 1.44M +
+forward/backward resblocks 1.52M each + fusion/upsample/conv_hr/conv_last 0.34M).
 """
 from __future__ import annotations
 

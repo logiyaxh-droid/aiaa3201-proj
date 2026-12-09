@@ -16,18 +16,18 @@ Method & Architecture / Params & ms/f (FPS) & PSNR $\uparrow$ & SSIM $\uparrow$ 
 \midrule
 DOVE~\cite{chen2025dove} & Zero-shot Vid-Diff / $\sim$5B & 978$^\dagger$ (1.02) & 21.328 & \textbf{0.5155} & 0.4977 & 0.2321 & 0.0423 & 5.688 & --- & --- \\
 OSEDiff~\cite{wu2024osediff} & Zero-shot Img-Diff / $\sim$1.3B & 439$^\dagger$ (2.28) & 20.036 & 0.4409 & 0.4587 & 0.2074 & 0.0472 & 10.782 & --- & --- \\
-RBV $\to$ OSEDiff & Zero-shot chain / $\sim$1.3B & 491$^\dagger$ (2.04) & 19.915 & 0.4814 & 0.4814 & 0.2082 & \textbf{0.0329} & 8.289 & --- & --- \\
+RBV $\to$ OSEDiff & Zero-shot chain / $\sim$1.3B & 467$^\dagger$ (2.14) & 19.915 & 0.4814 & 0.4814 & 0.2082 & \textbf{0.0329} & 8.289 & --- & --- \\
 \midrule
 \multicolumn{11}{l}{\textbf{Architecture 1: RealBasicVSR~\cite{chan2022realbasicvsr} (Bidirectional CNN, 6.29M total / 3.37M trainable)}} \\
 RealBasicVSR (0,\,0) & Zero-shot base (1$\times$) & 52.5 (19.1) & 21.305 & 0.5111 & 0.4674 & 0.2167 & 0.0338 & 6.056 & Base & Base \\
 RBV Stage-1 B1 (1,\,1) & In-domain FT (1$\times$) & 52.5 (19.1) & 21.109 & 0.4670 & 0.4359 & 0.1573 & 0.0461 & 6.074 & No & No \\
-RBV Output blend (0.5) & FT + Out Interp (2$\times$) & 104.9 (9.5) & 21.473 & 0.5066 & 0.4394 & 0.1801 & 0.0456 & 5.248 & No & Yes (2$\times$) \\
+RBV Output blend (0.5) & FT + Out Interp (2$\times$) & 104.9 (9.5) & 21.473 & 0.5066 & 0.4394 & 0.1801 & 0.0456 & 5.249 & No & Yes (2$\times$) \\
 RBV Uniform WSI (0.5,\,0.5) & FT + Uniform WSI (1$\times$) & 52.5 (19.1) & 21.252 & 0.4918 & 0.4252 & 0.1793 & 0.0394 & 6.002 & No & No \\
 RBV Prop / Head only & (1,\,0) / (0,\,1) (1$\times$) & 52.5 (19.1) & 20.80 / 21.51 & .457 / .516 & .421 / .479 & .170 / .211 & .047 / .035 & 6.64 / 5.61 & No / No & No / No \\
 \rowcolor{oursrow}
 \textbf{RBV Decoupled WSI (0.3,\,1.0)} & FT + Decoupled WSI (1$\times$) & 52.5 (19.1) & 21.431 & 0.5038 & 0.4477 & 0.1838 & 0.0355 & 5.723 & No & \textbf{Yes (1$\times$)} \\
 \rowcolor{oursrow}
-\textbf{RBV Decoupled WSI (0.5,\,1.0)} & FT + Decoupled WSI (1$\times$) & 52.5 (19.1) & 21.359 & 0.4937 & 0.4354 & 0.1710 & 0.0387 & 5.812 & No & \textbf{Yes (1$\times$)} \\
+\textbf{RBV Decoupled WSI (0.5,\,1.0)} & FT + Decoupled WSI (1$\times$) & 52.5 (19.1) & 21.360 & 0.4937 & 0.4354 & 0.1710 & 0.0387 & 5.812 & No & \textbf{Yes (1$\times$)} \\
 \midrule
 \multicolumn{11}{l}{\textbf{Architecture 2: RealViformer~\cite{zhang2024realviformer} (Unidirectional Channel-Attention Transformer U-Net, 5.82M total / 4.38M trainable)}} \\
 RealViformer (0,\,0) & Zero-shot base (1$\times$) & 22.4$^\dagger$ (44.6) & 21.391 & 0.5089 & 0.4365 & 0.2271 & 0.0405 & 5.279 & Base & Base \\
@@ -99,9 +99,10 @@ Audit / Eval Set & Variant ($\alpha_p, \alpha_h$) & PSNR $\uparrow$ & LPIPS $\do
   & Diag (0.25,\,0.25) / (0.5,\,0.5) & 21.32 / 21.32 & .445 / \textbf{.434} & .220 / .231 & .035 / .040 & 6.01 / 6.04 \\
   & \cellcolor{oursrow}\textbf{Decoupled (0.25 / 0.50,\,1.0)} & \cellcolor{oursrow}21.41 / 21.38 & \cellcolor{oursrow}.445 / .435 & \cellcolor{oursrow}.233 / .240 & \cellcolor{oursrow}.037 / .041 & \cellcolor{oursrow}5.90 / 5.98 \\
 \midrule
-\multirow{2}{*}{\makecell[l]{Wild-Only ZS\\REDS / MVSR}}
-  & ZS 5B DOVE / 1.3B OSEDiff & \textbf{21.33} / 20.04 & .498 / .459 & .232 / .207 & .042 / .047 & \textbf{5.69} / 10.78 \\
-  & \cellcolor{oursrow}\textbf{Wild-ZS (0.25,1) / MVSR (0.5,1)} & \cellcolor{oursrow}21.15 / 21.68 & \cellcolor{oursrow}\textbf{.458} / \textbf{.383} & \cellcolor{oursrow}\textbf{.204} / \textbf{.236} & \cellcolor{oursrow}\textbf{.040} / \textbf{.021} & \cellcolor{oursrow}5.92 / \textbf{2.55} \\
+\multirow{3}{*}{\makecell[l]{Wild-Only ZS\\REDS-Real /\\MVSR4x}}
+  & REDS: ZS DOVE / OSEDiff & \textbf{21.33} / 20.04 & .498 / .459 & .232 / .207 & .042 / .047 & \textbf{5.69} / 10.78 \\
+  & \cellcolor{oursrow}\textbf{REDS: Wild-ZS (0.25,\,1.0)} & \cellcolor{oursrow}21.15 & \cellcolor{oursrow}\textbf{0.4578} & \cellcolor{oursrow}\textbf{0.2036} & \cellcolor{oursrow}\textbf{0.0400} & \cellcolor{oursrow}5.923 \\
+  & \cellcolor{oursrow}\textbf{MVSR: Base / Wild-ZS (0.5,1)} & \cellcolor{oursrow}\textbf{22.07} / 21.68 & \cellcolor{oursrow}.395 / \textbf{.383} & \cellcolor{oursrow}.243 / \textbf{.236} & \cellcolor{oursrow}.032 / \textbf{.021} & \cellcolor{oursrow}3.03 / \textbf{2.55} \\
 \midrule
 \multirow{3}{*}{\makecell[l]{Non-Rec. EDVR\\REDS-Bicubic\\(25f: $0.974\times$)}}
   & Base (0,\,0) & \textbf{30.418} & 0.2164 & 0.0903 & 0.0140 & \textbf{4.522} \\
@@ -114,7 +115,7 @@ Audit / Eval Set & Variant ($\alpha_p, \alpha_h$) & PSNR $\uparrow$ & LPIPS $\do
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Complete five-regime true 1-pass evaluation across 155 clip--degradation pairs on RTX~4090} ($36.4$\,FPS @ 720p, overhead $1.14\%$--$1.28\%$). Every row reports a single, unmixed configuration across all five regimes (90 REDS pairs from 30 shared source clips + 15 MVSR4x + 50 VideoLQ = 155 pairs; router ablations and $U_{\text{5reg}}$ tests appear in \cref{tab:router_ablation}, VideoLQ HR $\Ewarp$ in Supplement).}
+\caption{\textbf{Complete five-regime true 1-pass evaluation across 155 clip--degradation pairs on RTX~4090} ($36.4$\,FPS @ 720p 9-frame e2e on both backbones, overhead $1.14\%$--$1.28\%$; standalone RVF reaches $44.6$\,FPS). Every row reports a single, unmixed configuration across all five regimes (90 REDS pairs from 30 shared source clips + 15 MVSR4x + 50 VideoLQ = 155 pairs; router ablations and $U_{\text{5reg}}$ tests appear in \cref{tab:router_ablation}, VideoLQ HR $\Ewarp$ in Supplement).}
 \label{tab:adawsi_5reg}
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
@@ -197,7 +198,7 @@ Arch & 1-Pass Router / Control & $U_{\text{5reg}}$ $\uparrow$ & $p$ vs.\ Phys & 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.82\linewidth]{fig_horizon_dyn_soup.pdf}
+\includegraphics[width=0.80\linewidth]{fig_horizon_dyn_soup.pdf}
 \caption{\textbf{Horizon optimum, 100-frame dynamic streaming, and cross-architecture \texttt{AdaSoup-Phys} / \texttt{AdaSoup-ReCal (zero)}.} \textbf{(a)}~5k-step RBV horizon U-curve confirms $500$--$1{,}500$ steps as the structural optimum. \textbf{(b)}~Per-chunk \texttt{AdaWSI-Phys} tracks mid-video regime shifts (clean $\to$ H.264 $\to$ defocus) on 5 unseen 100f handheld streams while lowering boundary $\Ewarp$ below fixed \texttt{p050} ($6.94$ vs.\ $7.29$ RBV; $6.00$ vs.\ $6.07$ RVF). \textbf{(c)}~3-Endpoint \texttt{AdaSoup-Phys} and \texttt{AdaSoup-ReCal (zero)} ($+1.03$--$1.11$\,dB clean/mild) raise PSNR over mixed training and static 50/50 soups on Bicubic, Mild, and MVSR4x while trading minor REDS-Real PSNR for sharper LPIPS.}
 \label{fig:horizon_dyn_soup}
 \end{figure*}

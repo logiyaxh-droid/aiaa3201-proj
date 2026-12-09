@@ -5,7 +5,7 @@ Tests whether propagation/body-vs-PixelShuffle-head functional decoupling extend
 beyond recurrent VSR (RealBasicVSR bi-CNN & RealViformer uni-Transformer) to a
 completely non-recurrent 5-frame sliding-window deformable architecture (EDVR-L):
   1. Downloads official EDVR_L_x4_SR_REDS_official-9f5f5039.pth (80 MB) into
-     /mnt/data/aiaa3201_adaptive_wsi/assets/ckpts/.
+     $ADAWSI_WORK_ROOT/assets/ckpts/.
   2. Fine-tunes EDVR-L for 600 steps on 5-frame clean REDS-train bicubic x4 windows
      using our exact FT-EDVR objective (Charbonnier + 0.03*DISTS + 0.001*RaGAN, lr=3e-5).
   3. Measures 25-frame hidden/output feature drift (body_only vs head_only) to verify
@@ -312,11 +312,14 @@ def measure_25f_drift(net: EDVR, slider: EDVRWeightSlider, wild_gt_root: str, de
 
 
 def main():
+    default_work = os.environ.get("ADAWSI_WORK_ROOT", os.path.join(REPO_ROOT, "runs", "adaptive_wsi"))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-root", default="/mnt/data/aiaa3201_adaptive_wsi")
-    ap.add_argument("--out-dir", default="/mnt/data/aiaa3201_adaptive_wsi/runs/phase8b")
+    ap.add_argument("--work-root", default=default_work)
+    ap.add_argument("--out-dir", default=None)
     ap.add_argument("--steps", type=int, default=600)
     args = ap.parse_args()
+    if args.out_dir is None:
+        args.out_dir = os.path.join(args.work_root, "runs", "phase8b")
 
     os.makedirs(args.out_dir, exist_ok=True)
     torch.backends.cudnn.benchmark = False

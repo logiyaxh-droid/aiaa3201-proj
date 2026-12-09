@@ -9,7 +9,7 @@ error::
     FrameSetError: clip 007: 99 prediction frames vs 100 GT frames
         missing=100  unexpected=['00000042.png']  (not skipped silently)
 
-Frame ids are parsed from the basename (first run of digits), so
+Frame ids are parsed from the basename (last run of digits), so
 ``00000042.png``, ``output_0043.png`` and ``im4.png`` all survive; two files that
 map to the same id is an error, not a coin flip.
 """

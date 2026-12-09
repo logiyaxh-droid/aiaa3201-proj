@@ -63,7 +63,7 @@
 <p align="center">
   <img src="results/figures/adaptive_wsi/fig_adawsi_and_recal.png" alt="物理相空间与未见 MVSR4x 突破线性 WSI 前沿图" width="96%"/>
   <br/>
-  <em><strong>(a)</strong> 无量纲探针 $(q, b_8)$ 在零拟合 <code>AdaWSI-Phys-Zero</code> 下分离五类退化域。<strong>(b, c)</strong> <code>Head Re-Cal</code> 与 <code>AdaSoup-ReCal</code> 在 CNN 与 Transformer 上均严格跃出 MVSR4x 线性 WSI 前沿。</em>
+  <em><strong>(a)</strong> 无量纲探针 (<i>q</i>, <i>b</i><sub>8</sub>) 在零拟合 <code>AdaWSI-Phys-Zero</code> 下分离五类退化域。<strong>(b, c)</strong> <code>Head Re-Cal</code> 与 <code>AdaSoup-ReCal</code> 在 CNN 与 Transformer 上均严格跃出 MVSR4x 线性 WSI 前沿。</em>
 </p>
 
 <p align="center">
@@ -87,13 +87,15 @@
 | DOVE (CogVideoX-5B) | ~5B | 978$^\dagger$ (1.02) | 21.328 | **0.5155** | 0.4977 | 0.2321 | 0.0423 | 5.688 | — | — |
 | OSEDiff (SD 2.1) | ~1.3B | 439$^\dagger$ (2.28) | 20.036 | 0.4409 | 0.4587 | 0.2074 | 0.0472 | 10.782 | — | — |
 | RBV 基线 `(0, 0)` | 6.29M | 52.5 (19.1) | 21.305 | 0.5111 | 0.4674 | 0.2167 | 0.0338 | 6.056 | 基线 | 基线 |
-| RBV 输出插值 `(0.5)` [2×] | 6.29M | 104.9 (9.5) | 21.473 | 0.5066 | 0.4394 | 0.1801 | 0.0456 | 5.248 | 否 | 是 (2×) |
+| RBV 输出插值 `(0.5)` [2×] | 6.29M | 104.9 (9.5) | 21.473 | 0.5066 | 0.4394 | 0.1801 | 0.0456 | 5.249 | 否 | 是 (2×) |
 | **RBV 解耦 WSI `(0.3, 1.0)` [1×]** | **6.29M** | **52.5 (19.1)** | 21.431 | 0.5038 | 0.4477 | 0.1838 | 0.0355 | 5.723 | 否 | **是 (1×)** |
-| **RBV 解耦 WSI `(0.5, 1.0)` [1×]** | **6.29M** | **52.5 (19.1)** | 21.359 | 0.4937 | 0.4354 | 0.1710 | 0.0387 | 5.812 | 否 | **是 (1×)** |
+| **RBV 解耦 WSI `(0.5, 1.0)` [1×]** | **6.29M** | **52.5 (19.1)** | 21.360 | 0.4937 | 0.4354 | 0.1710 | 0.0387 | 5.812 | 否 | **是 (1×)** |
 | RVF 基线 `(0, 0)` | 5.82M | 22.4$^\dagger$ (44.6) | 21.391 | 0.5089 | 0.4365 | 0.2271 | 0.0405 | 5.279 | 基线 | 基线 |
 | RVF 输出插值 `(0.5)` [2×] | 5.82M | 44.9$^\dagger$ (22.3) | **21.512** | 0.5097 | 0.4280 | 0.1829 | 0.0516 | **4.666** | 否 | 是 (2×) |
 | **RVF 解耦 WSI `(0.3, 1.0)` [1×]** | **5.82M** | **22.4$^\dagger$ (44.6)** | 21.444 | 0.5000 | 0.4174 | 0.1685 | **0.0364** | 5.456 | **是 (1×)** | 否 |
 | **RVF 解耦 WSI `(0.5, 1.0)` [1×]** | **5.82M** | **22.4$^\dagger$ (44.6)** | 21.404 | 0.4958 | **0.4099** | **0.1540** | 0.0390 | 5.411 | **是 (1×)** | 否 |
+
+<sub>*DISTS 为训练损失内指标（AlexNet LPIPS 完全独立）。<sup>†</sup>于 RTX 4090 上 720p 实测（独立 RVF 达 44.6 FPS；9 帧端到端 <code>AdaWSI-Phys</code> 在 RBV 与 RVF 上均达 36.4 FPS）；未标注的 RBV 行测自 RTX 5070（19.1 FPS，RTX 4090 上为 36.4 FPS）。</sub>
 
 <p align="center">
   <img src="results/figures/realworld_vsr/wsi_2d_heatmap.png" alt="跨架构 5x5 功能解耦热力图" width="92%"/>
@@ -117,7 +119,7 @@
 - **Part 1（§5.1 手工基线）**：Bicubic/Lanczos/EDSR/多帧平均/光流对齐（含前后向遮挡 mask）→ `experiments/01_baselines/`、[`docs/BENCHMARKS_AND_DIAGNOSTICS.md`](docs/BENCHMARKS_AND_DIAGNOSTICS.md)
 - **Part 2（§5.2 SOTA 复现）**：EDVR-L（REDS & Vimeo）+ 官方 TF1 TecoGAN（`--shift 0.375`）→ `experiments/02_sota_benchmarks/`
 - **Part 3（§5.3 探索主线）**：不确定性校准（`U1–U4`）、`FT-EDVR`、五域退化光谱、$8\times$ VAE 瓶颈证伪、跨架构解耦 WSI、`AdaWSI-Phys`、`Head Re-Cal` 与 `AdaSoup-ReCal` → `models/`、`experiments/04_*`–`07_*`
-- **数据集与成品（§6.1–6.2）**：自拍 Wild Video（20 片段）+ REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ；CVPR 论文（[`main.pdf`](paper/main.pdf) 与 [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)）+ 28 段 1080p 2×2 演示视频（[`demos/`](demos/)）。
+- **数据集与成品（§6.1–6.2）**：自拍 Wild Video（20 片段）+ REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ；CVPR 论文（[`main.pdf`](paper/main.pdf) 与 [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)）+ 29 段 1080p 2×2 演示视频（[`demos/`](demos/)）。
 
 </details>
 
@@ -134,6 +136,7 @@ export VSR_DATA_ROOT=/path/to/project1_video_sr
 export VSR_CKPT_ROOT=/path/to/checkpoints
 export RBVSR_CKPT=$VSR_CKPT_ROOT/RealBasicVSR_x4.pth
 export RBVSR_DATA=/path/to/reds_real_c9
+export ADAWSI_WORK_ROOT=/path/to/adawsi_work   # 含 assets/{data,ckpts}
 
 # Stage 1：真实退化像素空间多帧微调（~5.8 GB 显存，1,500 步）
 python experiments/06_realworld_pixel_ft/selfcheck_rbv.py
@@ -160,7 +163,7 @@ aiaa3201-proj/
 ├── models/          # 独立 RealBasicVSR、UA-RealBasicVSR 与遮挡感知光流 warp
 ├── experiments/     # 01_baselines ... 06_realworld_pixel_ft、07_adaptive_wsi、demo_generation
 ├── results/         # 全量审计定量 JSON、汇总表与发表级矢量/位图
-├── demos/           # 28 段 1080p/24fps 2×2 对比视频 + 5 段手机原片
+├── demos/           # 29 段 1080p/24fps 2×2 对比视频 + 5 段手机原片
 ├── docs/            # 7 篇系统化英文学术专题文档
 └── archive/         # 已终止负结果探索归档（U-TRD、StableSR、M2 Stage A）
 ```

@@ -390,15 +390,20 @@ def eval_config(
 
 
 def main():
+    default_work = os.environ.get("ADAWSI_WORK_ROOT", os.path.join(REPO_ROOT, "runs", "adaptive_wsi"))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-root", required=True)
-    ap.add_argument("--phase0-dir", required=True)
-    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--work-root", default=default_work)
+    ap.add_argument("--phase0-dir", default=None)
+    ap.add_argument("--out-dir", default=None)
     ap.add_argument("--steps-vgg", type=int, default=1000)
     ap.add_argument("--steps-wild", type=int, default=1000)
     ap.add_argument("--recal-steps", type=int, default=200)
     ap.add_argument("--device", default="cuda")
     args = ap.parse_args()
+    if args.phase0_dir is None:
+        args.phase0_dir = os.path.join(args.work_root, "runs", "phase0")
+    if args.out_dir is None:
+        args.out_dir = os.path.join(args.work_root, "runs", "phase7")
 
     torch.backends.cudnn.benchmark = False
     dev = args.device

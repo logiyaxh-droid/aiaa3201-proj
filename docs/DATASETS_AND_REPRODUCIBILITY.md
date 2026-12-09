@@ -77,6 +77,7 @@ export VSR_CKPT_ROOT=/path/to/checkpoints
 export RBVSR_CKPT=$VSR_CKPT_ROOT/RealBasicVSR_x4.pth
 export RBVSR_DATA=/path/to/reds_real_c9
 export VSR_REAL_DATA_ROOT=/path/to/realworld_datasets   # contains mvsr4x/, vlq/, realvsr/, reds_real_c9/
+export ADAWSI_WORK_ROOT=/path/to/adawsi_work            # contains assets/{data,ckpts} for Phase 0–8b
 export TORCH_HOME=~/.cache/torch
 ```
 
@@ -153,6 +154,8 @@ python experiments/demo_generation/build_realworld_demo.py
 ```
 
 ### 4.5 Cross-Architecture Adaptive Decoupled WSI (`AdaWSI-Phys`, `Head Re-Cal`, `AdaSoup-ReCal` & Audits)
+
+All Phase 0–8b scripts read `ADAWSI_WORK_ROOT` (defaulting to `./runs/adaptive_wsi`, or override via `--work-root`), expecting `$ADAWSI_WORK_ROOT/assets/data/{reds_real_c9,mvsr4x,vlq_eval}` and `$ADAWSI_WORK_ROOT/assets/ckpts/{RealBasicVSR_x4.pth,RealViformer_x4.pth}`:
 
 ```bash
 # 1. Static decoupled WSI grids (RBV + RVF), 5k-step horizon ablation, and 100f audit

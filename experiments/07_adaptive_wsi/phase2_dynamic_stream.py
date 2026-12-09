@@ -262,13 +262,18 @@ def score_dynamic_clip(preds: list[np.ndarray], gts: list[np.ndarray], lp: EM.LP
 
 
 def main():
+    default_work = os.environ.get("ADAWSI_WORK_ROOT", os.path.join(REPO_ROOT, "runs", "adaptive_wsi"))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-root", default="/mnt/data/aiaa3201_adaptive_wsi")
-    ap.add_argument("--phase1-dir", default="/mnt/data/aiaa3201_adaptive_wsi/runs/phase1")
-    ap.add_argument("--out-dir", default="/mnt/data/aiaa3201_adaptive_wsi/runs/phase2")
+    ap.add_argument("--work-root", default=default_work)
+    ap.add_argument("--phase1-dir", default=None)
+    ap.add_argument("--out-dir", default=None)
     ap.add_argument("--archs", nargs="+", default=["rbv", "rvf"], choices=["rbv", "rvf"])
     ap.add_argument("--chunk-size", type=int, default=11)
     args = ap.parse_args()
+    if args.phase1_dir is None:
+        args.phase1_dir = os.path.join(args.work_root, "runs", "phase1")
+    if args.out_dir is None:
+        args.out_dir = os.path.join(args.work_root, "runs", "phase2")
 
     os.makedirs(args.out_dir, exist_ok=True)
     torch.backends.cudnn.benchmark = False

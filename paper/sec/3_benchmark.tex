@@ -19,7 +19,7 @@ Dataset (Subset) & Degradation Regime & Best Fidelity (PSNR $\uparrow$) & Best P
 REDS-val (30$\times$100)~\cite{nah2019reds} & Clean $\times 4$ bicubic & EDVR-L (30.904) & \ftEdvr{} (0.1402 LPIPS) & Diffusion hurts (+152--197\% patch LPIPS); \tlp{} inverts Flow-warp \\
 RealVSR (50$\times$5)~\cite{yang2021realvsr} & Real $\sim 2\times$ (adapted $\times 4$) & EDVR-L (23.036) & \ftEdvr{} (0.1979 LPIPS) & Regression leads; DOVE (0.2215) loses 1.3--2.8\,dB PSNR \\
 MVSR4x (15$\times$5)~\cite{wang2023mvsr4x} & Unseen $\times 4$ dual-camera & Bicubic (23.649) & DOVE (12/15): 0.3670 LPIPS & Clean EDVR (23.282) $<$ Bicubic; real-world priors needed \\
-REDS-Real (30$\times$9)~\cite{chan2022realbasicvsr} & 2nd-order real (H.264) & Bicubic (21.461) & OSEDiff (0.4587) / RVF (0.4365) & Clean EDVR (20.916) $<$ Bicubic; 5B/1.3B diff. slow/jittery \\
+REDS-Real (30$\times$9)~\cite{chan2022realbasicvsr} & 2nd-order real (H.264) & Bicubic (21.461) & OSEDiff (0.4587) / RVF (0.4365) & Clean EDVR $<$ Bicubic (cluster build); 5B/1.3B diff. slow/jittery \\
 VideoLQ (50$\times$5)~\cite{chan2022realbasicvsr} & Wild internet (no GT) & N/A (blind) & OSEDiff (66.85 MUSIQ) & Generative priors score highest NR sharpness at $20$--$44\times$ cost \\
 \bottomrule
 \end{tabular}%
@@ -33,5 +33,5 @@ Across five degradation regimes (\cref{tab:spectrum}), zero-shot diffusion prior
 
 \noindent\textbf{Two Instructive Negative Pilots.}
 (1)~\emph{Clean-domain uncertainty routing:} Flip-TTA spread $U_1$ ($\rho{=}0.36$--$0.46$) and blind Laplacian $U_4$ ($\rho{=}+0.399$) calibrate pixel error well (unlike EDVR attention $U_3$, $\rho{=}-0.038$), yet routing high-$U_1$ pixels from BasicVSR++ to Real-ESRGAN degrades every metric ($24.575$ vs.\ $31.418$\,dB), whereas direct 900-step pixel FT (\ftEdvr) cuts LPIPS $-31.2\%$ (30/30) and \tlp{} $-36.6\%$ (29/30) for $-0.381$\,dB PSNR.
-(2)~\emph{Latent LoRA grafting ($8\times$ VAE floor):} On REDS-Real, chaining \rbv{}$\to$OSEDiff drops $-1.24$\,dB PSNR and inflates $\Ewarp$ gap $4.4\times$. Training a zero-initialized SD~2.1 latent LoRA~\cite{hu2022lora} with an uncertainty gate (5 arms) also remained No-Go (best arm \texttt{P4}: $-0.951$\,dB, $+7.3\%$ LPIPS, $\Ewarp$ $6.852$ vs.\ $5.154$): forensics traced this to SD~2.1's $8\times$ VAE round-trip floor ($\approx 11.5/255$, mean $0.045$, max $0.81$) matching RealBasicVSR's entire residual error ($10$--$24/255$).
+(2)~\emph{Latent LoRA grafting ($8\times$ VAE floor):} On unified REDS-Real (\cref{tab:reds_real}), chaining \rbv{}$\to$OSEDiff drops $-1.39$\,dB PSNR and inflates the $\Ewarp{-}\text{GT}$ gap $8.5\times$ ($-1.24$\,dB / $4.4\times$ on the initial cluster build). Training a zero-initialized SD~2.1 latent LoRA~\cite{hu2022lora} with an uncertainty gate (5 arms) also remained No-Go (best arm \texttt{P4}: $-0.951$\,dB, $+7.3\%$ LPIPS, $\Ewarp$ $6.852$ vs.\ $5.154$): forensics traced this to SD~2.1's $8\times$ VAE round-trip floor ($\approx 11.5/255$, mean $0.045$, max $0.81$) matching RealBasicVSR's entire residual error ($10$--$24/255$).
 Both pilots directly motivate compact pixel-space adaptation without adding inference passes.

@@ -12,7 +12,7 @@ Verifies, on real REDS frames, that:
      ``lpips_mean`` helper, so Part-1/Part-2 numbers stay on the same scale.
   4. The old and new entry points agree on a real prediction/GT pair.
 
-Run:  /tmp/srenv/bin/python -m evalkit.selfcheck --clips 000 --frames 6
+Run:  python -m evalkit.selfcheck --clip 000 --frames 6
 """
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ sys.modules["torchvision.transforms.functional_tensor"] = _mod
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="/data/disk1/shared/aiaa3201/project1_video_sr")
+    ap.add_argument("--root", default=os.environ.get("VSR_DATA_ROOT", "data/project1_video_sr"))
     ap.add_argument("--clip", default="000")
     ap.add_argument("--frames", type=int, default=6)
     ap.add_argument("--device", default="cuda")

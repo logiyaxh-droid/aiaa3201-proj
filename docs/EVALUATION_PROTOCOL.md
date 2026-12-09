@@ -10,8 +10,8 @@ This document specifies the formal metric definitions, implementation convention
 
 | Metric | Implementation | Convention |
 |---|---|---|
-| **PSNR** (↑) | `evalkit.metrics.psnr` | Computed on RGB `[0, 255]` (`float64` reference; streaming `float32` verified within `1.8e-6 dB` max discrepancy). Note: Real-world VSR evaluations (`score_reds_real.py`, `eval_cross.py`) use luma PSNR (`cv2.COLOR_RGB2GRAY`, `float64`) consistently across all rows within each table. |
-| **SSIM** (↑) | `evalkit.metrics.ssim_gpu` | `7×7` Gaussian window (`float64`), parity-checked against legacy CPU implementation in `results/02_sota_benchmarks/audit/selfcheck_metrics.json`. |
+| **PSNR** (↑) | `evalkit.metrics.psnr_frames` / `psnr_mean` | Computed on the luminance Y channel of `cv2.COLOR_RGB2YCrCb` (`[0, 255]`, uint8-clipped predictions, `float64` reference; streaming `float32` verified within `1.8e-6 dB` max discrepancy). Real-world VSR evaluations (`score_reds_real.py`, `eval_cross.py`) compute luminance PSNR (`cv2.COLOR_RGB2GRAY`, `float64`) consistently across all rows within each table. |
+| **SSIM** (↑) | `evalkit.metrics.ssim_gpu` | `7×7` uniform box window (`gaussian_weights=False`, `use_sample_covariance=True`, `float64`, Y channel of `cv2.COLOR_RGB2YCrCb`), exact parity with `skimage.metrics.structural_similarity` verified to `≤ 1e-10` in `results/02_sota_benchmarks/audit/selfcheck_metrics.json`. |
 
 > **Performance Safeguard:** `torch.backends.cudnn.benchmark` must remain `False`. Enabling it causes cuDNN autotuning on the first `float64` `7×7` convolution to stall for **126 s** per clip; with it disabled, the identical bit-exact computation completes in **0.4 s**.
 

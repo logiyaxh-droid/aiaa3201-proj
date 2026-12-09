@@ -96,7 +96,13 @@ def plot_adawsi_and_recal():
     ZZ = _phys_eval(QQ, BB, spec)
     cf = ax.contourf(QQ, BB, ZZ, levels=np.linspace(0.0, 0.55, 12), cmap="YlGnBu", alpha=0.52)
     cs = ax.contour(QQ, BB, ZZ, levels=[0.10, 0.20, 0.30, 0.40, 0.50], colors="#1b263b", linewidths=0.7, linestyles="--")
-    ax.clabel(cs, inline=True, fontsize=6.4, fmt="%.2f")
+    ax.clabel(
+        cs,
+        inline=True,
+        fontsize=6.4,
+        fmt="%.2f",
+        manual=[(0.95, 1.035), (0.95, 1.072), (1.12, 1.12), (1.41, 1.82), (1.66, 1.82)],
+    )
     for ds, (label, col, mk) in ds_styles.items():
         qs = [PROBES[ds][c]["sharp_ratio"] for c in PROBES[ds]]
         bs = [min(PROBES[ds][c]["blockiness_8"], 2.02) for c in PROBES[ds]]

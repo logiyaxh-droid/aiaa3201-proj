@@ -41,15 +41,16 @@ import numpy as np
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-M2B = os.path.dirname(HERE)
-sys.path.insert(0, M2B)
+REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+for _p in (REPO_ROOT, HERE):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
-import warp as W                                   # noqa: E402
-from model_rbv_ft import UARBVSR                   # noqa: E402
+from models import warp as W                       # noqa: E402
+from models.ua_realbasicvsr import UARBVSR         # noqa: E402
 from train_rbv_ft import load_ckpt                 # noqa: E402
 
-DATA = "/data/disk1/home/ghe270/p3/prior_qualification/data/reds_real_c9"
+DATA = os.environ.get("RBVSR_DATA", os.path.join(REPO_ROOT, "data", "reds_real_c9"))
 FLAT_T = 0.25
 TEX_T = 0.75
 

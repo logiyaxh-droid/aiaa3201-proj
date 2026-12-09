@@ -402,12 +402,15 @@ def compute_oracle_and_correlations(arch_res: dict, probes_all: dict) -> dict:
 
 
 def main():
+    default_work = os.environ.get("ADAWSI_WORK_ROOT", os.path.join(REPO_ROOT, "runs", "adaptive_wsi"))
     ap = argparse.ArgumentParser()
-    ap.add_argument("--work-root", default="/mnt/data/aiaa3201_adaptive_wsi")
+    ap.add_argument("--work-root", default=default_work)
     ap.add_argument("--archs", nargs="+", default=["rbv", "rvf"], choices=["rbv", "rvf"])
-    ap.add_argument("--out-dir", default="/mnt/data/aiaa3201_adaptive_wsi/runs/phase0")
+    ap.add_argument("--out-dir", default=None)
     ap.add_argument("--skip-niqe", action="store_true")
     args = ap.parse_args()
+    if args.out_dir is None:
+        args.out_dir = os.path.join(args.work_root, "runs", "phase0")
 
     os.makedirs(args.out_dir, exist_ok=True)
     torch.backends.cudnn.benchmark = False

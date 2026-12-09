@@ -26,6 +26,6 @@ Third-Party Components Notice:
 This repository contains original evaluation, analysis, training, and blending
 code developed for AIAA3201 (Introduction to Computer Vision). Pretrained
 weights, datasets, and upstream model architectures (BasicSR / EDSR / EDVR /
-BasicVSR++, TecoGAN, RealBasicVSR, OSEDiff, SUPIR, DOVE, REDS, Vimeo-90K,
+BasicVSR++, TecoGAN, RealBasicVSR, RealViformer, OSEDiff, SUPIR, DOVE, REDS, Vimeo-90K,
 RealVSR, MVSR4x, VideoLQ) are not redistributed here and remain subject to
 their respective licenses.

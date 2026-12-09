@@ -1,7 +1,6 @@
 # Input-Adaptive Decoupled Weight-Space Interpolation (AdaWSI-Phys)
 
-> **Branch**: `main` (merged from `exp/adaptive-decoupled-wsi`)
-> **Hardware**: RTX 4090 (`s11`), single-pass in-place GPU weight synthesis (`DecoupledWeightSlider`)
+> **Hardware**: NVIDIA RTX 4090, single-pass in-place GPU weight synthesis (`DecoupledWeightSlider`)
 
 ---
 
@@ -58,7 +57,7 @@ All routers in Phase 1 are calibrated/trained **strictly on the 20 `REDS-train` 
 | **`AdaWSI-Phys` [TrainCal] (1×)** | **+1.765** | 22.304 | 0.4083 | 21.368 | 0.4363 | 53.617 |
 | **`AdaWSI-Phys-Zero` [0-fit] (1×)** | — | 22.337 | 0.3991 | 21.380 | 0.4380 | 51.600 |
 
-### 3.2 RealViformer (Unidirectional Transformer, 5.82M — `36.4 FPS` @ 720p, overhead `1.28%`)
+### 3.2 RealViformer (Unidirectional Transformer, 5.82M — `36.4 FPS` 9-frame e2e @ 720p, overhead `1.28%`; standalone `44.6 FPS`)
 
 | Method | $U_{\text{5reg}}$ ↑ | MVSR4x PSNR ↑ | MVSR4x LPIPS ↓ | REDS-Real PSNR ↑ | REDS-Real LPIPS ↓ | VideoLQ MUSIQ ↑ |
 |---|---:|---:|---:|---:|---:|---:|
@@ -171,9 +170,9 @@ Adding a gentle adversarial term (`w_adv = 0.0015`) during 200-step Head Re-Cali
 
 | Arch | Variant (200 steps, 1×) | MVSR4x PSNR / LPIPS (`AdaWSI-Zero`) | REDS-Real PSNR / LPIPS / Ew (`AdaWSI-Phys`) | VideoLQ MUSIQ (`AdaWSI-Phys`) |
 |---|---|---|---:|---:|
-| RBV | GAN-free (`w_adv=0`) | **22.438** / **0.3883** | **21.476** / 0.4348 / **5.349** | 50.896 |
+| RBV | GAN-free (`w_adv=0`) | **22.438** / **0.3883** | **21.476** / 0.4348 / **5.329** | 50.931 |
 | RBV | **Mild-GAN (`w_adv=0.0015`)** | 22.402 / 0.3890 (< Out50 0.3926) | 21.445 / **0.4328** / 5.414 | **51.397** (+3.29 vs base) |
-| RVF | GAN-free (`w_adv=0`) | **22.643** / **0.3738** | **21.440** / 0.4139 / **5.012** | 48.870 |
+| RVF | GAN-free (`w_adv=0`) | **22.643** / **0.3738** | **21.442** / 0.4142 / **5.002** | 48.895 |
 | RVF | **Mild-GAN (`w_adv=0.0015`)** | 22.610 / 0.3744 (< Base 0.3814) | 21.413 / **0.4122** / 5.092 | **49.399** (+3.35 vs base) |
 
 ### 8.2 Cross-Architecture 3-Endpoint `AdaSoup-Phys` on RealViformer (Transformer)
@@ -181,7 +180,7 @@ Training a 500-step optical-blur Transformer specialist (`RVF_opt`, `w_adv=0.001
 
 | RVF Method (1× pass unless noted) | REDS-Bicubic PSNR / LPIPS | REDS-Mild PSNR / LPIPS | MVSR4x PSNR / LPIPS / tLP | REDS-Real PSNR / LPIPS / DISTS | VideoLQ MUSIQ |
 |---|---|---|---|---|---:|
-| Zero-shot Base `(0, 0)` | 26.666 / 0.1494 | 26.351 / 0.1638 | 22.732 / 0.3814 / 0.0227 | 21.391 / 0.4365 / 0.2271 | 46.054 |
+| Zero-shot Base `(0, 0)` | 26.666 / 0.1494 | 26.350 / 0.1620 | 22.732 / 0.3814 / 0.0227 | 21.391 / 0.4365 / 0.2271 | 46.054 |
 | Static 50/50 Soup | 27.242 / **0.1460** | 26.924 / **0.1596** | 22.651 / 0.3807 / 0.0224 | **21.476** / 0.4194 / 0.1838 | **48.836** |
 | **3-Endpoint `AdaSoup-Phys` (1×)** | **27.488 (+0.82)** / 0.1462 | **27.148 (+0.80)** / 0.1611 | **22.752 (> Out50!) / 0.3804 / 0.0206** | 21.407 / **0.4103 (-6.0%) / 0.1549** | 48.587 |
 
@@ -228,13 +227,9 @@ Fine-tuning official non-recurrent 5-frame **EDVR-L** (`20.6M` params, 600 steps
 
 ---
 
-## 11. Reproducibility, 8-Page CVPR Paper & Server Cleanup Manifest (`s11`)
+## 11. Reproducibility & Artifacts Summary
 
 - **Paper (`8 + 1` CVPR format)**: [`paper/main.pdf`](../paper/main.pdf) — exact **8 pages main body + 1 page references (9 pages total)** with zero warnings and all pages visually verified; combined 19-page main + supplementary PDF available in [`paper/main_with_suppl.pdf`](../paper/main_with_suppl.pdf) (source [`paper/main_with_suppl.tex`](../paper/main_with_suppl.tex)).
-- **Code**: [`experiments/07_adaptive_wsi/`](../experiments/07_adaptive_wsi/) (`probes.py`, `weight_slider.py`, `phase0`..`phase8b`, plotting scripts including `plot_cvpr8_composites.py` and `plot_qualitative_mvsr_vlq.py`)
+- **Code**: [`experiments/07_adaptive_wsi/`](../experiments/07_adaptive_wsi/) (`probes.py`, `weight_slider.py`, `phase0`..`phase8b`, plotting scripts including `plot_cvpr8_composites.py` and `plot_qualitative_mvsr_vlq.py`). Set `ADAWSI_WORK_ROOT` (containing `assets/{data,ckpts}`) or pass `--work-root` to run end-to-end.
 - **Audited JSONs**: [`results/07_adaptive_wsi/`](../results/07_adaptive_wsi/) (`phase0/` through `phase8b/`)
 - **Figures**: [`results/figures/adaptive_wsi/`](../results/figures/adaptive_wsi/) (9 vector PDF + PNG publication figures, including `fig_qualitative_mvsr_vlq`)
-- **Remote Server (`s11`) Footprint**: Strictly isolated under `/mnt/data/aiaa3201_adaptive_wsi` (**`1.9 GB` total** across all 9 phases; existing `~/aiaa3201_unified` untouched and symlinked read-only; no new conda/venv installed on `/`). To reclaim all server space in one command when ready:
-  ```bash
-  rm -rf /mnt/data/aiaa3201_adaptive_wsi
-  ```
