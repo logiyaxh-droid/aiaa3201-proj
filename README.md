@@ -5,7 +5,7 @@
 ### Single-Pass Physical Routing (`AdaWSI-Phys`), Head Re-Calibration, and 3-Endpoint Weight Soups Across CNN & Transformer
 
 [![Paper](https://img.shields.io/badge/Paper-CVPR%208%2B1%20PDF-b31b1b.svg)](paper/main.pdf)
-[![Paper + Suppl](https://img.shields.io/badge/Paper%20%2B%20Suppl-19p%20PDF-8b0000.svg)](paper/main_with_suppl.pdf)
+[![Paper + Suppl](https://img.shields.io/badge/Paper%20%2B%20Suppl-20p%20PDF-8b0000.svg)](paper/main_with_suppl.pdf)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4%2B-ee4c2c.svg)](requirements.txt)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
@@ -158,7 +158,7 @@ Full step-by-step reproduction commands and SHA256 checkpoint manifests are in [
 
 ```text
 aiaa3201-proj/
-├── paper/           # CVPR LaTeX source, main.pdf (8+1p), main_with_suppl.pdf (19p)
+├── paper/           # CVPR LaTeX source, main.pdf (8+2p), main_with_suppl.pdf (20p)
 ├── evalkit/         # Unified audited metrics (PSNR/SSIM/LPIPS/DISTS/tLP/Flow-warp/Ewarp)
 ├── models/          # Standalone RealBasicVSR, UA-RealBasicVSR, occlusion-aware warp
 ├── experiments/     # 01_baselines ... 06_realworld_pixel_ft, 07_adaptive_wsi, demo_generation

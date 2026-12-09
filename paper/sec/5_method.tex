@@ -7,7 +7,7 @@ We instantiate one compact pixel-space framework (\cref{fig:pipeline}) identical
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.86\linewidth]{fig_pipeline.pdf}
+\includegraphics[width=0.83\linewidth]{fig_pipeline.pdf}
 \caption{\textbf{Two-stage pixel-space adaptation and single-pass \texttt{AdaWSI-Phys}.} \textbf{(a)~Stage~1} freezes SpyNet (and \texttt{image\_cleaning} on RBV) and fine-tunes temporal propagation ($\Delta\theta_{\text{prop}}$) and the \texttt{PixelShuffle} head ($\Delta\theta_{\text{head}}$) over 5-frame windows. \textbf{(b)~Stage~2} estimates dimensionless LR probes $(q, b_8)$ ($\approx 2$\,ms per 9-frame clip), maps them via \cref{eq:adawsi} to $(\alpha_{\text{prop}}, \alpha_{\text{head}}{=}1)$, synthesizes $\theta(\alpha_{\text{prop}}, \alpha_{\text{head}})$ in-place on GPU ($\approx 1$\,ms/clip, \cref{eq:wsi}), and runs a \emph{single} VSR forward pass ($1\times$, vs.\ the $2\times$-latency output-blending baseline shown below), optionally composed with 200-step Head Re-Calibration and 3-Endpoint \texttt{AdaSoup-Phys} (\cref{eq:adasoup}).}
 \label{fig:pipeline}
 \end{figure*}

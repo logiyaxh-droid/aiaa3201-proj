@@ -7,7 +7,7 @@
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Empirical degradation-spectrum audit across five regimes} (full 12-baseline clean REDS-val table in Supplement). Zero-shot diffusion priors hurt under clean/mild inputs and gain traction only under severe $\times 4$ or 2nd-order degradation, where clean EDVR-L falls below Bicubic.}
+\caption{\textbf{Empirical degradation-spectrum audit across five regimes} (full 12-baseline clean REDS-val, Vimeo-90K, and Wild Video tables in the online Supplement on GitHub). Zero-shot diffusion priors hurt under clean/mild inputs and gain traction only under severe $\times 4$ or 2nd-order degradation, where clean EDVR-L falls below Bicubic.}
 \label{tab:spectrum}
 \scriptsize
 \setlength{\tabcolsep}{4.5pt}
@@ -27,7 +27,8 @@ VideoLQ (50$\times$5)~\cite{chan2022realbasicvsr} & Wild internet (no GT) & N/A 
 \end{table*}
 
 \noindent\textbf{Clean-Domain Audit \& Five-Regime Diffusion Split (\cref{tab:spectrum}).}
-Auditing 12 classical and deep baselines on clean REDS-val (30$\times$100 frames; full table in Supplement) confirms no single model wins every axis: EDVR-L~\cite{wang2019edvr} leads PSNR ($30.904$\,dB, $+2.620$\,dB over EDSR on 30/30 clips, FID $6.31$) yet trails EDSR ($0.0072$) and TecoGAN ($0.0106$) on formal \tlp{} ($0.0123$).
+Auditing 12 classical and deep baselines on clean REDS-val (30$\times$100 frames; extended tables in our GitHub online Supplement) confirms no single model wins every axis: EDVR-L~\cite{wang2019edvr} leads PSNR ($30.904$\,dB, $+2.620$\,dB over EDSR on 30/30 clips, FID $6.31$) yet trails EDSR ($0.0072$) and TecoGAN ($0.0106$) on formal \tlp{} ($0.0123$).
+On Vimeo-90K (7,824 septuplets~\cite{xue2019vimeo90k}), weight matching swings EDVR-L by $11.71$\,dB ($36.201$ vs.\ $24.494$\,dB); on 20 handheld Wild Video clips (5 sources), EDVR-L leads EDSR ($30.493$ vs.\ $29.100$\,dB) and beats TecoGAN on LPIPS on 20/20 clips ($0.1420$ vs.\ $0.2014$).
 Crucially, \emph{formal \tlp{} and Flow-warp LPIPS invert rankings}: 5-frame flow averaging scores the lowest Flow-warp LPIPS ($0.0236$) by temporal low-pass blurring ($\dsr{=}0.1867 \ll \dgt{=}0.2304$), incurring a steep formal \tlp{} penalty ($0.0437$)---explaining why smoothness must be judged alongside reference dynamics.
 Across five degradation regimes (\cref{tab:spectrum}), zero-shot diffusion priors (OSEDiff~\cite{wu2024osediff}, SUPIR~\cite{yu2024supir}, DOVE~\cite{chen2025dove}) worsen clean/mild LPIPS by $+152\%$--$197\%$ and lose $1.3$--$2.8$\,dB PSNR, gaining traction only under severe $\times 4$ optical (MVSR4x) or 2nd-order compression (REDS-Real, VideoLQ), where clean EDVR-L falls below Bicubic.
 

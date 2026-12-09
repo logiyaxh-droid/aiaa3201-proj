@@ -2,8 +2,8 @@
 
 This directory contains the LaTeX source for:
 
-- **`main.pdf`** (`main.tex`): Standalone **8-page main paper + 1-page references** (9 pages total).
-- **`main_with_suppl.pdf`** (`main_with_suppl.tex`): Complete **19-page manuscript + supplementary material** (`sec/X_suppl.tex`).
+- **`main.pdf`** (`main.tex`): Standalone **8-page main paper + 2-page references** (10 pages total).
+- **`main_with_suppl.pdf`** (`main_with_suppl.tex`): Complete **20-page manuscript + supplementary material** (`sec/X_suppl.tex`).
 
 ## Building Locally
 

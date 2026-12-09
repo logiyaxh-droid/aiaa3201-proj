@@ -46,7 +46,7 @@ RVF Prop / Head only & (1,\,0) / (0,\,1) (1$\times$) & 22.4$^\dagger$ (44.6) & 2
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.76\linewidth]{fig_wsi_2d_heatmap.pdf}
+\includegraphics[width=0.74\linewidth]{fig_wsi_2d_heatmap.pdf}
 \caption{\textbf{Cross-architecture $5\times 5$ functional decoupling grids ($\alpha_{\text{prop}} \times \alpha_{\text{head}}$, 1-pass WSI, 30$\times$9 REDS-Real).} \textbf{Top:} RealBasicVSR (CNN). \textbf{Bottom:} RealViformer (Transformer). Both exhibit the identical gradient: $\alpha_{\text{prop}}$ cuts LPIPS while dropping PSNR/stability, whereas $\alpha_{\text{head}}$ restores PSNR and stability ($\Ewarp$ on RBV; \tlp{} on RVF). Green-boxed 4-axis wins concentrate in $\alpha_{\text{head}} > \alpha_{\text{prop}}$: diagonal scores \textbf{0/5} under $\Ewarp$ on both; \textbf{7/8} off-diagonal under \tlp{} on RVF.}
 \label{fig:wsi_heatmap}
 \end{figure*}
@@ -64,7 +64,7 @@ Consequently, 1-pass 4-axis wins concentrate in $\alpha_{\text{head}} > \alpha_{
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.86\linewidth]{fig_mechanistic_proof.pdf}
+\includegraphics[width=0.83\linewidth]{fig_mechanistic_proof.pdf}
 \caption{\textbf{Three-part mechanistic analysis across CNN (RBV), Transformer (RVF), and non-recurrent EDVR-L control.} \textbf{(a) Spectral PSD:} Bases are HF-starved on REDS-Real ($0.23$--$0.31\times$ GT) yet \emph{already overshot} on optical MVSR4x ($1.21$--$1.47\times$ GT); \texttt{Prop(1,0)} drives MVSR4x to $1.56$--$2.09\times$ GT while \texttt{Head(0,1)} pulls it toward GT. \textbf{(b) Recurrent growth vs.\ non-recurrent control:} Over 25 unseen frames, recurrent \texttt{Prop(1,0)} drift grows $+60\%$--$86\%$, whereas non-recurrent \textbf{EDVR-L} body stays flat ($0.97\times$) and heads stay $0.02$--$0.03$. \textbf{(c) Sub-module flip:} Fidelity/stability flips precisely at \texttt{PixelShuffle}.}
 \label{fig:mechanism}
 \end{figure*}
@@ -115,7 +115,7 @@ Audit / Eval Set & Variant ($\alpha_p, \alpha_h$) & PSNR $\uparrow$ & LPIPS $\do
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Complete five-regime true 1-pass evaluation across 155 clip--degradation pairs on RTX~4090} ($36.4$\,FPS @ 720p 9-frame e2e on both backbones, overhead $1.14\%$--$1.28\%$; standalone RVF reaches $44.6$\,FPS). Every row reports a single, unmixed configuration across all five regimes (90 REDS pairs from 30 shared source clips + 15 MVSR4x + 50 VideoLQ = 155 pairs; router ablations and $U_{\text{5reg}}$ tests appear in \cref{tab:router_ablation}, VideoLQ HR $\Ewarp$ in Supplement).}
+\caption{\textbf{Complete five-regime true 1-pass evaluation across 155 clip--degradation pairs on RTX~4090} ($36.4$\,FPS @ 720p 9-frame e2e on both backbones, overhead $1.14\%$--$1.28\%$; standalone RVF reaches $44.6$\,FPS). Every row reports a single, unmixed configuration across all five regimes (90 REDS pairs from 30 shared source clips + 15 MVSR4x + 50 VideoLQ = 155 pairs; router ablations and $U_{\text{5reg}}$ tests appear in \cref{tab:router_ablation}, VideoLQ HR $\Ewarp$ in the online Supplement).}
 \label{tab:adawsi_5reg}
 \scriptsize
 \renewcommand{\arraystretch}{0.94}
@@ -157,7 +157,7 @@ Arch & Method [Passes] & \multicolumn{2}{c}{REDS-Bicubic (30$\times$9)} & \multi
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Single-pass routing ablation on $U_{\text{5reg}}$ (155 clip--degradation pairs).} Two-sided paired Wilcoxon $p$-values compare \texttt{AdaWSI-Phys} vs.\ each control (base $\equiv 0$; \texttt{Out(0.5)} $+0.589$/$+0.975$; \texttt{p000} $+0.148$/$+0.670$; cluster-stratified bootstrap CIs in Supplement).}
+\caption{\textbf{Single-pass routing ablation on $U_{\text{5reg}}$ (155 clip--degradation pairs).} Two-sided paired Wilcoxon $p$-values compare \texttt{AdaWSI-Phys} vs.\ each control (base $\equiv 0$; \texttt{Out(0.5)} $+0.589$/$+0.975$; \texttt{p000} $+0.148$/$+0.670$; cluster-stratified bootstrap CIs in the online Supplement).}
 \label{tab:router_ablation}
 \scriptsize
 \renewcommand{\arraystretch}{0.92}
@@ -191,14 +191,14 @@ Arch & 1-Pass Router / Control & $U_{\text{5reg}}$ $\uparrow$ & $p$ vs.\ Phys & 
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.86\linewidth]{fig_adawsi_and_recal.pdf}
+\includegraphics[width=0.83\linewidth]{fig_adawsi_and_recal.pdf}
 \caption{\textbf{Physical phase space and breaking the linear WSI frontier on unseen MVSR4x ($1\times$ pass).} \textbf{(a)}~Two dimensionless probes $(q, b_8)$ cleanly separate all 5 regimes (155 clip--degradation pairs) under zero-fit \texttt{AdaWSI-Phys-Zero}. \textbf{(b, c)}~200-step \texttt{Head Re-Cal (GAN-free)}, 3-Endpoint \texttt{AdaSoup-Phys}, \texttt{AdaSoup-Hybrid-ReCal}, and \textbf{\texttt{AdaSoup-ReCal (zero)}} leap strictly off the linear WSI ridge on both RBV ($22.526$\,dB / $0.3861$ LPIPS, beating 2-pass \texttt{Out(0.5)}) and RVF (\texttt{zero}: $22.691$\,dB / $0.3684$ LPIPS; \texttt{hybrid}: $22.786$\,dB $> \text{2-pass } 22.751$ / $0.3780$ LPIPS). Point labels match \cref{tab:adawsi_5reg}.}
 \label{fig:recal_pareto}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.80\linewidth]{fig_horizon_dyn_soup.pdf}
+\includegraphics[width=0.76\linewidth]{fig_horizon_dyn_soup.pdf}
 \caption{\textbf{Horizon optimum, 100-frame dynamic streaming, and cross-architecture \texttt{AdaSoup-Phys} / \texttt{AdaSoup-ReCal (zero)}.} \textbf{(a)}~5k-step RBV horizon U-curve confirms $500$--$1{,}500$ steps as the structural optimum. \textbf{(b)}~Per-chunk \texttt{AdaWSI-Phys} tracks mid-video regime shifts (clean $\to$ H.264 $\to$ defocus) on 5 unseen 100f handheld streams while lowering boundary $\Ewarp$ below fixed \texttt{p050} ($6.94$ vs.\ $7.29$ RBV; $6.00$ vs.\ $6.07$ RVF). \textbf{(c)}~3-Endpoint \texttt{AdaSoup-Phys} and \texttt{AdaSoup-ReCal (zero)} ($+1.03$--$1.11$\,dB clean/mild) raise PSNR over mixed training and static 50/50 soups on Bicubic, Mild, and MVSR4x while trading minor REDS-Real PSNR for sharper LPIPS.}
 \label{fig:horizon_dyn_soup}
 \end{figure*}
@@ -207,7 +207,7 @@ Arch & 1-Pass Router / Control & $U_{\text{5reg}}$ $\uparrow$ & $p$ vs.\ Phys & 
 \label{sec:adawsi_exp}
 \label{sec:recal_soup_exp}
 We evaluate 155 clip--degradation pairs across 5 regimes (90 REDS pairs from 30 shared source clips + 15 MVSR4x + 50 VideoLQ) under \emph{true 1-pass GPU inference} (\cref{tab:adawsi_5reg,tab:router_ablation}, \cref{fig:recal_pareto}; routers calibrated strictly on 6 synthetic REDS-train regimes).
-To aggregate multi-axis gains, pooled five-regime utility $U_{\text{5reg}}$ averages normalized improvements over base across all 155 pairs: the 105 paired evaluations (with GT) sum normalized PSNR, LPIPS, DISTS, \tlp, and $\Ewarp$ gains, while the 50 blind VideoLQ clips sum normalized MUSIQ and $\Ewarp$ gains (exact constants and shared-source cluster bootstrap in Supplement).
+To aggregate multi-axis gains, pooled five-regime utility $U_{\text{5reg}}$ averages normalized improvements over base across all 155 pairs: the 105 paired evaluations (with GT) sum normalized PSNR, LPIPS, DISTS, \tlp, and $\Ewarp$ gains, while the 50 blind VideoLQ clips sum normalized MUSIQ and $\Ewarp$ gains (exact constants and shared-source cluster bootstrap in the online Supplement).
 
 \noindent\textbf{Why Physics Beats Learned Routers and \texttt{clean\_l1}.}
 RBV's \texttt{image\_cleaning} reacts more strongly to optical blur (MVSR4x $0.0198$) than to compressed REDS-Real ($0.0191$), misleading \texttt{CleanOnly} ($\alpha{=}0.44$); 10-feature \texttt{Ridge}/\texttt{MLP} likewise overfit to \texttt{nsr} ($\alpha{=}0.51$--$0.54$).
@@ -232,7 +232,7 @@ Extending RBV training ($500{\to}5{,}000$ steps, drift $1.72\%{\to}4.45\%$) erod
 On 5 unseen 100-frame handheld streams under mid-video regime shifts (\texttt{chunk=11}, \cref{fig:horizon_dyn_soup}b), \texttt{AdaWSI-Phys} tracks transitions smoothly without adding switching-flicker spikes (boundary $\Ewarp$ drops from fixed \texttt{p050}'s $7.285$ to $6.943$ on RBV, below base $7.105$, and from $6.069$ to $5.996$ on RVF); under stationary 100f 2nd-order streams (\texttt{chunk=25}), 1-pass \texttt{WSI(0.3,\,1.0)} shows negligible cumulative drift (within $0.0005$ LPIPS of base), beats 2-pass \texttt{Out(0.5)} on PSNR/LPIPS/DISTS, and cuts B1 boundary spikes $-35\%$.
 
 \noindent\textbf{Honest Attribution: Uniform Blend vs.\ Uncertainty Routing.}
-Controlled ablations on cluster REDS-Real (full table in Supplement) verify \emph{interpolation itself---not spatial $U_1$ routing---drives output-space gains}: training-time $U_1$-weighting (\bTwo, $20.546$\,dB / $0.4614$ LPIPS) trails uniform \bOne{} ($20.583$ / $0.4573$); at inference, spatial \blendSqrt{} ($20.835$ / $0.4644$) loses to its exact per-frame mean-matched uniform control \constSqrt{} ($20.943$ / $0.4594$) on 30/30 clips in PSNR and 26/30 in LPIPS.
+Controlled ablations on cluster REDS-Real (full table in the online Supplement) verify \emph{interpolation itself---not spatial $U_1$ routing---drives output-space gains}: training-time $U_1$-weighting (\bTwo, $20.546$\,dB / $0.4614$ LPIPS) trails uniform \bOne{} ($20.583$ / $0.4573$); at inference, spatial \blendSqrt{} ($20.835$ / $0.4644$) loses to its exact per-frame mean-matched uniform control \constSqrt{} ($20.943$ / $0.4594$) on 30/30 clips in PSNR and 26/30 in LPIPS.
 
 \noindent\textbf{Scope Boundaries.}
 \label{sec:limitations}
