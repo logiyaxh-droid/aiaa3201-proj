@@ -1,6 +1,6 @@
 # Input-Adaptive Decoupled Weight-Space Interpolation (AdaWSI-Phys)
 
-> **Branch**: `exp/adaptive-decoupled-wsi` (isolated exploration on top of the complete CVPR baseline in `refactor/paper-repo`)
+> **Branch**: `main` (merged from `exp/adaptive-decoupled-wsi`)
 > **Hardware**: RTX 4090 (`s11`), single-pass in-place GPU weight synthesis (`DecoupledWeightSlider`)
 
 ---
@@ -79,6 +79,7 @@ All routers in Phase 1 are calibrated/trained **strictly on the 20 `REDS-train` 
 1. **Strict Honest-Attribution Wins on Both Backbones**:
    - **RBV**: `AdaWSI-Phys` beats its exact global mean-matched constant `Const-Mean` (`p = 2.13 × 10⁻³`, winning **simultaneously** on MVSR4x LPIPS `11/15 p=0.0125`, REDS-Real LPIPS `25/30 p=6.92 × 10⁻⁶`, and VideoLQ MUSIQ `36/50 p=3.10 × 10⁻³`) and `Shuffled-Ada` (`p = 3.12 × 10⁻³`).
    - **RVF**: `AdaWSI-Phys` beats `Const-Mean` (`93/155, p = 8.04 × 10⁻⁴`, winning REDS-Real LPIPS `25/30 p=1.89 × 10⁻⁴`, VideoLQ MUSIQ `40/50 p=2.43 × 10⁻⁵`, and MVSR4x PSNR `+0.091 dB` / tLP `-12.5%`) and `Shuffled-Ada` (`p = 1.28 × 10⁻²`).
+   - **Cluster-Stratified Bootstrap (10,000 resamples over 95 distinct source clips)**: Resampling the 30 REDS source clips as intact 3-regime blocks alongside the 15 MVSR4x and 50 VideoLQ clips confirms all 95% CIs lie strictly above zero (`AdaWSI-Phys` vs `Const-Mean`: **`[+0.130, +0.476]`** on RBV, **`[+0.056, +0.383]`** on RVF; vs `Shuffled-Ada`: **`[+0.181, +0.490]`** on RBV, **`[+0.062, +0.407]`** on RVF).
 2. **Why Physical Inductive Bias Beats 10-Feature Learned Routers (`Ridge` / `MLP`)**: Unconstrained routers fitted on `REDS-train` latch onto low `nsr` as a proxy for heavy degradation and misclassify low-noise optical blur (`MVSR4x`) as heavy compression ($\alpha \approx 0.51\text{--}0.54$), whereas the 2-probe monotonic law cannot overfit to `nsr`.
 3. **Scene-Memorization Optimism Bias (Phase 1b Audit)**: Calibrating on Stage-1's own memorized `REDS-train` scenes inflates the uncompressed optical oracle (`0.35–0.46`) relative to truly unseen smartphone scenes (`0.08–0.10` vs `0.31–0.39` for compressed tiers — a 4× separation!). Removing this bias via `UnseenCal` or first-principles `AdaWSI-Phys-Zero` throttles MVSR4x all the way down to $\alpha \approx 0.08$, achieving `#1` PSNR on clean/mild REDS (`27.149 / 26.768`), MVSR4x SSIM surpassing 2-pass `out50` (`0.7104` vs `0.7053`), and strict 4-axis wins on REDS-Real on both architectures.
 
@@ -155,7 +156,7 @@ Finally, we compared naive multi-regime mixed training (`B1_mixed`, 1,000 steps 
 | **`AdaSoup-Phys` (3-Endpoint, 1×)** | **27.707 (+0.78) / 0.1579 (-5.6%)** | **27.324 (+0.75) / 0.1684 (-6.6%)** | **22.455 (+0.38) / 0.4023 / 0.0295** | 21.364 (+0.06) / **0.4356 (-6.8%) / 0.1718** | 51.066 |
 
 - Mixed training (`B1_mixed`) suffers multi-domain gradient interference (losing PSNR below base on `REDS-Real` while still over-sharpening `MVSR4x`).
-- **`AdaSoup-Phys` strictly dominates static 50/50 soup across all four paired regimes simultaneously** (`+0.19 dB` clean, `+0.21 dB` mild, `+0.044 dB` / `-0.004` LPIPS on MVSR4x, `-1.7%` LPIPS / `-11.6%` DISTS on REDS-Real) at zero extra inference pass cost.
+- **`AdaSoup-Phys` outperforms static 50/50 soup on clean, mild, and MVSR4x PSNR (`+0.19 dB` clean, `+0.21 dB` mild, `+0.044 dB` / `-0.004` LPIPS on MVSR4x)** while sharpening REDS-Real LPIPS (`0.4356` vs `0.4432`, `-1.7%`) and DISTS (`-11.6%`) for a minor `-0.067 dB` PSNR trade-off, at zero extra inference pass cost.
 
 <p align="center">
   <img src="../results/figures/adaptive_wsi/fig_adasoup_5regime.png" width="96%"/>
@@ -176,7 +177,7 @@ Adding a gentle adversarial term (`w_adv = 0.0015`) during 200-step Head Re-Cali
 | RVF | **Mild-GAN (`w_adv=0.0015`)** | 22.610 / 0.3744 (< Base 0.3814) | 21.413 / **0.4122** / 5.092 | **49.399** (+3.35 vs base) |
 
 ### 8.2 Cross-Architecture 3-Endpoint `AdaSoup-Phys` on RealViformer (Transformer)
-Training a 500-step optical-blur Transformer specialist (`RVF_opt`, `w_adv=0.001`) and routing it dynamically with `RVF_heavy` via $(q, b_8)$ achieves a **single-pass simultaneous win over zero-shot base across ALL FOUR paired regimes + VideoLQ**, strictly dominating static 50/50 soup:
+Training a 500-step optical-blur Transformer specialist (`RVF_opt`, `w_adv=0.001`) and routing it dynamically with `RVF_heavy` via $(q, b_8)$ achieves a **single-pass simultaneous win over zero-shot base across ALL FOUR paired regimes + VideoLQ**, raising PSNR over static 50/50 soup on clean (`+0.25 dB`), mild (`+0.22 dB`), and MVSR4x (`+0.10 dB`) while sharpening REDS-Real LPIPS (`0.4103` vs `0.4194`) for a minor `-0.069 dB` PSNR trade-off:
 
 | RVF Method (1× pass unless noted) | REDS-Bicubic PSNR / LPIPS | REDS-Mild PSNR / LPIPS | MVSR4x PSNR / LPIPS / tLP | REDS-Real PSNR / LPIPS / DISTS | VideoLQ MUSIQ |
 |---|---|---|---|---|---:|
@@ -229,7 +230,7 @@ Fine-tuning official non-recurrent 5-frame **EDVR-L** (`20.6M` params, 600 steps
 
 ## 11. Reproducibility, 8-Page CVPR Paper & Server Cleanup Manifest (`s11`)
 
-- **Paper (`8 + 1` CVPR format)**: [`paper/main.pdf`](../paper/main.pdf) — exact **8 pages main body + 1 page references (9 pages total)** with zero warnings and all pages visually verified.
+- **Paper (`8 + 1` CVPR format)**: [`paper/main.pdf`](../paper/main.pdf) — exact **8 pages main body + 1 page references (9 pages total)** with zero warnings and all pages visually verified; combined 19-page main + supplementary PDF available in [`paper/main_with_suppl.pdf`](../paper/main_with_suppl.pdf) (source [`paper/main_with_suppl.tex`](../paper/main_with_suppl.tex)).
 - **Code**: [`experiments/07_adaptive_wsi/`](../experiments/07_adaptive_wsi/) (`probes.py`, `weight_slider.py`, `phase0`..`phase8b`, plotting scripts including `plot_cvpr8_composites.py` and `plot_qualitative_mvsr_vlq.py`)
 - **Audited JSONs**: [`results/07_adaptive_wsi/`](../results/07_adaptive_wsi/) (`phase0/` through `phase8b/`)
 - **Figures**: [`results/figures/adaptive_wsi/`](../results/figures/adaptive_wsi/) (9 vector PDF + PNG publication figures, including `fig_qualitative_mvsr_vlq`)

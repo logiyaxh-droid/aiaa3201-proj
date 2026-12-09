@@ -10,5 +10,6 @@
 *.fdb_latexmk
 *.pdf
 !main.pdf
+!main_with_suppl.pdf
 !fig/*.pdf
 .DS_Store

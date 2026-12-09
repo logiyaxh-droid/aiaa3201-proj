@@ -1,6 +1,8 @@
 # Uncertainty-Aware & Real-World Video Super-Resolution
 
-This document presents the complete research progression of Part 3 (Direction C): from pixel-level uncertainty calibration and clean-domain perceptual fine-tuning, to the five-dataset **Degradation-Intensity Law**, to our final **6.29M-parameter pixel-space real-world fine-tuning method (`UA-RealBasicVSR`)** and its honest blending and cross-domain ablations.
+This document presents the foundational Part 3 (Direction C) trajectory: from pixel-level uncertainty calibration and clean-domain perceptual fine-tuning, to the five-dataset **Degradation-Intensity Law**, to our **6.29M-parameter pixel-space real-world fine-tuning method (`UA-RealBasicVSR`)**, zero-training output blending, and static decoupled WSI ablations.
+
+> **Continuation — Flagship Adaptive Framework:** For the subsequent cross-architecture mechanistic proof (PSD, 25-frame drift, `PixelShuffle` flip, non-recurrent EDVR-L control, VGG-19 & zero-shot smartphone audits), physics-guided 1-pass **`AdaWSI-Phys`**, 200-step **`Head Re-Cal`**, and 3-endpoint **`AdaSoup-Phys` / `AdaSoup-ReCal`**, see [`docs/ADAPTIVE_DECOUPLED_WSI.md`](ADAPTIVE_DECOUPLED_WSI.md).
 
 ---
 

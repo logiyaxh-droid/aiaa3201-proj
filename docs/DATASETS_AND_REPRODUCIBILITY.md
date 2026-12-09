@@ -39,6 +39,7 @@ Place downloaded checkpoints under `$VSR_CKPT_ROOT`:
 | **TecoGAN ×4** | `TecoGAN.index` | 4,814 | `c100584c2ec416c2daa4175ce43c5d0ebb87f13db5c340441b8e75cee0da70d3` | Companion index file |
 | **TecoGAN ×4** | `TecoGAN.meta` | 496,308 | `b5e126d40aced8c952b84c63a3cbe9258848a7f9a866e7e225c44ac29c979259` | Companion meta graph |
 | **RealBasicVSR ×4** | `RealBasicVSR_x4.pth` | — | Official `ckkelvinchan/RealBasicVSR` release | Loaded standalone by `models/realbasicvsr.py` (no `mmcv`/`mmediting` dependency); `6.29M` parameters |
+| **RealViformer ×4** | `RealViformer_x4.pth` | — | Official `zzyfd/RealViformer` (ECCV 2024) release | Unidirectional Channel-Attention Transformer U-Net (`BiasFree` LayerNorm); `5.82M` parameters |
 | **External Priors** | OSEDiff (`SD 2.1` + `osediff.pkl`), SUPIR (`v0F` + `SDXL`), DOVE (`CogVideoX-5B`) | — | Official HuggingFace releases | Always verify downloaded `.safetensors` shards via `safetensors.safe_open` (file size match alone does not guarantee valid tensor headers). |
 
 ---
@@ -149,4 +150,31 @@ python experiments/06_realworld_pixel_ft/eval_mvsr_blend.py --out outputs/cross_
 python experiments/demo_generation/gen_realworld_100f.py
 python experiments/demo_generation/make_realworld_blend_100f.py
 python experiments/demo_generation/build_realworld_demo.py
+```
+
+### 4.5 Cross-Architecture Adaptive Decoupled WSI (`AdaWSI-Phys`, `Head Re-Cal`, `AdaSoup-ReCal` & Audits)
+
+```bash
+# 1. Static decoupled WSI grids (RBV + RVF), 5k-step horizon ablation, and 100f audit
+python experiments/06_realworld_pixel_ft/eval_wsi_grid_and_stats.py
+python experiments/06_realworld_pixel_ft/run_s11_realviformer_wsi.py
+python experiments/06_realworld_pixel_ft/run_horizon_ablation.py
+
+# 2. Five-regime physical phase space (q, b_8), AdaWSI-Phys, and unseen calibration audit
+python experiments/07_adaptive_wsi/phase0_five_regime_probe.py
+python experiments/07_adaptive_wsi/phase1_calibrate_and_eval.py
+python experiments/07_adaptive_wsi/phase1b_unseen_cal_audit.py
+python experiments/07_adaptive_wsi/analyze_phase1_stats.py
+
+# 3. Dynamic 100f streaming, Head Re-Cal, 3-Endpoint AdaSoup-Phys, and 3-part mechanistic proof
+python experiments/07_adaptive_wsi/phase2_dynamic_stream.py
+python experiments/07_adaptive_wsi/phase3_head_recal.py
+python experiments/07_adaptive_wsi/phase4_mixed_and_adasoup.py
+python experiments/07_adaptive_wsi/phase5_mechanistic_probe.py
+
+# 4. Mild-GAN Re-Cal, RVF AdaSoup, VGG-19 & Wild-ZS generality audits, AdaSoup-ReCal, and EDVR-L control
+python experiments/07_adaptive_wsi/phase6_rvf_adasoup_and_ganrecal.py
+python experiments/07_adaptive_wsi/phase7_generality_and_zeroshot.py
+python experiments/07_adaptive_wsi/phase8a_adasoup_recal_and_visuals.py
+python experiments/07_adaptive_wsi/phase8b_edvr_nonrecurrent.py
 ```
