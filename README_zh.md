@@ -119,7 +119,7 @@
 - **Part 1（§5.1 手工基线）**：Bicubic/Lanczos/EDSR/多帧平均/光流对齐（含前后向遮挡 mask）→ `experiments/01_baselines/`、[`docs/BENCHMARKS_AND_DIAGNOSTICS.md`](docs/BENCHMARKS_AND_DIAGNOSTICS.md)
 - **Part 2（§5.2 SOTA 复现）**：EDVR-L（REDS & Vimeo）+ 官方 TF1 TecoGAN（`--shift 0.375`）→ `experiments/02_sota_benchmarks/`
 - **Part 3（§5.3 探索主线）**：不确定性校准（`U1–U4`）、`FT-EDVR`、五域退化光谱、$8\times$ VAE 瓶颈证伪、跨架构解耦 WSI、`AdaWSI-Phys`、`Head Re-Cal` 与 `AdaSoup-ReCal` → `models/`、`experiments/04_*`–`07_*`
-- **数据集与成品（§6.1–6.2）**：自拍 Wild Video（20 片段）+ REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ；CVPR 论文（[`main.pdf`](paper/main.pdf) 与 [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)）+ 29 段 1080p 2×2 演示视频（[`demos/`](demos/)）。
+- **数据集与成品（§6.1–6.2）**：自拍 Wild Video（20 片段）+ REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ；CVPR 论文（[`main.pdf`](paper/main.pdf) 与 [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)）+ 35 段 1080p 对比演示视频（含最新旗舰总览 [`adawsi_showcase_1080p.mp4`](demos/adaptive_wsi/adawsi_showcase_1080p.mp4)，见 [`demos/`](demos/)）。
 
 </details>
 
@@ -163,7 +163,7 @@ aiaa3201-proj/
 ├── models/          # 独立 RealBasicVSR、UA-RealBasicVSR 与遮挡感知光流 warp
 ├── experiments/     # 01_baselines ... 06_realworld_pixel_ft、07_adaptive_wsi、demo_generation
 ├── results/         # 全量审计定量 JSON、汇总表与发表级矢量/位图
-├── demos/           # 29 段 1080p/24fps 2×2 对比视频 + 5 段手机原片
+├── demos/           # 35 段 1080p 对比视频（含最新 AdaWSI/AdaSoup 旗舰演示）+ 5 段手机原片
 ├── docs/            # 7 篇系统化英文学术专题文档
 └── archive/         # 已终止负结果探索归档（U-TRD、StableSR、M2 Stage A）
 ```
@@ -177,7 +177,7 @@ aiaa3201-proj/
 | [`docs/NEGATIVE_RESULTS_AND_ABLATIONS.md`](docs/NEGATIVE_RESULTS_AND_ABLATIONS.md) | 八项受控负结果记录（含 SD 2.1 $8\times$ VAE 底板与空间路由归因消融） |
 | [`docs/WILD_VIDEO_STUDY.md`](docs/WILD_VIDEO_STUDY.md) | 自拍手机视频研究（5 源 × 20 片段 × 12 方法）与倒 U 形多帧增益规律 |
 | [`docs/DATASETS_AND_REPRODUCIBILITY.md`](docs/DATASETS_AND_REPRODUCIBILITY.md) | 数据集规格、SHA256 权重清单、环境安装与完整复现命令 |
-| [`demos/`](demos/) | 1080p/24fps 2×2 演示视频库（[`realworld_vsr/`](demos/realworld_vsr/)、[`reds_sota/`](demos/reds_sota/)、[`wild/`](demos/wild/)、[`wild_source/`](demos/wild_source/)） |
+| [`demos/`](demos/) | 1080p 演示视频库（[`adaptive_wsi/`](demos/adaptive_wsi/) 含 [`adawsi_showcase_1080p.mp4`](demos/adaptive_wsi/adawsi_showcase_1080p.mp4)、[`realworld_vsr/`](demos/realworld_vsr/)、[`reds_sota/`](demos/reds_sota/)、[`wild/`](demos/wild/)、[`wild_source/`](demos/wild_source/)） |
 
 ---
 
