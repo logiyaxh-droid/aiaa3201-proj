@@ -29,7 +29,7 @@ import lpips
 
 torch.backends.cudnn.benchmark = True
 
-B = "/data/disk1/shared/aiaa3201"
+B = os.environ.get("VSR_SHARED_ROOT", "./data")
 CK = (B + "/checkpoints/EDSR_baseline_x4/"
       "EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth")
 DEV = "cuda"

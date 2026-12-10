@@ -32,7 +32,7 @@ for n in dir(_F):
     setattr(mod, n, getattr(_F, n))
 sys.modules["torchvision.transforms.functional_tensor"] = mod
 
-BASE = "/mnt/sda1/shidanhe/utrd_qual"
+BASE = os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual")
 FRAMES = os.path.join(BASE, "data/wild/frames/wild01")
 WEIGHTS = os.path.join(BASE, "weights")
 EDVR_CK = os.path.join(WEIGHTS, "EDVR_L_x4_SR_REDS_official-9f5f5039.pth")

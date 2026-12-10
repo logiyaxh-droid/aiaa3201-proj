@@ -23,18 +23,17 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-ROOT = "/data/disk1/home/ghe270/p3/prior_qualification"
+ROOT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'prior_qualification')
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-sys.path.insert(0, "/data/disk1/home/ghe270/p3/utrd/scripts")
-sys.path.insert(0, "/data/disk1/home/ghe270/p0")
+sys.path.insert(0, os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'utrd/scripts'))
+sys.path.insert(0, os.environ.get("VSR_WORK_P0", "./runs/p0"))
 
 import qa_common as Q  # noqa: E402
 import model as UM       # noqa: E402
 
 FRAMES = os.path.join(ROOT, "data/real/frames/wild01")
 OUT = os.path.join(ROOT, "outputs/real")
-FT_CK = ("/data/disk1/home/ghe270/p3/quality_metrics/fine_tune/runs/"
-         "adv_lr3e5_d003_a001/step_000900.pth")
+FT_CK = (os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics/fine_tune/runs/adv_lr3e5_d003_a001/step_000900.pth'))
 
 
 def build(finetuned):

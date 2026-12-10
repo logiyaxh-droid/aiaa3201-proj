@@ -4,7 +4,7 @@
 
 ### Single-Pass Physical Routing (`AdaWSI-Phys`), Head Re-Calibration, and 3-Endpoint Weight Soups Across CNN & Transformer
 
-[![Paper](https://img.shields.io/badge/Paper-CVPR%208%2B1%20PDF-b31b1b.svg)](paper/main.pdf)
+[![Paper](https://img.shields.io/badge/Paper-CVPR%208%2B2%20PDF-b31b1b.svg)](paper/main.pdf)
 [![Paper + Suppl](https://img.shields.io/badge/Paper%20%2B%20Suppl-20p%20PDF-8b0000.svg)](paper/main_with_suppl.pdf)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4%2B-ee4c2c.svg)](requirements.txt)

@@ -4,7 +4,7 @@
 
 ### 跨 CNN 与 Transformer 的单遍物理路由（`AdaWSI-Phys`）、轻量头重校准与三端点权重汤
 
-[![论文](https://img.shields.io/badge/Paper-CVPR%208%2B1%20PDF-b31b1b.svg)](paper/main.pdf)
+[![论文](https://img.shields.io/badge/Paper-CVPR%208%2B2%20PDF-b31b1b.svg)](paper/main.pdf)
 [![论文含附录](https://img.shields.io/badge/Paper%20%2B%20Suppl-20p%20PDF-8b0000.svg)](paper/main_with_suppl.pdf)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab.svg)](pyproject.toml)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.4%2B-ee4c2c.svg)](requirements.txt)

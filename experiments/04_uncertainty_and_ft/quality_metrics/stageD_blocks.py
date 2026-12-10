@@ -64,7 +64,7 @@ def load_metric(scope, metric):
 
 
 def old_results(clip):
-    path = "/data/disk1/home/ghe270/p0/out/full/results/%s.json" % clip
+    path = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/full/results/%s.json' % clip)
     return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
 
 

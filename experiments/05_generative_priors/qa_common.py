@@ -13,19 +13,19 @@ import os
 import sys
 
 os.environ.setdefault("TORCH_HOME",
-                      "/data/disk1/home/ghe270/p3/quality_metrics/weights/torch_home")
+                      os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics/weights/torch_home'))
 
 import numpy as np
 import torch
 
-ROOT = "/data/disk1/home/ghe270/p3/prior_qualification"
-P3 = "/data/disk1/home/ghe270/p3"
+ROOT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'prior_qualification')
+P3 = os.environ.get("VSR_WORK_P3", "./runs/p3")
 QUAL = os.path.join(P3, "quality_metrics")
 sys.path.insert(0, os.path.join(QUAL, "scripts"))
-sys.path.insert(0, "/data/disk1/home/ghe270/p0")
+sys.path.insert(0, os.environ.get("VSR_WORK_P0", "./runs/p0"))
 sys.path.insert(0, os.path.join(P3, "utrd", "scripts"))
 
-DATA = "/data/disk1/shared/aiaa3201/project1_video_sr"
+DATA = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = DATA + "/val_sharp"
 LR_ROOT = DATA + "/val_sharp_bicubic"
 DEV_CLIPS = ("000", "002", "009")
@@ -35,8 +35,7 @@ BLOCK_H = 704                             # 11 * 64
 BLOCK_W = 1280                            # 20 * 64
 GROUPS = ("texture", "flat", "uncertain")
 
-EDVR_CK = ("/data/disk1/shared/aiaa3201/checkpoints/EDVR_REDS_SR_L/"
-           "EDVR_L_x4_SR_REDS_official-9f5f5039.pth")
+EDVR_CK = (os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDVR_REDS_SR_L/EDVR_L_x4_SR_REDS_official-9f5f5039.pth'))
 FT_CK = (QUAL + "/fine_tune/runs/adv_lr3e5_d003_a001/step_000900.pth")
 
 

@@ -44,7 +44,7 @@ import cv2
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
 from evalkit import metrics as M, temporal as T, data as D  # noqa: E402
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 LR_ROOT = B + "/val_sharp_bicubic"
 FB = dict(pyr_scale=0.5, levels=3, winsize=15, iterations=3, poly_n=5,

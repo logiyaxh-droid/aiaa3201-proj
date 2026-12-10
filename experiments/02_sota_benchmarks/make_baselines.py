@@ -31,7 +31,7 @@ def main() -> int:
     import cv2
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="/data/disk1/shared/aiaa3201/project1_video_sr")
+    ap.add_argument("--root", default=os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"))
     ap.add_argument("--out", required=True)
     ap.add_argument("--clips", nargs="*", default=None)
     ap.add_argument("--limit", type=int, default=0, help="frames per clip, 0 = all")

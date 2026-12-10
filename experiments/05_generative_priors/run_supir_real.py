@@ -15,7 +15,7 @@ import os
 import sys
 import time
 
-BASE = "/mnt/sda1/shidanhe/utrd_qual"
+BASE = os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual")
 VENDOR = os.path.join(BASE, "vendor", "SUPIR")
 W = os.path.join(BASE, "weights_supir")
 FRAMES = os.path.join(BASE, "data/wild/frames/wild01")

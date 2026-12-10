@@ -36,7 +36,7 @@ import sys
 import numpy as np
 import cv2
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 LR_ROOT = B + "/val_sharp_bicubic"
 
 # same estimator as the alignment code: 1/4-res Farneback, pyramid 3, win 15, iter 3

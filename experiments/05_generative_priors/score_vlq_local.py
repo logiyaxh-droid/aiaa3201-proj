@@ -22,7 +22,7 @@ import numpy as np
 import torch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-P3 = "/data/disk1/home/ghe270/p3"
+P3 = os.environ.get("VSR_WORK_P3", "./runs/p3")
 sys.path.insert(0, os.path.join(P3, "quality_metrics", "scripts"))
 os.environ.setdefault("TORCH_HOME",
                       os.path.join(P3, "quality_metrics", "weights", "torch_home"))

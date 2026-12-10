@@ -23,10 +23,10 @@ import numpy as np
 import cv2
 from scipy.stats import spearmanr
 
-GT_ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr/val_sharp"
+GT_ROOT = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'val_sharp')
 EDVR = "/tmp/p2/edvr_frame"
-BVSR = "/data/disk2/home/ghe270/p3/bvsrpp_frame"
-OUT = "/data/disk2/home/ghe270/p3"
+BVSR = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'bvsrpp_frame')
+OUT = os.environ.get("VSR_WORK_P3", "./runs/p3")
 
 
 def gray_y(bgr):

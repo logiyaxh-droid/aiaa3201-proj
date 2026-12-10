@@ -79,6 +79,14 @@ export RBVSR_DATA=/path/to/reds_real_c9
 export VSR_REAL_DATA_ROOT=/path/to/realworld_datasets   # contains mvsr4x/, vlq/, realvsr/, reds_real_c9/
 export ADAWSI_WORK_ROOT=/path/to/adawsi_work            # contains assets/{data,ckpts} for Phase 0–8b
 export TORCH_HOME=~/.cache/torch
+
+# Optional workspace roots for historical Part 1–3 / prior-audit / unified-eval scripts
+# (all default cleanly to relative ./data or ./runs/* directories if unset)
+export VSR_SHARED_ROOT=./data
+export VSR_WORK_P0=./runs/p0
+export VSR_WORK_P3=./runs/p3
+export VSR_PRIOR_WORK_ROOT=./runs/prior_qual
+export VSR_UNIFIED_ROOT=./runs/unified
 ```
 
 ### 4.1 Clean-Domain 12-Method Benchmark & Diagnostics

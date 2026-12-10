@@ -43,12 +43,11 @@ from basicsr.archs.edvr_arch import EDVR, TSAFusion
 
 torch.backends.cudnn.benchmark = True
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 LR_ROOT = B + "/val_sharp_bicubic"
-CK = ("/data/disk1/shared/aiaa3201/checkpoints/EDVR_REDS_SR_L/"
-      "EDVR_L_x4_SR_REDS_official-9f5f5039.pth")
-OUT = "/data/disk2/home/ghe270/p3/attn"
+CK = (os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDVR_REDS_SR_L/EDVR_L_x4_SR_REDS_official-9f5f5039.pth'))
+OUT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'attn')
 
 # ------------------------------------------------------------------ hook
 _STORE = {}

@@ -312,12 +312,12 @@ def paired_wilcoxon(a: list[float], b: list[float], lower_is_better: bool) -> di
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--rvf-repo", default=os.path.expanduser("~/aiaa3201_unified/vendor/RealViformer"))
-    ap.add_argument("--ckpt", default=os.path.expanduser("~/aiaa3201_unified/ckpts/realviformer_weights.pth"))
-    ap.add_argument("--train-gt", default=os.path.expanduser("~/aiaa3201_unified/data/train_sample_sharp"))
-    ap.add_argument("--train-lr", default=os.path.expanduser("~/aiaa3201_unified/data/train_lr"))
-    ap.add_argument("--reds-real", default=os.path.expanduser("~/aiaa3201_unified/data/reds_real_c9"))
-    ap.add_argument("--out-dir", default=os.path.expanduser("~/aiaa3201_unified/outputs/realviformer_wsi"))
+    ap.add_argument("--rvf-repo", default=os.path.join(os.environ.get("VSR_UNIFIED_ROOT", "./runs/unified"), 'vendor/RealViformer'))
+    ap.add_argument("--ckpt", default=os.path.join(os.environ.get("VSR_UNIFIED_ROOT", "./runs/unified"), 'ckpts/realviformer_weights.pth'))
+    ap.add_argument("--train-gt", default=os.path.join(os.environ.get("VSR_UNIFIED_ROOT", "./runs/unified"), 'data/train_sample_sharp'))
+    ap.add_argument("--train-lr", default=os.path.join(os.environ.get("VSR_UNIFIED_ROOT", "./runs/unified"), 'data/train_lr'))
+    ap.add_argument("--reds-real", default=os.path.join(os.environ.get("VSR_UNIFIED_ROOT", "./runs/unified"), 'data/reds_real_c9'))
+    ap.add_argument("--out-dir", default=os.path.join(os.environ.get("VSR_UNIFIED_ROOT", "./runs/unified"), 'outputs/realviformer_wsi'))
     ap.add_argument("--steps", type=int, default=1500)
     ap.add_argument("--lr", type=float, default=3e-5)
     ap.add_argument("--lr-d", type=float, default=5e-5)

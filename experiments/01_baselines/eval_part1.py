@@ -32,11 +32,10 @@ import lpips
 
 torch.backends.cudnn.benchmark = True
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 LR_ROOT = B + "/val_sharp_bicubic"
-CK = ("/data/disk1/shared/aiaa3201/checkpoints/EDSR_baseline_x4/"
-      "EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth")
+CK = (os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDSR_baseline_x4/EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth'))
 OUT = "/tmp/p1_part1"
 DEV = "cuda"
 FLOW_SCALE = 4

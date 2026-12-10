@@ -5,11 +5,12 @@
 Take a sharp frame A, and a known-shifted copy B (B(x) = A(x + d), i.e. content
 moves by -d). Then check which convention recovers B from A.
 """
+import os
 import numpy as np
 import cv2
 import glob
 
-B_DIR = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B_DIR = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 H, W = 720, 1280
 gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
 

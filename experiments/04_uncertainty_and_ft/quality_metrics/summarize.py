@@ -319,7 +319,7 @@ def write_rank_changes(table, methods, path_md):
 
 def load_old_table():
     """The stored P0 table.json: method -> {psnr, ssim, lpips, tlp, fid, ...}."""
-    path = "/data/disk1/home/ghe270/p0/out/full/summary/table.json"
+    path = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/full/summary/table.json')
     if not os.path.exists(path):
         return {}
     d = json.load(open(path, encoding="utf-8"))

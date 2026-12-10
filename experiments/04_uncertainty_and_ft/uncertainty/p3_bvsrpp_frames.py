@@ -25,12 +25,12 @@ from basicsr.archs.spynet_arch import SpyNet
 
 torch.backends.cudnn.benchmark = True
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 LR_ROOT = B + "/val_sharp_bicubic"
 GT_ROOT = B + "/val_sharp"
-CK = "/data/disk2/home/ghe270/p3/ckpt/bvsrpp_reds4.pth"
-SPY = "/data/disk2/home/ghe270/p3/ckpt/spynet_bsr.pth"
-OUT = "/data/disk2/home/ghe270/p3/bvsrpp_frame"
+CK = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'ckpt/bvsrpp_reds4.pth')
+SPY = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'ckpt/spynet_bsr.pth')
+OUT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'bvsrpp_frame')
 
 
 def build_spynet():

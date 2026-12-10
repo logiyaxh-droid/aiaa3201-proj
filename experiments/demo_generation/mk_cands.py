@@ -2,7 +2,7 @@ import os, glob, json
 import numpy as np
 import cv2
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT = B + "/val_sharp"
 cands = ["000", "001", "002", "003", "004", "005", "009", "013", "026", "028", "029"]
 idx = 20

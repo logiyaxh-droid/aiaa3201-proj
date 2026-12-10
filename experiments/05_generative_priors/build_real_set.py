@@ -24,7 +24,7 @@ import os
 import cv2
 import numpy as np
 
-BASE = "/mnt/sda1/shidanhe/utrd_qual/data/wild"
+BASE = os.path.join(os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual"), 'data/wild')
 # Portrait source (1080x1920).  Crop 720x1280 so the EDVR x4 input is 180x320
 # (both divisible by 4) and the output keeps the source's native pixel count.
 W, H = 720, 1280

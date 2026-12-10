@@ -39,10 +39,10 @@ sys.modules['torchvision.transforms.functional_tensor'] = _m
 
 import lpips
 
-GT_ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr/val_sharp"
-BVSR = "/data/disk2/home/ghe270/p3/bvsrpp_frame"
-GEN = "/data/disk2/home/ghe270/p3/gen"
-OUT = "/data/disk2/home/ghe270/p3"
+GT_ROOT = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'val_sharp')
+BVSR = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'bvsrpp_frame')
+GEN = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'gen')
+OUT = os.environ.get("VSR_WORK_P3", "./runs/p3")
 
 lp = lpips.LPIPS(net="alex").cuda().eval()
 for p in lp.parameters():

@@ -22,7 +22,7 @@ import cv2
 import numpy as np
 import torch
 
-BASE = "/mnt/sda1/shidanhe/utrd_qual"
+BASE = os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual")
 SRC = os.path.join(BASE, "data/vlq_eval")
 OUT = os.path.join(BASE, "results/vlq")
 

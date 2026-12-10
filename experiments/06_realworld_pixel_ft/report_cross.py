@@ -3,8 +3,8 @@
 import json
 import os
 
-M2B = "/data/disk1/home/ghe270/p3/m2b_rbv_ft/results"
-PRIOR = "/data/disk1/home/ghe270/p3/prior_qualification"
+M2B = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'm2b_rbv_ft/results')
+PRIOR = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'prior_qualification')
 
 
 def load(p):

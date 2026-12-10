@@ -79,7 +79,7 @@ def old_value(old: dict, clip: str, method: str, key: str):
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="/data/disk1/shared/aiaa3201/project1_video_sr")
+    ap.add_argument("--root", default=os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"))
     ap.add_argument("--clip", default="000")
     ap.add_argument("--frames", type=int, default=100, help="0 = all frames")
     ap.add_argument("--device", default="cuda")

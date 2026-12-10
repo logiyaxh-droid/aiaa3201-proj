@@ -28,7 +28,7 @@ sys.modules['torchvision.transforms.functional_tensor'] = _mod
 import lpips
 
 DEV = "cuda"
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 TE = "/tmp/p2/tecogan"
 OUT = "/tmp/p2"

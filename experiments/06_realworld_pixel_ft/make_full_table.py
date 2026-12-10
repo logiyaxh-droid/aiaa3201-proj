@@ -8,8 +8,8 @@ rather than copied from a different protocol.
 import json
 import os
 
-PRIOR = "/data/disk1/home/ghe270/p3/prior_qualification"
-M2B = "/data/disk1/home/ghe270/p3/m2b_rbv_ft"
+PRIOR = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'prior_qualification')
+M2B = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'm2b_rbv_ft')
 
 # name -> (path, label)
 BASE = [

@@ -254,10 +254,10 @@ def check_repeatability(dists, musiq, dover):
 def check_old_metrics():
     """PSNR / LPIPS for clip 000 bicubic, this env vs the stored P0 numbers."""
     log("\n[5] old-metric regression: clip 000 bicubic vs stored P0 results")
-    old_path = "/data/disk1/home/ghe270/p0/out/full/results/%s.json" % CLIP
+    old_path = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/full/results/%s.json' % CLIP)
     old = json.load(open(old_path, encoding="utf-8"))["bicubic"]
 
-    sys.path.insert(0, "/data/disk1/home/ghe270/p0")
+    sys.path.insert(0, os.environ.get("VSR_WORK_P0", "./runs/p0"))
     from evalkit import metrics as M
 
     ids = C.clip_frame_ids(os.path.join(C.GT_ROOT, CLIP))

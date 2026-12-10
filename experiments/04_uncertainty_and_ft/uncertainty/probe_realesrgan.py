@@ -22,10 +22,10 @@ sys.modules['torchvision.transforms.functional_tensor'] = _m
 from basicsr.archs.rrdbnet_arch import RRDBNet
 import lpips
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 LR_ROOT = B + "/val_sharp_bicubic"
-OUT = "/data/disk2/home/ghe270/p3/gen"
+OUT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'gen')
 os.makedirs(OUT, exist_ok=True)
 
 lp = lpips.LPIPS(net="alex").cuda().eval()
@@ -96,7 +96,7 @@ def run(m, clip, nframes, keep=False):
 
 
 if __name__ == "__main__":
-    p = "/data/disk2/home/ghe270/p3/ckpt/RealESRGAN_x4_ai-forever.pth"
+    p = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'ckpt/RealESRGAN_x4_ai-forever.pth')
     m = build(p)
     print("params M %.2f" % (sum(q.numel() for q in m.parameters()) / 1e6), flush=True)
     keep = os.environ.get("KEEP", "0") == "1"

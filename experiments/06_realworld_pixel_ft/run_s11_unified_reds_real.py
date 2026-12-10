@@ -32,7 +32,7 @@ import torch
 from PIL import Image
 from torchvision import transforms
 
-ROOT = os.path.expanduser("~/aiaa3201_unified")
+ROOT = os.environ.get("VSR_UNIFIED_ROOT", "./runs/unified")
 REPO = os.path.join(ROOT, "repo")
 
 # Compatibility shim for basicsr on torchvision >= 0.17

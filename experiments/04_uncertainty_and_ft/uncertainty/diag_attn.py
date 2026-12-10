@@ -18,10 +18,10 @@ import numpy as np
 import cv2
 from scipy.stats import spearmanr
 
-GT = "/data/disk1/shared/aiaa3201/project1_video_sr/val_sharp"
-LR = "/data/disk1/shared/aiaa3201/project1_video_sr/val_sharp_bicubic"
+GT = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'val_sharp')
+LR = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'val_sharp_bicubic')
 EDVR = "/tmp/p2/edvr_frame"
-ATTN = "/data/disk2/home/ghe270/p3/attn"
+ATTN = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'attn')
 
 clips = sys.argv[1:] or ["000"]
 out = {}
@@ -60,5 +60,5 @@ for clip in clips:
                      err_mean=float(E.mean()))
     print(clip, json.dumps(out[clip], indent=1), flush=True)
 
-json.dump(out, open("/data/disk2/home/ghe270/p3/attn_diag.json", "w"), indent=2)
+json.dump(out, open(os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'attn_diag.json'), "w"), indent=2)
 print("OK")

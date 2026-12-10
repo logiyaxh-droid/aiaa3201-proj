@@ -5,7 +5,7 @@ import glob
 import numpy as np
 import cv2
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT = B + "/val_sharp"
 LR = B + "/val_sharp_bicubic"
 TE = "/tmp/p2/tecogan"

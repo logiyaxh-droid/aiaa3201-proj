@@ -32,28 +32,26 @@ import sys
 import time
 
 os.environ.setdefault("TORCH_HOME",
-                      "/data/disk1/home/ghe270/p3/quality_metrics/weights/torch_home")
+                      os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics/weights/torch_home'))
 # Do not let a stray HF call hang a 30-clip run behind a blocked host.
 os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 
 import numpy as np
 import torch
 
-ROOT = "/data/disk1/home/ghe270/p3/quality_metrics"
+ROOT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics')
 SCRIPTS = os.path.join(ROOT, "scripts")
 WEIGHTS = os.path.join(ROOT, "weights")
 DOVER_SRC = os.path.join(ROOT, "vendor", "DOVER")
 
-GT_ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr/val_sharp"
-LR_ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr/val_sharp_bicubic"
+GT_ROOT = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'val_sharp')
+LR_ROOT = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'val_sharp_bicubic')
 TECO_FRAMES = "/tmp/p2/tecogan"
 EDVR_FRAMES = "/tmp/p2/edvr_frame"
-BICUBIC_PRED = "/data/disk1/home/ghe270/p0/out/pred/bicubic"
+BICUBIC_PRED = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/pred/bicubic')
 
-CK_EDSR = ("/data/disk1/shared/aiaa3201/checkpoints/EDSR_baseline_x4/"
-           "EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth")
-CK_EDVR = ("/data/disk1/shared/aiaa3201/checkpoints/EDVR_REDS_SR_L/"
-           "EDVR_L_x4_SR_REDS_official-9f5f5039.pth")
+CK_EDSR = (os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDSR_baseline_x4/EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth'))
+CK_EDVR = (os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDVR_REDS_SR_L/EDVR_L_x4_SR_REDS_official-9f5f5039.pth'))
 
 WEIGHT_FILES = {
     "dists": os.path.join(WEIGHTS, "DISTS_weights-f5e65c96.pth"),

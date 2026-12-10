@@ -31,8 +31,8 @@ import re
 import cv2
 import numpy as np
 
-SRC = "/mnt/sda1/shidanhe/utrd_qual/data/videolq_final/VideoLQ"
-OUT = "/mnt/sda1/shidanhe/utrd_qual/data/vlq_eval"
+SRC = os.path.join(os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual"), 'data/videolq_final/VideoLQ')
+OUT = os.path.join(os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual"), 'data/vlq_eval')
 NF = 10
 
 

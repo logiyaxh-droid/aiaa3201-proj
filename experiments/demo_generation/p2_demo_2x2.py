@@ -41,7 +41,7 @@ import sys, re, glob, subprocess
 import numpy as np
 import cv2
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 LR_ROOT = B + "/val_sharp_bicubic"
 TE = "/tmp/p2/tecogan"

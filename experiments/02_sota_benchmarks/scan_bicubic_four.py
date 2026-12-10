@@ -35,7 +35,7 @@ def main() -> int:
     from lib.ops import bicubic_four
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="/data/disk1/shared/aiaa3201/project1_video_sr")
+    ap.add_argument("--root", default=os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"))
     ap.add_argument("--clip", default="000")
     ap.add_argument("--frame", type=int, default=2)
     ap.add_argument("--lo", type=float, default=-0.75)

@@ -20,7 +20,7 @@ import subprocess
 import sys
 import time
 
-ROOT = "/data/disk1/home/ghe270/p3/quality_metrics"
+ROOT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics')
 PY = os.path.join(ROOT, "venv", "bin", "python")
 TRAIN = os.path.join(ROOT, "fine_tune", "scripts", "train.py")
 EVAL = os.path.join(ROOT, "fine_tune", "scripts", "evaluate.py")

@@ -28,7 +28,7 @@ import lpips
 
 torch.backends.cudnn.benchmark = True
 
-B = "/data/disk1/shared/aiaa3201"
+B = os.environ.get("VSR_SHARED_ROOT", "./data")
 CK = B + "/checkpoints/EDVR_REDS_SR_L/EDVR_L_x4_SR_REDS_official-9f5f5039.pth"
 DEV = "cuda"
 FLOW_SCALE = 4

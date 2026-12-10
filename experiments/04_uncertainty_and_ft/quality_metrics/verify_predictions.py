@@ -36,14 +36,14 @@ import common as C                                              # noqa: E402
 import predictions as P                                         # noqa: E402
 
 torch.backends.cudnn.benchmark = False      # see p0/scripts/full_eval.py
-OLD_ROOT = "/data/disk1/home/ghe270/p0/out/full/results"
+OLD_ROOT = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/full/results')
 
 CHECK = ["lanczos", "bicubic_unsharp", "edsr", "tavg3", "tavg5",
          "tavg5_unsharp", "flowtavg3", "flowtavg5", "flowtavg5_unsharp"]
 
 
 def main(clips):
-    sys.path.insert(0, "/data/disk1/home/ghe270/p0")
+    sys.path.insert(0, os.environ.get("VSR_WORK_P0", "./runs/p0"))
     from evalkit import metrics as M
 
     lpips_net = M.LPIPS(device="cuda")

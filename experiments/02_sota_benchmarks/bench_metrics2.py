@@ -19,11 +19,11 @@ for n in dir(F):
     setattr(m, n, getattr(F, n))
 sys.modules["torchvision.transforms.functional_tensor"] = m
 
-sys.path.insert(0, "/data/disk1/home/ghe270/p0")
+sys.path.insert(0, os.environ.get("VSR_WORK_P0", "./runs/p0"))
 os.environ.setdefault("TORCH_HOME", "/tmp/torch_home")
 from evalkit import data, metrics, temporal  # noqa: E402
 
-ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr"
+ROOT = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 
 
 def timeit(fn, reps=2):

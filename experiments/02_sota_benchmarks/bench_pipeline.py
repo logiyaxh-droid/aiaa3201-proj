@@ -16,12 +16,11 @@ for n in dir(F):
     setattr(m, n, getattr(F, n))
 sys.modules["torchvision.transforms.functional_tensor"] = m
 
-sys.path.insert(0, "/data/disk1/home/ghe270/p0")
+sys.path.insert(0, os.environ.get("VSR_WORK_P0", "./runs/p0"))
 from evalkit import data, temporal  # noqa: E402
 
-ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr"
-CK = ("/data/disk1/shared/aiaa3201/checkpoints/EDSR_baseline_x4/"
-      "EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth")
+ROOT = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
+CK = (os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDSR_baseline_x4/EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth'))
 DEV = "cuda"
 
 

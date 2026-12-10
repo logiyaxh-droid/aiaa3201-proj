@@ -32,7 +32,7 @@ sys.path.insert(0, HERE)
 M2B = os.path.dirname(HERE)
 sys.path.insert(0, M2B)
 
-DATA = "/data/disk1/home/ghe270/p3/prior_qualification/data/mvsr4x"
+DATA = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'prior_qualification/data/mvsr4x')
 RESULTS = os.path.join(M2B, "results")
 
 
@@ -49,9 +49,9 @@ def main():
     ap.add_argument("--clips", nargs="*", default=None)
     args = ap.parse_args()
 
-    for p in ("/data/disk1/home/ghe270/p3/quality_metrics/scripts",
-              "/data/disk1/home/ghe270/p3/quality_metrics",
-              "/data/disk1/home/ghe270/p0"):
+    for p in (os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics/scripts'),
+              os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics'),
+              os.environ.get("VSR_WORK_P0", "./runs/p0")):
         if p not in sys.path:
             sys.path.insert(0, p)
     from evalkit import metrics as EM

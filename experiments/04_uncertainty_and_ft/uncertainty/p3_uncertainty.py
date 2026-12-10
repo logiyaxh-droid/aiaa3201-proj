@@ -33,11 +33,11 @@ import numpy as np
 import cv2
 from scipy.stats import spearmanr
 
-GT_ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr/val_sharp"
-BVSR = "/data/disk2/home/ghe270/p3/bvsrpp_frame"
+GT_ROOT = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'val_sharp')
+BVSR = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'bvsrpp_frame')
 EDVR = "/tmp/p2/edvr_frame"
-ATTN = "/data/disk2/home/ghe270/p3/attn"
-OUT = "/data/disk2/home/ghe270/p3/uncertainty.json"
+ATTN = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'attn')
+OUT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'uncertainty.json')
 
 
 def ly(bgr):

@@ -36,7 +36,7 @@ from stageD_blocks import (block_grid, block_stats, flow_between,
 
 BLOCK = 32
 CASES = os.path.join(C.ROOT, "cases")
-MOTION_FILE = "/data/disk1/home/ghe270/p0/out/motion/motion_groups.json"
+MOTION_FILE = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/motion/motion_groups.json')
 
 
 def log(msg):

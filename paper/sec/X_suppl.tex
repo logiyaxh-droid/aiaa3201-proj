@@ -1,5 +1,6 @@
 \clearpage
 \setcounter{page}{1}
+\renewcommand{\thepage}{S\arabic{page}}
 \maketitlesupplementary
 \appendix
 
@@ -216,7 +217,7 @@ EDVR-L $\times 4$ (batch 1) & 548.6 & 1.8 & 1,211\,MiB & 1.4$\times$ \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{benchmarks/qualitative/p2_text_013_panel.png}
+\includegraphics[width=0.98\linewidth]{p2_text_013_panel.png}
 \caption{\textbf{Qualitative comparison on REDS-val \texttt{clip 013} signage ROI.} Fixed-coordinate crops compare Bicubic, EDSR, EDVR-L, and TecoGAN on legible street signage.}
 \label{fig:supp_clip013}
 \end{figure}
@@ -264,7 +265,7 @@ TecoGAN $\times 4$ & 26.123 & 0.7662 & 0.2014 & 0.0406 \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\linewidth]{wild/ladder_gain_vs_difficulty.png}
+\includegraphics[width=0.98\linewidth]{ladder_gain_vs_difficulty.png}
 \caption{\textbf{Inverted-U multi-frame gain on handheld Wild Video (5 sources $\times$ 20 clips).} \texttt{EDVR-L $-$ EDSR} peaks on textured low-light motion (Source~D, $+2.67$\,dB) and narrows on smooth ISP footage (Source~B, $+0.25$\,dB) or sub-resolved distant pedestrians (Source~A).}
 \label{fig:supp_wild}
 \end{figure}
@@ -501,7 +502,7 @@ $\alpha$ & \makecell{PSNR\\Out / WSI} & \makecell{LPIPS\\Out / WSI} & \makecell{
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.96\linewidth]{realworld_vsr/compare_wsi_vs_output.png}
+\includegraphics[width=0.96\linewidth]{compare_wsi_vs_output.png}
 \caption{\textbf{Visual comparison of 2-pass output blending vs.\ 1-pass weight-space interpolation ($\alpha{=}0.5$) on REDS-Real clips \texttt{000}, \texttt{011}, and \texttt{015}.} The rightmost $10\times |Y_{\text{WSI}} - Y_{\text{out}}|$ map vanishes on flat skies/walls and concentrates in high-frequency foliage, tiles, and gravel where output averaging softens out-of-phase textures while single-pass WSI preserves crisp structure.}
 \label{fig:supp_wsi_vis}
 \end{figure*}

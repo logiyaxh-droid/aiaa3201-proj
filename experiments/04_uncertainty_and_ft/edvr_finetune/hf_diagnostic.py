@@ -23,7 +23,7 @@ import json
 import os
 import sys
 
-ROOT = "/data/disk1/home/ghe270/p3/quality_metrics"
+ROOT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics')
 sys.path.insert(0, os.path.join(ROOT, "fine_tune", "scripts"))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 

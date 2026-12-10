@@ -36,7 +36,7 @@ METHODS = PART1 + PART2
 CACHE_DIRS = {
     "bicubic": [C.BICUBIC_PRED, os.path.join(C.ROOT, "cache", "pred", "bicubic")],
     "tecogan": [C.TECO_FRAMES, os.path.join(C.ROOT, "cache", "pred", "tecogan")],
-    "edvr": [os.path.join("/data/disk1/home/ghe270/p3/ev", "edvr_frame"),
+    "edvr": [os.path.join(os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'ev'), "edvr_frame"),
              C.EDVR_FRAMES, os.path.join(C.ROOT, "cache", "pred", "edvr")],
 }
 

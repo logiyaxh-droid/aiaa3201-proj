@@ -7,7 +7,7 @@ import time
 import cv2
 import numpy as np
 
-ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr"
+ROOT = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 
 
 def bench_read(path, n=None):
@@ -30,7 +30,7 @@ def main():
                   % (name, n, dt, dt / n, sh))
 
     # write cost for one method's worth of 720p PNGs
-    tmp = "/data/disk1/home/ghe270/p0/out/_io_probe"
+    tmp = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/_io_probe')
     os.makedirs(tmp, exist_ok=True)
     frames = [cv2.imread(f) for f in sorted(glob.glob(os.path.join(gt, "*.png")))[:20]]
     t0 = time.perf_counter()

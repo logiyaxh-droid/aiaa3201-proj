@@ -43,7 +43,7 @@ import subprocess
 import sys
 
 TG_DEFAULT = "/tmp/TecoGAN-master"
-CK_DEFAULT = "/data/disk1/shared/aiaa3201/checkpoints/TecoGAN/TecoGAN"
+CK_DEFAULT = os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'TecoGAN/TecoGAN')
 PY_TF1 = "/tmp/tf1env/bin/python"
 
 

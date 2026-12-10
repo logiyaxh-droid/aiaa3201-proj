@@ -51,7 +51,7 @@ for _n in dir(_F):
 sys.modules["torchvision.transforms.functional_tensor"] = _m
 torch.backends.cudnn.benchmark = False
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 LR_ROOT = B + "/val_sharp_bicubic"
 CLIP = "000"
@@ -174,8 +174,7 @@ def timeit(fn, reps=3, warmup=1, gap=0.0):
 class EDSRRunner:
     def __init__(self, device="cuda"):
         from basicsr.archs.edsr_arch import EDSR
-        ck = torch.load("/data/disk1/shared/aiaa3201/checkpoints/EDSR_baseline_x4/"
-                        "EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth",
+        ck = torch.load(os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDSR_baseline_x4/EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth'),
                         map_location="cpu", weights_only=False)["params"]
         net = EDSR(3, 3, 64, 16, 4)
         net.load_state_dict(ck, strict=True)
@@ -199,8 +198,7 @@ class EDSRRunner:
 class EDVRRunner:
     def __init__(self, device="cuda"):
         from basicsr.archs.edvr_arch import EDVR
-        ck = torch.load("/data/disk1/shared/aiaa3201/checkpoints/EDVR_REDS_SR_L/"
-                        "EDVR_L_x4_SR_REDS_official-9f5f5039.pth",
+        ck = torch.load(os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDVR_REDS_SR_L/EDVR_L_x4_SR_REDS_official-9f5f5039.pth'),
                         map_location="cpu", weights_only=False)["params"]
         net = EDVR(num_in_ch=3, num_out_ch=3, num_feat=128, num_frame=5,
                    deformable_groups=8, num_extract_block=5, num_reconstruct_block=40,

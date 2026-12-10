@@ -33,10 +33,10 @@ import torch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
-sys.path.insert(0, "/data/disk1/home/ghe270/p0")
+sys.path.insert(0, os.environ.get("VSR_WORK_P0", "./runs/p0"))
 
 os.environ.setdefault(
-    "TORCH_HOME", "/data/disk1/home/ghe270/p3/quality_metrics/weights/torch_home")
+    "TORCH_HOME", os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics/weights/torch_home'))
 
 from evalkit import metrics as EM  # noqa: E402
 

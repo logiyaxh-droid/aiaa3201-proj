@@ -98,7 +98,7 @@ def bicubic_shift_scan(lr_path: str, gt_path: str, shifts: list, device: str) ->
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--root", default="/data/disk1/shared/aiaa3201/project1_video_sr")
+    ap.add_argument("--root", default=os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"))
     ap.add_argument("--clip", default="000")
     ap.add_argument("--label", default=None, help="label for a scored output dir")
     ap.add_argument("--pred", default=None, help="output dir to score")

@@ -21,7 +21,7 @@ import numpy as np
 U1 = "/tmp/m2b_out/u1"
 B1 = "/tmp/m2b_out/full_b1"
 RBV = "/tmp/m2b_out/full_rbv"
-DATA = "/data/disk1/home/ghe270/p3/prior_qualification/data/reds_real_c9"
+DATA = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'prior_qualification/data/reds_real_c9')
 
 
 def rd(p, gray=False):

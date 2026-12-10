@@ -5,7 +5,7 @@ import sys
 import numpy as np
 import cv2
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT = B + "/val_sharp"
 clips = sys.argv[1:] or ["011", "014", "015", "016", "017", "018", "023", "005"]
 tiles = []

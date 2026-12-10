@@ -15,7 +15,7 @@ import os
 import sys
 import time
 
-BASE = "/mnt/sda1/shidanhe/utrd_qual"
+BASE = os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual")
 VENDOR = os.path.join(BASE, "vendor", "SUPIR")
 sys.path.insert(0, VENDOR)
 

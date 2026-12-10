@@ -2,10 +2,10 @@ import hashlib
 import json
 import os
 
-ROOT = "/data/disk1/shared/aiaa3201/project1_video_sr/val_sharp"
+ROOT = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'val_sharp')
 CLIPS = ["000", "011", "015", "020"]
 IDS = [0, 49, 98]
-OUT = "/data/disk2/home/ghe270/p0/out/audit/course_val_sharp_hashes.json"
+OUT = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/audit/course_val_sharp_hashes.json')
 
 out = {}
 for c in CLIPS:

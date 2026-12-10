@@ -21,12 +21,12 @@ import os
 import subprocess
 import sys
 
-ROOT = "/data/disk1/home/ghe270/p3/quality_metrics"
+ROOT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'quality_metrics')
 PY = os.path.join(ROOT, "venv", "bin", "python")
 EVAL = os.path.join(ROOT, "fine_tune", "scripts", "evaluate.py")
 LOGS = os.path.join(ROOT, "fine_tune", "logs")
 RESULTS = os.path.join(ROOT, "fine_tune", "results")
-BASELINE = "/data/disk1/home/ghe270/p0/out/full/results"
+BASELINE = os.path.join(os.environ.get("VSR_WORK_P0", "./runs/p0"), 'out/full/results')
 
 
 def baseline_30():

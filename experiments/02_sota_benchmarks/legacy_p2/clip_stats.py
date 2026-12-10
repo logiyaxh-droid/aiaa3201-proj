@@ -1,5 +1,5 @@
 import os, glob, json, numpy as np, cv2
-B="/data/disk1/shared/aiaa3201/project1_video_sr"
+B=os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT=B+"/val_sharp"
 out={}
 for clip in sorted(os.listdir(GT)):

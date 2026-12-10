@@ -51,11 +51,10 @@ torch.backends.cudnn.benchmark = False
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
 from evalkit import metrics as M, temporal as T, data as D  # noqa: E402
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 LR_ROOT = B + "/val_sharp_bicubic"
-CK_VIMEO = ("/data/disk1/shared/aiaa3201/checkpoints/EDVR_Vimeo90K_SR_L/"
-            "EDVR_L_x4_SR_Vimeo90K_official-162b54e4.pth")
+CK_VIMEO = (os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDVR_Vimeo90K_SR_L/EDVR_L_x4_SR_Vimeo90K_official-162b54e4.pth'))
 
 
 def log(msg):

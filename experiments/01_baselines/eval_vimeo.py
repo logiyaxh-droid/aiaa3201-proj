@@ -26,9 +26,8 @@ import lpips
 
 torch.backends.cudnn.benchmark = True
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr/vimeo90k_test"
-CKEDSR = ("/data/disk1/shared/aiaa3201/checkpoints/EDSR_baseline_x4/"
-          "EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth")
+B = os.path.join(os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr"), 'vimeo90k_test')
+CKEDSR = (os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDSR_baseline_x4/EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth'))
 OUT = "/tmp/p1_part1"
 os.makedirs(OUT, exist_ok=True)
 DEV = "cuda" if torch.cuda.is_available() else "cpu"

@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 """M2-B dev-set Go/No-Go judge (guide section 5.1)."""
+import os
 import json
 
 import numpy as np
 
 DEV = ['000', '002', '009']
-BASE = '/data/disk1/home/ghe270/p3/prior_qualification/results/reds_real_c9/rbv/metrics.json'
-OUT = '/data/disk1/home/ghe270/p3/m2b_rbv_ft/results'
+BASE = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'prior_qualification/results/reds_real_c9/rbv/metrics.json')
+OUT = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'm2b_rbv_ft/results')
 
 
 def mean_of(cm):

@@ -22,8 +22,8 @@ import sys
 import numpy as np
 import torch
 
-BASE = "/mnt/sda1/shidanhe/utrd_qual/data/wild"
-OUT_ROOT = "/mnt/sda1/shidanhe/utrd_qual/results/real"
+BASE = os.path.join(os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual"), 'data/wild')
+OUT_ROOT = os.path.join(os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual"), 'results/real')
 
 
 def load_ids(clip):

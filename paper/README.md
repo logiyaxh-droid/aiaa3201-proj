@@ -1,4 +1,4 @@
-# Paper Source (CVPR 8+1 Format & Full Supplementary)
+# Paper Source (CVPR 8+2 Format & Full Supplementary)
 
 This directory contains the LaTeX source for:
 
@@ -12,7 +12,7 @@ Requires `pdflatex` and `bibtex` (TeX Live or MiKTeX) with standard packages (`b
 ```bash
 cd paper
 
-# Build standalone 8+1 page main paper
+# Build standalone 8+2 page main paper
 pdflatex -interaction=nonstopmode main.tex
 bibtex main
 pdflatex -interaction=nonstopmode main.tex
@@ -28,6 +28,6 @@ pdflatex -interaction=nonstopmode main_with_suppl.tex
 ## Layout
 
 - `main.tex` / `main_with_suppl.tex`: Top-level entry points (CVPR `cvpr.sty` + `ieeenat_fullname.bst`).
-- `preamble.tex`: Shared macros, typography settings, and `\graphicspath`.
+- `preamble.tex`: Shared macros, typography settings, and self-contained `\graphicspath{{fig/}}`.
 - `sec/`: Modular sections (`0_abstract.tex`, `1_intro.tex`, `2_related.tex`, `3_benchmark.tex`, `5_method.tex`, `6_experiments.tex`, `7_conclusion.tex`, `X_suppl.tex`).
-- `fig/`: Publication figures referenced by the manuscript and `teaser.tex`.
+- `fig/`: Self-contained publication figures (main paper + supplementary) referenced by the manuscript and `teaser.tex`.

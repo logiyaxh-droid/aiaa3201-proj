@@ -23,11 +23,11 @@ import os
 import cv2
 import numpy as np
 
-PRIOR = "/data/disk1/home/ghe270/p3/prior_qualification"
+PRIOR = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'prior_qualification')
 DATA = os.path.join(PRIOR, "data", "reds_real_c9")
 OUTS = os.path.join(PRIOR, "outputs", "reds_real_c9")
 OUTS_REAL = os.path.join(PRIOR, "outputs", "realvsr")
-M2B = "/data/disk1/home/ghe270/p3/m2b_rbv_ft"
+M2B = os.path.join(os.environ.get("VSR_WORK_P3", "./runs/p3"), 'm2b_rbv_ft')
 
 CROP = 160
 ZOOM = 2

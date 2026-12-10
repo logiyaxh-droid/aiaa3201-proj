@@ -21,7 +21,7 @@ import torch
 from PIL import Image
 from torchvision import transforms
 
-BASE = "/mnt/sda1/shidanhe/utrd_qual"
+BASE = os.environ.get("VSR_PRIOR_WORK_ROOT", "./runs/prior_qual")
 VENDOR = os.path.join(BASE, "vendor", "OSEDiff")
 SD21 = os.path.join(BASE, "weights_sd21")
 FRAMES = os.path.join(BASE, "data/wild/frames/wild01")

@@ -64,13 +64,11 @@ torch.backends.cudnn.benchmark = False
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")))
 from evalkit import metrics as M, temporal as T, data as D  # noqa: E402
 
-B = "/data/disk1/shared/aiaa3201/project1_video_sr"
+B = os.environ.get("VSR_DATA_ROOT", "./data/project1_video_sr")
 GT_ROOT = B + "/val_sharp"
 CK = {
-    "edsr": "/data/disk1/shared/aiaa3201/checkpoints/EDSR_baseline_x4/"
-            "EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth",
-    "edvr": "/data/disk1/shared/aiaa3201/checkpoints/EDVR_REDS_SR_L/"
-            "EDVR_L_x4_SR_REDS_official-9f5f5039.pth",
+    "edsr": os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDSR_baseline_x4/EDSR_Mx4_f64b16_DIV2K_official-0c287733.pth'),
+    "edvr": os.path.join(os.environ.get("VSR_CKPT_ROOT", "./checkpoints"), 'EDVR_REDS_SR_L/EDVR_L_x4_SR_REDS_official-9f5f5039.pth'),
 }
 TECO_RUN = os.path.expanduser("~/p0/scripts/run_tecogan.py")
 TF1_PY = "/tmp/tf1env/bin/python"
