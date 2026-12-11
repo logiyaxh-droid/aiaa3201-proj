@@ -412,8 +412,8 @@ def build_demo1_reds_vs_diffusion(
         hud = make_hud(
             "REDS-REAL vs. DIFFUSION",
             (245, 130, 48),
-            f"REDS-Real #{clip} ({desc})  ·  {cmp_short} vs. Ours (5.82M, 44.6 FPS)",
-            f"LR Probes: q = {pr['sharp_ratio']:.2f}, b8 = {pr['blockiness_8']:.3f}  |  1-Pass AdaSoup-ReCal beats 5B/1.3B Diffusion at 36x–44x speed",
+            f"REDS-Real #{clip} ({desc})  ·  {cmp_short} vs. Ours (RVF 5.82M, 36.4 FPS e2e)",
+            f"LR Probes: q = {pr['sharp_ratio']:.2f}, b8 = {pr['blockiness_8']:.3f}  |  1-Pass AdaSoup-ReCal: ~36x faster than 5B DOVE, ~16x vs. 1.3B OSEDiff",
             "LPIPS 0.412 vs. DOVE 0.498 / OSEDiff 0.459",
         )
 
@@ -426,10 +426,10 @@ def build_demo1_reds_vs_diffusion(
             z_ours = crop_zoom(ours_cache[clip][fi], ry, rx, rs, LW, MAIN_H - 38)
             left_pane = render_wipe_panel(
                 z_cmp, z_ours, frac,
-                cmp_short, "Ours: AdaSoup-ReCal (5.8M, 44.6 FPS)",
+                cmp_short, "Ours: AdaSoup-ReCal (5.8M, 36.4 FPS)",
                 cmp_col, ours_col,
                 f"5.4x Magnified Wipe — REDS-Real #{clip} ({desc})",
-                "44x Faster than 5B DOVE",
+                "~36x Faster than 5B DOVE" if "DOVE" in cmp_name else "~16x Faster than 1.3B OSEDiff",
             )
 
             # Right: 2x2 simultaneous comparison (LR Bicubic | DOVE 5B / OSEDiff 1.3B | Full Context + ROI)
@@ -779,7 +779,7 @@ def build_master_showcase(
                 "Guance He & Liuhang Zhang",
                 "",
                 "**Single-Pass Physical Routing (AdaWSI-Phys) + Head Re-Cal + AdaSoup-ReCal",
-                "  • Compact 6M models (36.4–44.6 FPS @ 720p) vs. 5B DOVE (1 FPS) & 1.3B OSEDiff (2.3 FPS)",
+                "  • Compact 6M models (36.4 FPS e2e @ 720p; 44.6 FPS standalone RVF) vs. 5B DOVE (1.0 FPS) & 1.3B OSEDiff (2.3 FPS)",
                 "  • Two dimensionless LR probes (q, b8, ~2 ms) slide decoupled weights in-place (~1 ms)",
                 "  • Watch magnified Before <-> After wipes & 4.5x |Error| heatmaps across 4 real regimes",
             ],
@@ -791,12 +791,12 @@ def build_master_showcase(
     put_card(
         make_card(
             "SCENE 1 / 4  ·  COMPRESSED REDS-REAL vs. DIFFUSION",
-            "6M Single-Pass Model vs. 5B DOVE & 1.3B OSEDiff\n(36x–44x Faster, Zero VAE Oversmoothing or Jitter)",
+            "6M Single-Pass Model vs. 5B DOVE & 1.3B OSEDiff\n(~36x Faster vs. DOVE, ~16x vs. OSEDiff — Zero Jitter)",
             [
                 "**Watch the 5.4x wipe sweep across the brick wall & orange pipes:",
-                "  • DOVE (CogVideoX-5B, 1 FPS): smears brickwork into blurry watercolor (LPIPS 0.498)",
+                "  • DOVE (CogVideoX-5B, 1.0 FPS): smears brickwork into blurry watercolor (LPIPS 0.498)",
                 "  • OSEDiff (SD 2.1-1.3B, 2.3 FPS): severe frame-to-frame flicker (E_warp 10.78)",
-                "  • Ours (5.8M, 44.6 FPS): recovers crisp red mortar & pipes in a single pass (LPIPS 0.412)",
+                "  • Ours (RVF 5.8M, 36.4 FPS e2e): recovers crisp red mortar & pipes in one pass (LPIPS 0.412)",
             ],
             accent=(245, 130, 48),
         ),
@@ -830,7 +830,7 @@ def build_master_showcase(
                 "**3-Column Comparison: LR Input  |  Fixed WSI (0.5, 1.0)  |  AdaSoup-ReCal (Ours, 1x)",
                 "  • Bottom 2.5x zoom tracks the wooden cabinet, book spines, and coffee-can text (frames 28–99):",
                 "  • Fixed WSI injects harsh grain/ringing across cabinet surfaces (29.94 dB / LPIPS 0.365)",
-                "  • AdaSoup-ReCal adapts per 11-frame chunk (~1 ms): +1.66 dB & -0.141 LPIPS (31.59 dB)",
+                "  • AdaSoup-ReCal adapts per 11-frame chunk (~1 ms): +1.66 dB & -0.141 LPIPS (31.595 vs. 29.937 dB)",
             ],
             accent=(85, 195, 250),
         ),
@@ -860,7 +860,7 @@ def build_master_showcase(
             "SUMMARY & REPOSITORY",
             "Real-Time, Single-Pass Adaptive Real-World VSR\nAcross 5 Degradation Regimes & 2 Architectures",
             [
-                "**Audited 5-Regime Results (155 Clip–Degradation Pairs, RTX 4090, 36.4–44.6 FPS):",
+                "**Audited 5-Regime Results (155 Clip–Degradation Pairs, RTX 4090, 36.4 FPS e2e @ 720p):",
                 "  • AdaWSI-Phys [1x]: Top 5-regime utility on CNN (+1.765) & Transformer (+2.097)",
                 "  • AdaSoup-ReCal [1x]: +1.03–1.11 dB clean/mild & best 1-pass MVSR4x LPIPS (0.386 / 0.368)",
                 "  • Overhead: ~2 ms LR probes + ~1 ms GPU in-place weight slide (1.14%–1.28%)",
