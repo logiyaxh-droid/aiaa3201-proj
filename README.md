@@ -119,7 +119,7 @@ Each row evaluates a single unmixed configuration across 5 regimes (`90` REDS pa
 - **Part 1 (§5.1 Baselines):** Bicubic/Lanczos/EDSR/multi-frame/flow-aligned (+ FB occlusion mask) → `experiments/01_baselines/`, [`docs/BENCHMARKS_AND_DIAGNOSTICS.md`](docs/BENCHMARKS_AND_DIAGNOSTICS.md)
 - **Part 2 (§5.2 SOTA):** EDVR-L (REDS & Vimeo) + TF1 TecoGAN (`--shift 0.375`) → `experiments/02_sota_benchmarks/`
 - **Part 3 (§5.3 Exploration):** Uncertainty audit (`U1–U4`), `FT-EDVR`, 5-regime diffusion spectrum, $8\times$ VAE floor proof, cross-architecture decoupled WSI, `AdaWSI-Phys`, `Head Re-Cal`, and `AdaSoup-ReCal` → `models/`, `experiments/04_*`–`07_*`
-- **Datasets & Deliverables (§6.1–6.2):** Wild Video (20 clips) + REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ; CVPR paper ([`main.pdf`](paper/main.pdf) & [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)) + 35 curated 1080p comparison videos (incl. flagship [`adawsi_showcase_1080p.mp4`](demos/adaptive_wsi/adawsi_showcase_1080p.mp4)) in [`demos/`](demos/).
+- **Datasets & Deliverables (§6.1–6.2):** Wild Video (20 clips) + REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ; CVPR paper ([`main.pdf`](paper/main.pdf) & [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)) + 33 curated 1080p comparison videos (incl. flagship sliding-wipe showcase [`00_adawsi_showcase_master_1080p.mp4`](demos/adaptive_wsi/00_adawsi_showcase_master_1080p.mp4)) in [`demos/`](demos/).
 
 </details>
 
@@ -163,7 +163,7 @@ aiaa3201-proj/
 ├── models/          # Standalone RealBasicVSR, UA-RealBasicVSR, occlusion-aware warp
 ├── experiments/     # 01_baselines ... 06_realworld_pixel_ft, 07_adaptive_wsi, demo_generation
 ├── results/         # Audited JSON metrics, tables, and publication figures
-├── demos/           # 35 curated 1080p comparison videos (incl. AdaWSI/AdaSoup showcase) + 5 raw sources
+├── demos/           # 33 curated 1080p comparison videos (incl. high-contrast AdaWSI wipe showcase) + 5 raw sources
 ├── docs/            # 7 detailed academic technical reports
 └── archive/         # Terminated negative pilots preserved for provenance
 ```
@@ -177,7 +177,7 @@ aiaa3201-proj/
 | [`docs/NEGATIVE_RESULTS_AND_ABLATIONS.md`](docs/NEGATIVE_RESULTS_AND_ABLATIONS.md) | All 8 controlled negative/No-Go findings (incl. SD 2.1 $8\times$ VAE floor & spatial routing ablation) |
 | [`docs/WILD_VIDEO_STUDY.md`](docs/WILD_VIDEO_STUDY.md) | Handheld Wild Video study (5 smartphone sources × 20 clips × 12 methods) |
 | [`docs/DATASETS_AND_REPRODUCIBILITY.md`](docs/DATASETS_AND_REPRODUCIBILITY.md) | Dataset specs, SHA256 checkpoint manifests, environment setup & full commands |
-| [`demos/`](demos/) | 1080p comparison gallery ([`adaptive_wsi/`](demos/adaptive_wsi/) incl. [`adawsi_showcase_1080p.mp4`](demos/adaptive_wsi/adawsi_showcase_1080p.mp4), [`realworld_vsr/`](demos/realworld_vsr/), [`reds_sota/`](demos/reds_sota/), [`wild/`](demos/wild/), [`wild_source/`](demos/wild_source/)) |
+| [`demos/`](demos/) | 1080p comparison gallery ([`adaptive_wsi/`](demos/adaptive_wsi/) incl. [`00_adawsi_showcase_master_1080p.mp4`](demos/adaptive_wsi/00_adawsi_showcase_master_1080p.mp4), [`realworld_vsr/`](demos/realworld_vsr/), [`reds_sota/`](demos/reds_sota/), [`wild/`](demos/wild/), [`wild_source/`](demos/wild_source/)) |
 
 ---
 

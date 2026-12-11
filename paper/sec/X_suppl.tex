@@ -433,23 +433,24 @@ Stage-1 pixel-space fine-tuning runs in \texttt{fp32} (required by SpyNet \textt
 Prior to training, an automated 8-point self-check verifies: exact step-0 equivalence to official RealBasicVSR ($\max|d| = 0.0$), exact trainable parameter count ($3.37\text{M} / 6.29\text{M}$), $-77\%$ SpyNet warp residual reduction, strict batch mean alignment ($< 3\times 10^{-8}$) between \bOne{} and \bTwo{}, stable initial discriminator loss ($\text{adv\_d} \approx 0.693$), and bit-exact checkpoint resume.
 All upstream checkpoints (EDSR, EDVR-L REDS/Vimeo, TecoGAN TF1, RealBasicVSR) and dataset manifests are SHA256-verified in \texttt{docs/DATASETS\_AND\_REPRODUCIBILITY.md}.
 
-\noindent\textbf{Deliverable 2$\times$2 Comparison Videos.}
-To complement quantitative metrics, we deliver 35 curated comparison videos encoded uniformly at $1920\times 1080$ / H.264 \texttt{yuv420p} / CRF~18 (\texttt{+faststart}), spanning clean SOTA baselines, handheld Wild Videos, static Real-World VSR, and our flagship \texttt{AdaWSI-Phys} / \texttt{AdaSoup-ReCal} suite with live $(q, b_8)$ telemetry HUDs and $2\times$ magnified loupe / side-by-side ROI views (\cref{tab:supp_demos}).
+\noindent\textbf{Deliverable 1080p Comparison Videos.}
+To complement quantitative metrics, we deliver 33 curated comparison videos encoded uniformly at $1920\times 1080$ / H.264 \texttt{yuv420p} / CRF~18 (\texttt{+faststart}), spanning clean SOTA baselines, handheld Wild Videos, static Real-World VSR, and our flagship \texttt{AdaWSI-Phys} / \texttt{AdaSoup-ReCal} suite featuring $4.5\times$--$6\times$ magnified Before$\leftrightarrow$After sliding wipes, $4.5\times$ amplified $|\text{Pred}-\text{GT}|$ ringing heatmaps, and live $(q, b_8)$ telemetry HUDs (\cref{tab:supp_demos}).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Deliverable 1080p comparison video gallery} stored in \texttt{demos/} (all H.264 \texttt{yuv420p}, CRF~18). The \texttt{demos/adaptive\_wsi/} suite showcases our final single-pass \texttt{AdaWSI-Phys} and \texttt{AdaSoup-ReCal} methods across dynamic 100-frame regime switching (CNN \& Transformer), unseen dual-camera optical blur (MVSR4x), blind VideoLQ, and a 41.5\,s unified highlight reel.}
+\caption{\textbf{Deliverable 1080p comparison video gallery} stored in \texttt{demos/} (all H.264 \texttt{yuv420p}, CRF~18). The flagship \texttt{demos/adaptive\_wsi/} suite (4 videos) contrasts our single-pass \texttt{AdaWSI-Phys} and \texttt{AdaSoup-ReCal} against 5B DOVE, 1.3B OSEDiff, LR Bicubic, and Fixed WSI via magnified sliding wipes and amplified error heatmaps.}
 \label{tab:supp_demos}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{lllc}
 \toprule
-Suite & 2$\times$2 Quadrant Layout & Clips Included & Count \\
+Suite & Visual Comparison Layout & Clips Included & Count \\
 \midrule
-\textbf{AdaWSI \& AdaSoup (100f Dyn.)} & Base $|$ Fix(0.5,1) / \texttt{AdaWSI} $|$ \texttt{AdaSoup-ReCal} & \texttt{B\_indoor} (RBV), \texttt{E\_night\_sign} (RBV/RVF) & 3 \\
-\textbf{AdaWSI Unseen Optical / Blind} & Base $|$ Fix / \texttt{AdaWSI} $|$ \texttt{AdaSoup-ReCal} (+ LR) & MVSR4x (\texttt{\#263,\#139,\#115}), VideoLQ (\texttt{\#037,\#031,\#010}) & 2 \\
-\textbf{AdaWSI Master Showcase Reel} & Title cards + 4 chapters + summary (41.5\,s) & \texttt{adawsi\_showcase\_1080p.mp4} & 1 \\
+\textbf{AdaWSI vs.\ Diffusion (Wipe)} & 5.4$\times$ Wipe (DOVE 5B / OSEDiff 1.3B $\leftrightarrow$ Ours) + LR & REDS-Real \texttt{\#000, \#016} & 1 \\
+\textbf{AdaWSI De-Ringing (Wipe+Err)} & 4.5$\times$ Wipe (Fixed WSI $\leftrightarrow$ Ours) + 4.5$\times$ $|\text{Err}|$ Map & MVSR4x \texttt{\#263, \#139} & 1 \\
+\textbf{AdaWSI Dyn100 \& VideoLQ} & 3-Col (LR $|$ Fixed $|$ Ours) + 6$\times$ VideoLQ Wipe & \texttt{B\_indoor} (100f), VLQ \texttt{\#031,\#037} & 1 \\
+\textbf{AdaWSI Master Showcase Reel} & Title cards + 4 high-contrast wipe chapters & \texttt{00\_adawsi\_showcase\_master\_1080p.mp4} & 1 \\
 Real-World VSR (REDS-Real) & EDVR $|$ RBV / OSEDiff $|$ Ours (\blendSqrt) & \texttt{000, 005, 016} (100f) & 6 \\
 Real-World VSR (Wild 100f) & RBV $|$ B1 / Out($\alpha{=}0.5$) $|$ WSI(0.5,\,1.0) & \texttt{wild\_E} (100f + 2$\times$ inset) & 1 \\
 REDS Clean SOTA & GT $|$ Bicubic / EDVR-L $|$ TecoGAN & \texttt{002, 011, 013, 015, 016, 018} & 12 \\
