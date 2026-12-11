@@ -119,7 +119,7 @@
 - **Part 1（§5.1 手工基线）**：Bicubic/Lanczos/EDSR/多帧平均/光流对齐（含前后向遮挡 mask）→ `experiments/01_baselines/`、[`docs/BENCHMARKS_AND_DIAGNOSTICS.md`](docs/BENCHMARKS_AND_DIAGNOSTICS.md)
 - **Part 2（§5.2 SOTA 复现）**：EDVR-L（REDS & Vimeo）+ 官方 TF1 TecoGAN（`--shift 0.375`）→ `experiments/02_sota_benchmarks/`
 - **Part 3（§5.3 探索主线）**：不确定性校准（`U1–U4`）、`FT-EDVR`、五域退化光谱、$8\times$ VAE 瓶颈证伪、跨架构解耦 WSI、`AdaWSI-Phys`、`Head Re-Cal` 与 `AdaSoup-ReCal` → `models/`、`experiments/04_*`–`07_*`
-- **数据集与成品（§6.1–6.2）**：自拍 Wild Video（20 片段）+ REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ；CVPR 论文（[`main.pdf`](paper/main.pdf) 与 [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)）+ 33 段 1080p 对比演示视频（含最新高反差卷帘总览 [`00_adawsi_showcase_master_1080p.mp4`](demos/adaptive_wsi/00_adawsi_showcase_master_1080p.mp4)，见 [`demos/`](demos/)）。
+- **数据集与成品（§6.1–6.2）**：自拍 Wild Video（20 片段）+ REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ；CVPR 论文（[`main.pdf`](paper/main.pdf) 与 [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)）+ 34 段 1080p 对比演示视频（含旗舰卷帘总览 [`00_adawsi_showcase_master_1080p.mp4`](demos/adaptive_wsi/00_adawsi_showcase_master_1080p.mp4) 及必做 Vimeo-LR 演示 [`04_vimeo_lr_mandatory_1080p.mp4`](demos/adaptive_wsi/04_vimeo_lr_mandatory_1080p.mp4)，见 [`demos/`](demos/)）。
 
 </details>
 
@@ -163,7 +163,7 @@ aiaa3201-proj/
 ├── models/          # 独立 RealBasicVSR、UA-RealBasicVSR 与遮挡感知光流 warp
 ├── experiments/     # 01_baselines ... 06_realworld_pixel_ft、07_adaptive_wsi、demo_generation
 ├── results/         # 全量审计定量 JSON、汇总表与发表级矢量/位图
-├── demos/           # 33 段 1080p 对比视频（含最新高反差 AdaWSI/AdaSoup 卷帘演示）+ 5 段手机原片
+├── demos/           # 34 段 1080p 对比视频（含最新高反差 AdaWSI/AdaSoup 与 Vimeo-LR 卷帘演示）+ 5 段手机原片
 ├── docs/            # 7 篇系统化英文学术专题文档
 └── archive/         # 已终止负结果探索归档（U-TRD、StableSR、M2 Stage A）
 ```

@@ -119,7 +119,7 @@ Each row evaluates a single unmixed configuration across 5 regimes (`90` REDS pa
 - **Part 1 (§5.1 Baselines):** Bicubic/Lanczos/EDSR/multi-frame/flow-aligned (+ FB occlusion mask) → `experiments/01_baselines/`, [`docs/BENCHMARKS_AND_DIAGNOSTICS.md`](docs/BENCHMARKS_AND_DIAGNOSTICS.md)
 - **Part 2 (§5.2 SOTA):** EDVR-L (REDS & Vimeo) + TF1 TecoGAN (`--shift 0.375`) → `experiments/02_sota_benchmarks/`
 - **Part 3 (§5.3 Exploration):** Uncertainty audit (`U1–U4`), `FT-EDVR`, 5-regime diffusion spectrum, $8\times$ VAE floor proof, cross-architecture decoupled WSI, `AdaWSI-Phys`, `Head Re-Cal`, and `AdaSoup-ReCal` → `models/`, `experiments/04_*`–`07_*`
-- **Datasets & Deliverables (§6.1–6.2):** Wild Video (20 clips) + REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ; CVPR paper ([`main.pdf`](paper/main.pdf) & [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)) + 33 curated 1080p comparison videos (incl. flagship sliding-wipe showcase [`00_adawsi_showcase_master_1080p.mp4`](demos/adaptive_wsi/00_adawsi_showcase_master_1080p.mp4)) in [`demos/`](demos/).
+- **Datasets & Deliverables (§6.1–6.2):** Wild Video (20 clips) + REDS-val + Vimeo-90K + RealVSR + MVSR4x + REDS-Real + VideoLQ; CVPR paper ([`main.pdf`](paper/main.pdf) & [`main_with_suppl.pdf`](paper/main_with_suppl.pdf)) + 34 curated 1080p comparison videos (incl. flagship sliding-wipe showcase [`00_adawsi_showcase_master_1080p.mp4`](demos/adaptive_wsi/00_adawsi_showcase_master_1080p.mp4) & Vimeo-LR [`04_vimeo_lr_mandatory_1080p.mp4`](demos/adaptive_wsi/04_vimeo_lr_mandatory_1080p.mp4)) in [`demos/`](demos/).
 
 </details>
 
@@ -163,7 +163,7 @@ aiaa3201-proj/
 ├── models/          # Standalone RealBasicVSR, UA-RealBasicVSR, occlusion-aware warp
 ├── experiments/     # 01_baselines ... 06_realworld_pixel_ft, 07_adaptive_wsi, demo_generation
 ├── results/         # Audited JSON metrics, tables, and publication figures
-├── demos/           # 33 curated 1080p comparison videos (incl. high-contrast AdaWSI wipe showcase) + 5 raw sources
+├── demos/           # 34 curated 1080p comparison videos (incl. high-contrast AdaWSI & Vimeo-LR wipes) + 5 raw sources
 ├── docs/            # 7 detailed academic technical reports
 └── archive/         # Terminated negative pilots preserved for provenance
 ```

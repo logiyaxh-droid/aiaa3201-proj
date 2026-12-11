@@ -434,11 +434,11 @@ Prior to training, an automated 8-point self-check verifies: exact step-0 equiva
 All upstream checkpoints (EDSR, EDVR-L REDS/Vimeo, TecoGAN TF1, RealBasicVSR) and dataset manifests are SHA256-verified in \texttt{docs/DATASETS\_AND\_REPRODUCIBILITY.md}.
 
 \noindent\textbf{Deliverable 1080p Comparison Videos.}
-To complement quantitative metrics, we deliver 33 curated comparison videos encoded uniformly at $1920\times 1080$ / H.264 \texttt{yuv420p} / CRF~18 (\texttt{+faststart}), spanning clean SOTA baselines, handheld Wild Videos, static Real-World VSR, and our flagship \texttt{AdaWSI-Phys} / \texttt{AdaSoup-ReCal} suite featuring $4.5\times$--$6\times$ magnified Before$\leftrightarrow$After sliding wipes, $4.5\times$ amplified $|\text{Pred}-\text{GT}|$ ringing heatmaps, and live $(q, b_8)$ telemetry HUDs (\cref{tab:supp_demos}).
+To complement quantitative metrics, we deliver 34 curated comparison videos encoded uniformly at $1920\times 1080$ / H.264 \texttt{yuv420p} / CRF~18 (\texttt{+faststart}), spanning clean SOTA baselines, handheld Wild Videos, Vimeo-90K septuplets, static Real-World VSR, and our flagship \texttt{AdaWSI-Phys} / \texttt{AdaSoup-ReCal} suite featuring $4.5\times$--$6\times$ magnified Before$\leftrightarrow$After sliding wipes, $4.5\times$ amplified $|\text{Pred}-\text{GT}|$ ringing heatmaps, and live $(q, b_8)$ telemetry HUDs (\cref{tab:supp_demos}).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Deliverable 1080p comparison video gallery} stored in \texttt{demos/} (all H.264 \texttt{yuv420p}, CRF~18). The flagship \texttt{demos/adaptive\_wsi/} suite (4 videos) contrasts our single-pass \texttt{AdaWSI-Phys} and \texttt{AdaSoup-ReCal} against 5B DOVE, 1.3B OSEDiff, LR Bicubic, and Fixed WSI via magnified sliding wipes and amplified error heatmaps.}
+\caption{\textbf{Deliverable 1080p comparison video gallery} stored in \texttt{demos/} (all H.264 \texttt{yuv420p}, CRF~18). The flagship \texttt{demos/adaptive\_wsi/} suite (5 videos) contrasts our single-pass \texttt{AdaWSI-Phys} and \texttt{AdaSoup-ReCal} against 5B DOVE, 1.3B OSEDiff, LR Bicubic, and Fixed WSI via magnified sliding wipes and amplified error heatmaps across REDS-Real, MVSR4x, dynamic Wild, VideoLQ, and Vimeo-LR.}
 \label{tab:supp_demos}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
@@ -449,7 +449,8 @@ Suite & Visual Comparison Layout & Clips Included & Count \\
 \midrule
 \textbf{AdaWSI vs.\ Diffusion (Wipe)} & 5.4$\times$ Wipe (DOVE 5B / OSEDiff 1.3B $\leftrightarrow$ Ours) + LR & REDS-Real \texttt{\#000, \#016} & 1 \\
 \textbf{AdaWSI De-Ringing (Wipe+Err)} & 4.5$\times$ Wipe (Fixed WSI $\leftrightarrow$ Ours) + 4.5$\times$ $|\text{Err}|$ Map & MVSR4x \texttt{\#263, \#139} & 1 \\
-\textbf{AdaWSI Dyn100 \& VideoLQ} & 3-Col (LR $|$ Fixed $|$ Ours) + 6$\times$ VideoLQ Wipe & \texttt{B\_indoor} (100f), VLQ \texttt{\#031,\#037} & 1 \\
+\textbf{AdaWSI Dyn100 \& VideoLQ} & 3-Col (LR $|$ Fixed $|$ Ours) + 6$\times$ VideoLQ Wipe & \texttt{B\_indoor} (f28--99), VLQ \texttt{\#031,\#037} & 1 \\
+\textbf{AdaWSI Vimeo-LR (Mandatory)} & Wipe (LR Bicubic $\leftrightarrow$ Ours) + Base / GT(\texttt{im4}) & Vimeo-90K (4 septuplets) & 1 \\
 \textbf{AdaWSI Master Showcase Reel} & Title cards + 4 high-contrast wipe chapters & \texttt{00\_adawsi\_showcase\_master\_1080p.mp4} & 1 \\
 Real-World VSR (REDS-Real) & EDVR $|$ RBV / OSEDiff $|$ Ours (\blendSqrt) & \texttt{000, 005, 016} (100f) & 6 \\
 Real-World VSR (Wild 100f) & RBV $|$ B1 / Out($\alpha{=}0.5$) $|$ WSI(0.5,\,1.0) & \texttt{wild\_E} (100f + 2$\times$ inset) & 1 \\
