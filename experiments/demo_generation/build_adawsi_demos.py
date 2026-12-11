@@ -639,8 +639,8 @@ def build_demo3_dyn100_and_videolq(
     hdr_h = 36
     top_h = 360  # 638x360 is exact 16:9!
     bot_h = MAIN_H - hdr_h - top_h - 4  # 620px tall HUGE zoom!
-    # ROI in 1280x720 HR straddling bright smooth wall (left half) + wooden bookshelf & books (right half)
-    ry_b, rx_b, rs_b = 110, 690, 220
+    # ROI in 1280x720 HR locked onto the wooden cabinet / bookshelf, books & coffee can text (frames 28..99)
+    ry_b, rx_b, rs_b = 140, 950, 260
 
     def render_col(img, title, badge, accent, highlight=False):
         full = cv2.resize(img, (col_w, top_h), interpolation=cv2.INTER_AREA)
@@ -648,8 +648,8 @@ def build_demo3_dyn100_and_videolq(
         cv2.rectangle(full, (int(rx_b * sx), int(ry_b * sy)), (int((rx_b + rs_b) * sx), int((ry_b + rs_b) * sy)), accent, 2)
         zoom = crop_zoom(img, ry_b, rx_b, rs_b, col_w, bot_h)
         # Label pill on zoom
-        cv2.rectangle(zoom, (10, 10), (258, 38), (16, 20, 28), -1)
-        cv2.putText(zoom, "3x Zoom: Wall + Shelf Edge", (18, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (235, 240, 248), 1, cv2.LINE_AA)
+        cv2.rectangle(zoom, (10, 10), (295, 38), (16, 20, 28), -1)
+        cv2.putText(zoom, "2.5x Zoom: Cabinet & Bookshelf", (18, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (235, 240, 248), 1, cv2.LINE_AA)
         div = np.full((4, col_w, 3), accent if highlight else (48, 56, 70), dtype=np.uint8)
         col = np.vstack([make_header(col_w, hdr_h, title, badge, accent, highlight=highlight), full, div, zoom])
         if highlight:
@@ -657,7 +657,9 @@ def build_demo3_dyn100_and_videolq(
         return col
 
     vsep = np.full((MAIN_H, 3, 3), (10, 13, 18), dtype=np.uint8)
-    for i in range(n):
+    # Focus playback on frames 28..99 (72 frames) where the camera pans onto the cabinet/bookshelf
+    # across Seg 1 (tail) -> Seg 2 (Heavy H.264) -> Seg 3 (Optical Defocus)
+    for i in range(28, n):
         c1 = render_col(p_bic[i], "LR Input (Bicubic x4)", f"{ps_bic:.2f} dB · LP {lp_bic:.3f}", (150, 165, 185))
         c2 = render_col(p_fix[i], "Fixed WSI (0.5, 1.0) [Noise/Ring]", f"{ps_fix:.2f} dB · LP {lp_fix:.3f}", (255, 110, 80))
         c3 = render_col(p_ours[i], "AdaSoup-ReCal (Ours, 1x)", f"{ps_ours:.2f} dB · LP {lp_ours:.3f}", (80, 232, 148), highlight=True)
@@ -665,10 +667,9 @@ def build_demo3_dyn100_and_videolq(
         frame = np.vstack([np.hstack([c1, vsep, c2, vsep, c3]), hud])
         proc.stdin.write(frame.tobytes())
         dyn_showcase.append(frame)
-        # Repeat every 4th frame so 100f plays at smooth ~5.2s @ 24fps
-        if i % 4 == 0:
-            proc.stdin.write(frame.tobytes())
-            dyn_showcase.append(frame)
+        # Repeat every frame once so 72 frames play at smooth 6.0s @ 24fps (12fps effective pan)
+        proc.stdin.write(frame.tobytes())
+        dyn_showcase.append(frame)
 
     # ---- PART B: Blind VideoLQ (#031 skyscraper grid & #037 foliage) — HUGE 5x Wipe vs Base + LR! ----
     data_root = os.path.join(work_root, "assets", "data")
@@ -827,9 +828,9 @@ def build_master_showcase(
             "Live Mid-Video Degradation Switching (B_indoor)\nClean/Mild -> Heavy H.264 -> Optical Defocus",
             [
                 "**3-Column Comparison: LR Input  |  Fixed WSI (0.5, 1.0)  |  AdaSoup-ReCal (Ours, 1x)",
-                "  • Bottom 3x zoom locks onto the bright smooth wall + wooden shelf border:",
-                "  • Fixed WSI injects harsh noisy grain (29.94 dB / LPIPS 0.365)",
-                "  • AdaSoup-ReCal adapts per 11-frame chunk (~1 ms): +1.66 dB & -0.141 LPIPS (31.60 dB)",
+                "  • Bottom 2.5x zoom tracks the wooden cabinet, book spines, and coffee-can text (frames 28–99):",
+                "  • Fixed WSI injects harsh grain/ringing across cabinet surfaces (29.94 dB / LPIPS 0.365)",
+                "  • AdaSoup-ReCal adapts per 11-frame chunk (~1 ms): +1.66 dB & -0.141 LPIPS (31.59 dB)",
             ],
             accent=(85, 195, 250),
         ),
