@@ -189,6 +189,7 @@ python experiments/07_adaptive_wsi/phase7_generality_and_zeroshot.py
 python experiments/07_adaptive_wsi/phase8a_adasoup_recal_and_visuals.py
 python experiments/07_adaptive_wsi/phase8b_edvr_nonrecurrent.py
 
-# 5. Generate 1080p AdaWSI-Phys & AdaSoup-ReCal comparison videos + master showcase reel
+# 5. Generate 1080p AdaWSI-Phys & AdaSoup-ReCal comparison videos + master showcase + mandatory Vimeo-LR demo
 python experiments/demo_generation/build_adawsi_demos.py
+python experiments/demo_generation/build_vimeo_demo.py
 ```
